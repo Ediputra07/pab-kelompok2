@@ -7,13 +7,13 @@ Mata kuliah Pemrograman Aplikasi Bergerak — SI FT UTM.
 
 ## Anggota
 
-| Nama | NIM | Tugas utama |
-|---|---|---|
-| Dhani Kusuma Prasetyo | 240441100079 | Layar list + pencarian |
-| Revan Novanda Anandita Yahya | 240441100147 | Bookmark / fitur tambahan |
-| Edi Putra | 240441100011 | Owner repo, API (models + services), review PR |
-| Mohammad Yoga Saputra | 24041100090 | Tech lead, navigasi, layar detail |
-| Ach Faisol | 240441100091 | Tema UI, widget loading/error/empty, README, video |
+| Nama | NIM | Peran | Tanggung jawab utama |
+|---|---|---|---|
+| Edi Putra | 240441100011 | Tech Lead & Data | Repo, CI/CD, review/merge, lapisan API (`models`, `services`) |
+| Dhani Kusuma Prasetyo | 240441100079 | UI/UX Designer-Dev | Wireframe, tema, widget reusable, konsistensi tampilan |
+| Mohammad Yoga Saputra | 24041100090 | Feature Dev A | Navigasi, layar detail, fitur ekstra |
+| Ach Faisol | 240441100091 | Feature Dev B | Layar list + pencarian |
+| Revan Novanda Anandita Yahya | 240441100147 | QA & Docs | Bookmark, pengujian di HP, laporan bug, README, video demo |
 
 Detail tugas ada di tab **Issues** dan papan **Projects** GitHub.
 

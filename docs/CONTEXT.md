@@ -28,6 +28,13 @@ _Terakhir diperbarui: 8 Des 2026_
 - [ ] Status check `analyze-test` dijadikan wajib di branch protection.
 - [ ] **Undang dosen sebagai collaborator — WAJIB sebelum pengumpulan** (repo private tidak bisa dilihat tanpa undangan).
 
+## Peran (disepakati 9 Des)
+- Edi: Tech Lead & Data (repo, CI/CD, review, models + services)
+- Dhani: UI/UX Designer-Dev (wireframe, tema, widget reusable)
+- Yoga: Feature Dev A (navigasi, detail, fitur ekstra)
+- Faisol: Feature Dev B (list + pencarian)
+- Revan: QA & Docs (bookmark, uji di HP, bug report, README, video)
+
 ## Belum diputuskan
 - Ide/API final. Kandidat: Quran Cloud (aman), Info Wilayah + decoder NIK lokal (unik), Open Food Facts + scan barcode (ambisius).
 - Nama aplikasi.
