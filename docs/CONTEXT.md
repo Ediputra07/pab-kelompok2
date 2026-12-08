@@ -8,7 +8,7 @@ _Terakhir diperbarui: 8 Des 2026_
 - Kumpul via Google Classroom: link repo GitHub private + video YouTube unlisted ≤ 5 menit.
 
 ## Keputusan
-- Stack utama: Flutter. `rn_app/` = eksperimen Yoga, tidak dinilai.
+- Stack: hanya Flutter (React Native dibatalkan, disepakati tim).
 - Versi tim: **Flutter 3.47.8 (stable), Dart 3.13.7**. Jangan upgrade sendiri tanpa kesepakatan.
 - Application ID sementara: `com.kelompok2.flutter_app`.
 - Boleh pakai API di luar daftar public-apis.

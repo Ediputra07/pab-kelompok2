@@ -18,6 +18,3 @@ setup:
   - changed-files:
       - any-glob-to-any-file: ['.github/**', 'flutter_app/pubspec.yaml', 'flutter_app/android/**']
 
-rn:
-  - changed-files:
-      - any-glob-to-any-file: 'rn_app/**'

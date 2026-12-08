@@ -3,7 +3,6 @@
 Aplikasi mobile Flutter yang mengambil data dari **API publik**, dengan fitur **list, pencarian, dan detail**.
 Mata kuliah Pemrograman Aplikasi Bergerak — SI FT UTM.
 
-> Yang dinilai hanya folder **`flutter_app/`**. Folder `rn_app/` cuma eksperimen.
 
 ---
 
@@ -129,7 +128,6 @@ pab-kelompok2/
 │       ├── providers/  ← state bersama (bookmark, dll)
 │       ├── screens/    ← satu file per layar
 │       └── widgets/    ← komponen yang dipakai ulang
-├── rn_app/             ← eksperimen React Native (opsional)
 ├── docs/CONTEXT.md     ← keputusan & status proyek
 ├── scripts/            ← script bantu
 └── AGENTS.md           ← aturan untuk AI coding (Copilot, Claude, Cursor)
