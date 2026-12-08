@@ -1,0 +1,34 @@
+name: PR automation
+
+# Label otomatis berdasarkan folder yang diubah, assign pembuat PR.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@v5
+        with:
+          sync-labels: true
+
+  assign-author:
+    if: github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (pr.assignees.length === 0) {
+              await github.rest.issues.addAssignees({
+                ...context.repo, issue_number: pr.number, assignees: [pr.user.login]
+              });
+            }
+
