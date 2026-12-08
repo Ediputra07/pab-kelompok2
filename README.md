@@ -3,7 +3,6 @@
 Aplikasi mobile Flutter yang mengambil data dari **API publik**, dengan fitur **list, pencarian, dan detail**.
 Mata kuliah Pemrograman Aplikasi Bergerak — SI FT UTM.
 
-
 ---
 
 ## Anggota
@@ -35,7 +34,6 @@ cd pab-kelompok2
 
 **3. Jalankan aplikasi di HP:**
 ```bash
-cd flutter_app
 flutter pub get
 flutter run
 ```
@@ -64,7 +62,7 @@ Contoh nama branch: `feature/search-bar`, `feature/bookmark`, `fix/detail-crash`
 
 **3. Kerjakan, rapikan format, lalu simpan perubahan**
 ```bash
-cd flutter_app && dart format lib test && flutter analyze && cd ..
+dart format lib test && flutter analyze
 git add .
 git commit -m "feat: tambah search bar dengan debounce"
 ```
@@ -120,17 +118,19 @@ Kalau CI gagal: buka tab **Actions**, klik run yang merah, baca step yang gagal,
 
 ```
 pab-kelompok2/
-├── flutter_app/        ← aplikasi utama
-│   └── lib/
-│       ├── main.dart
-│       ├── models/     ← bentuk data (fromJson)
-│       ├── services/   ← panggil API (URL hanya di sini)
-│       ├── providers/  ← state bersama (bookmark, dll)
-│       ├── screens/    ← satu file per layar
-│       └── widgets/    ← komponen yang dipakai ulang
-├── docs/CONTEXT.md     ← keputusan & status proyek
-├── scripts/            ← script bantu
-└── AGENTS.md           ← aturan untuk AI coding (Copilot, Claude, Cursor)
+├── lib/
+│   ├── main.dart
+│   ├── models/     ← bentuk data (fromJson)
+│   ├── services/   ← panggil API (URL hanya di sini)
+│   ├── providers/  ← state bersama (bookmark, dll)
+│   ├── screens/    ← satu file per layar
+│   └── widgets/    ← komponen yang dipakai ulang
+├── test/           ← unit & widget test
+├── android/ ios/   ← konfigurasi platform (jarang disentuh)
+├── pubspec.yaml    ← daftar package
+├── docs/CONTEXT.md ← keputusan & status proyek
+├── .github/        ← template issue/PR, workflow CI/CD
+└── AGENTS.md       ← aturan untuk AI coding (Copilot, Claude, Cursor)
 ```
 
 ---
@@ -143,7 +143,7 @@ pab-kelompok2/
 | HP tidak muncul di `flutter devices` | Ganti kabel/port, aktifkan USB debugging, klik *Allow* di HP |
 | Build gagal `UnknownHostException dl.google.com` | Masalah DNS/jaringan → pindah ke hotspot HP |
 | `git push` ditolak ke `main` | Normal, branch dikunci. Push ke branch `feature/...` lalu buat PR |
-| CI gagal di step format | Jalankan `dart format lib test` di `flutter_app/`, commit, push lagi |
+| CI gagal di step format | Jalankan `dart format lib test`, commit, push lagi |
 | CI gagal di `flutter test` | Biasanya `test/widget_test.dart` masih mengetes counter bawaan. Sesuaikan atau hapus tes itu |
 | Konflik saat merge | Jangan panik, kabari di grup sebelum menyelesaikan |
 
