@@ -8,9 +8,9 @@ _Terakhir diperbarui: 8 Des 2026_
 - Kumpul via Google Classroom: link repo GitHub private + video YouTube unlisted ≤ 5 menit.
 
 ## Keputusan
-- Stack utama: Flutter. `rn_app/` = eksperimen Yoga, tidak dinilai.
+- Stack: hanya Flutter (React Native dibatalkan, disepakati tim).
 - Versi tim: **Flutter 3.47.8 (stable), Dart 3.13.7**. Jangan upgrade sendiri tanpa kesepakatan.
-- Application ID sementara: `com.kelompok2.flutter_app`.
+- Application ID sementara: `com.kelompok2.flutter_app` (nama package Dart tetap `flutter_app`, import: `package:flutter_app/...`).
 - Boleh pakai API di luar daftar public-apis.
 - Target device: mayoritas Android (sudah teruji jalan di HP Android 15 via USB).
 - Branch (fase awal): `feature/*` → PR langsung ke `main`, approval 0, CI wajib lolos. Squash and merge, branch GitHub terhapus otomatis. Branch `dev` sudah dihapus; naikkan approval `main` jadi 1 saat anggota mulai mengerjakan fitur.
@@ -20,7 +20,7 @@ _Terakhir diperbarui: 8 Des 2026_
 
 ## Status repo
 - [x] Repo GitHub private `pab-kelompok2` dibuat (owner: Ediputra07), branch `main`.
-- [x] `flutter_app` scaffold di-commit.
+- [x] Scaffold Flutter di-commit, lalu dipindah dari `flutter_app/` ke root repo.
 - [ ] Semua anggota accept undangan collaborator.
 - [x] Branch protection `main`.
 - [x] 8 issue awal + board Projects dibuat (duplikat dihapus).

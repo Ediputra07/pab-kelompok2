@@ -4,7 +4,7 @@ Berlaku untuk Copilot, Claude Code, Cursor, dan agent lain di repo ini.
 
 ## Konteks
 - Tugas kuliah: app mobile yang memakai API publik. Wajib ada **list, search, dan detail**.
-- Deliverable utama: `flutter_app/`. Jangan ubah `rn_app/` kecuali diminta.
+- Proyek Flutter ada di root repo (tim sepakat hanya Flutter).
 - Tim berisi mahasiswa yang baru belajar Flutter: tulis kode **sederhana dan mudah dijelaskan saat demo**.
 
 ## Stack Flutter
@@ -14,7 +14,7 @@ Berlaku untuk Copilot, Claude Code, Cursor, dan agent lain di repo ini.
 - Navigasi: `Navigator.push` / `MaterialPageRoute`.
 - Penyimpanan lokal: `shared_preferences`.
 
-## Struktur `flutter_app/lib/`
+## Struktur `lib/`
 ```
 main.dart
 models/     # class data + fromJson/toJson
