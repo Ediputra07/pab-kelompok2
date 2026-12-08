@@ -8,14 +8,28 @@ _Terakhir diperbarui: 8 Des 2026_
 - Kumpul via Google Classroom: link repo GitHub private + video YouTube unlisted ≤ 5 menit.
 
 ## Keputusan
-- Stack utama: Flutter (sesuai materi). `rn_app/` = eksperimen Yoga, tidak dinilai.
+- Stack utama: Flutter. `rn_app/` = eksperimen Yoga, tidak dinilai.
+- Versi tim: **Flutter 3.47.8 (stable), Dart 3.13.7**. Jangan upgrade sendiri tanpa kesepakatan.
+- Application ID sementara: `com.kelompok2.flutter_app`.
 - Boleh pakai API di luar daftar public-apis.
-- Target device: mayoritas Android.
+- Target device: mayoritas Android (sudah teruji jalan di HP Android 15 via USB).
+- Branch: `main` (stabil), `dev` (integrasi), `feature/*` → PR ke `dev`, minimal 1 approval.
+- Line ending dikunci LF lewat `.gitattributes`.
+
+## Status repo
+- [x] Repo GitHub private `pab-kelompok2` dibuat (owner: Ediputra07), branch `main` + `dev`.
+- [x] `flutter_app` scaffold di-commit.
+- [ ] Semua anggota accept undangan collaborator.
+- [ ] Branch protection `main` & `dev`.
+- [ ] Issues + papan Projects.
+- [ ] **Undang dosen sebagai collaborator — WAJIB sebelum pengumpulan** (repo private tidak bisa dilihat tanpa undangan).
 
 ## Belum diputuskan
-- Ide/API final. Kandidat: Quran Cloud, Open Food Facts (scan barcode), Info Wilayah + decoder NIK.
-- Nama aplikasi & application ID.
-- Username GitHub dosen (untuk diundang ke repo private).
+- Ide/API final. Kandidat: Quran Cloud (aman), Info Wilayah + decoder NIK lokal (unik), Open Food Facts + scan barcode (ambisius).
+- Nama aplikasi.
+
+## Catatan teknis
+- Build pertama mengunduh NDK + Build-Tools (GB). Kalau gagal `UnknownHostException dl.google.com` → masalah DNS/jaringan; pindah ke hotspot HP.
 
 ## Timeline
 - 8–14 Des: kunci API, setup repo, models + services, kerangka layar.
