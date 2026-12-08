@@ -1,0 +1,9 @@
+# Root-level ignores (flutter_app/ dan rn_app/ punya .gitignore sendiri dari generator)
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+.env
+.env.*
