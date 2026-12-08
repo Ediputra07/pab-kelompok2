@@ -1,0 +1,35 @@
+name: Tugas
+description: Satu tugas/fitur untuk satu anggota
+title: "[Nama] Judul tugas"
+labels: ["tugas"]
+body:
+  - type: dropdown
+    id: pic
+    attributes:
+      label: PIC
+      description: Penanggung jawab tugas (otomatis di-assign)
+      options: [Dhani, Revan, Edi, Yoga, Faisol]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Otomatis menjadi label
+      options: [setup, ui, feature, api, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: rincian
+    attributes:
+      label: Rincian
+      placeholder: "- langkah 1\n- langkah 2"
+    validations:
+      required: true
+  - type: textarea
+    id: selesai
+    attributes:
+      label: Selesai jika
+      placeholder: Kriteria yang bisa dicek, misal "bisa pindah layar di HP"
+    validations:
+      required: true

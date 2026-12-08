@@ -1,0 +1,61 @@
+name: Flutter CI
+
+# CI: setiap PR ke main wajib lolos analyze + test.
+# CD: setiap push ke main menghasilkan APK (unduh di tab Actions > run > Artifacts).
+on:
+  pull_request:
+    branches: [main]
+    paths: ['flutter_app/**', '.github/workflows/flutter-ci.yml']
+  push:
+    branches: [main]
+    paths: ['flutter_app/**']
+  workflow_dispatch:
+
+concurrency:
+  group: flutter-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: flutter_app
+
+env:
+  FLUTTER_VERSION: 3.47.8
+
+jobs:
+  analyze-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+
+  build-apk:
+    needs: analyze-test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ github.sha }}
+          path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

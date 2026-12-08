@@ -13,15 +13,19 @@ _Terakhir diperbarui: 8 Des 2026_
 - Application ID sementara: `com.kelompok2.flutter_app`.
 - Boleh pakai API di luar daftar public-apis.
 - Target device: mayoritas Android (sudah teruji jalan di HP Android 15 via USB).
-- Branch: `main` (stabil), `dev` (integrasi), `feature/*` → PR ke `dev`, minimal 1 approval.
+- Branch (fase awal): `feature/*` → PR langsung ke `main`, approval 0, CI wajib lolos. Squash and merge, branch GitHub terhapus otomatis. Branch `dev` sudah dihapus; naikkan approval `main` jadi 1 saat anggota mulai mengerjakan fitur.
 - Line ending dikunci LF lewat `.gitattributes`.
+- Otomatisasi GitHub (akun owner Pro): issue form + triage (label & assign dari `.github/team.json`), PR labeler + assign author + cek target, Flutter CI (format/analyze/test) wajib lolos, APK otomatis saat push ke `main`. Board Projects pakai workflow bawaan (auto-add, closed/merged → Done).
+- `scripts/create_issues.sh` dihapus; issue baru wajib lewat template.
 
 ## Status repo
-- [x] Repo GitHub private `pab-kelompok2` dibuat (owner: Ediputra07), branch `main` + `dev`.
+- [x] Repo GitHub private `pab-kelompok2` dibuat (owner: Ediputra07), branch `main`.
 - [x] `flutter_app` scaffold di-commit.
 - [ ] Semua anggota accept undangan collaborator.
-- [ ] Branch protection `main` & `dev`.
-- [ ] Issues + papan Projects.
+- [x] Branch protection `main`.
+- [x] 8 issue awal + board Projects dibuat (duplikat dihapus).
+- [ ] Isi username anggota di `.github/team.json`, lalu jalankan Issue triage manual.
+- [ ] Status check `analyze-test` dijadikan wajib di branch protection.
 - [ ] **Undang dosen sebagai collaborator — WAJIB sebelum pengumpulan** (repo private tidak bisa dilihat tanpa undangan).
 
 ## Belum diputuskan
