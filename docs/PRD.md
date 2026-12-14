@@ -72,13 +72,13 @@ Navigasi: bottom navigation (Beranda, Tim Saya); Detail dibuka dari list, hasil 
 - [ ] CI hijau di `main` dan APK terbentuk otomatis.
 - [ ] Checklist uji di `docs/QA.md` lulus.
 - [ ] Video demo ≤ 5 menit menunjukkan F1–F6.
-- [ ] Dosen sudah diundang sebagai collaborator repo.
+- [ ] Semua issue fitur ditutup lewat PR yang lolos CI.
 
 ## Jadwal
 
 | Tanggal | Target |
 |---|---|
-| 14–16 Des | Lapisan data, kerangka navigasi, wireframe, tema |
+| 14–16 Des | Lapisan data, kerangka navigasi, tema dan komponen |
 | 17–22 Des | F1–F7 selesai |
 | 23–26 Des | Polish, uji di HP, build APK |
 | 27–28 Des | Video demo, README final, pengumpulan |

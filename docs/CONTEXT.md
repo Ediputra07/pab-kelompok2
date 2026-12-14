@@ -26,11 +26,10 @@ _Terakhir diperbarui: 14 Des 2026 (MonDex, PRD, API)_
 - [x] 8 issue awal + board Projects dibuat (duplikat dihapus).
 - [x] Username anggota diisi di `.github/team.json`.
 - [ ] Status check `analyze-test` dijadikan wajib di branch protection.
-- [ ] **Undang dosen sebagai collaborator — WAJIB sebelum pengumpulan** (repo private tidak bisa dilihat tanpa undangan).
 
 ## Peran (disepakati 9 Des)
 - Edi: Tech Lead & Data (repo, CI/CD, review, models + services)
-- Dhani: UI/UX Designer-Dev (wireframe, tema, widget reusable)
+- Dhani: UI/UX Designer-Dev (tema, widget reusable)
 - Yoga: Feature Dev A (navigasi, detail, fitur ekstra)
 - Faisol: Feature Dev B (list + pencarian)
 - Revan: QA & Docs (bookmark, uji di HP, bug report, README, video)
@@ -46,15 +45,21 @@ _Terakhir diperbarui: 14 Des 2026 (MonDex, PRD, API)_
 ## Dokumen
 - `docs/PRD.md`: tujuan, fitur F1–F7 + bonus B1, di luar cakupan, kriteria selesai.
 - `docs/API.md`: endpoint, field yang dipakai, alasan `/pokemon-species`, pencarian, error.
-- README: urutan kerja per tahap dan kepemilikan file.
+- README dirapikan jadi README standar (fitur, teknologi, cara menjalankan, struktur, tim). Alur Git, format commit, kepemilikan file, dan troubleshooting dipindah ke `CONTRIBUTING.md`.
 - Salinan PRD dan API ada di folder Drive kelompok; **sumber utama tetap file di repo**.
-- Belum: wireframe Figma (Dhani), `docs/QA.md` + naskah video (Revan, mulai 22 Des).
+- Wireframe tidak dibuat (diputuskan 14 Des). Undangan dosen ke repo ditunda; cek lagi sebelum pengumpulan karena link repo private tidak bisa dibuka tanpa akses.
+- Belum: `docs/QA.md` + naskah video (Revan, mulai 22 Des).
 
 ## Lapisan data (Edi)
 - `lib/services/poke_api_service.dart`: `fetchPage`, `fetchAllSpecies`, `search`, `fetchByType`, `fetchDetail`, `fetchSpecies`, `fetchEvolution`. Cache di memori, error jadi `PokeApiException` berpesan Indonesia.
 - `lib/models/`: `PokemonSummary`, `PokemonDetail` (+ `PokemonStat`, `PokemonAbility`), `PokemonSpecies`, `EvolutionStage`.
 - `lib/utils/`: `ApiConstants` (artwork dari id), `idFromUrl`, `PokemonLabels` (tipe & stats dalam bahasa Indonesia).
 - Deskripsi spesies memakai bahasa Inggris (PokeAPI tidak punya teks Indonesia).
+
+## Progres (14 Des)
+- [x] PR dokumen (PRD, API) dan PR lapisan data masuk `main`.
+- [ ] Yoga: PR kerangka navigasi (MonDex di MaterialApp + android:label, bottom nav Beranda/Tim Saya, layar kosong Home/Detail/Team, hapus `test/widget_test.dart` bawaan). Target merge 15–16 Des; Faisol dan Revan menunggu PR ini.
+- [ ] Dhani: tema warna per tipe + PokemonCard, TypeChip, StatBar (bisa mulai sekarang).
 
 ## Catatan teknis
 - Build pertama mengunduh NDK + Build-Tools (GB). Kalau gagal `UnknownHostException dl.google.com` → masalah DNS/jaringan; pindah ke hotspot HP.
