@@ -1,6 +1,6 @@
 # Konteks Proyek (update setiap ada keputusan baru)
 
-_Terakhir diperbarui: 8 Des 2026_
+_Terakhir diperbarui: 14 Des 2026 (MonDex, PRD, API)_
 
 ## Tugas
 - App mobile yang mengakses API publik: list + search + detail.
@@ -13,7 +13,7 @@ _Terakhir diperbarui: 8 Des 2026_
 - Application ID sementara: `com.kelompok2.flutter_app` (nama package Dart tetap `flutter_app`, import: `package:flutter_app/...`).
 - Boleh pakai API di luar daftar public-apis.
 - Target device: mayoritas Android (sudah teruji jalan di HP Android 15 via USB).
-- Branch (fase awal): `feature/*` → PR langsung ke `main`, approval 0, CI wajib lolos. Squash and merge, branch GitHub terhapus otomatis. Branch `dev` sudah dihapus; naikkan approval `main` jadi 1 saat anggota mulai mengerjakan fitur.
+- Branch (fase awal): `feature/*` → PR langsung ke `main`, approval 1 (sejak 9 Des), CI wajib lolos. Squash and merge, branch GitHub terhapus otomatis. Branch `dev` sudah dihapus; 
 - Line ending dikunci LF lewat `.gitattributes`.
 - Otomatisasi GitHub (akun owner Pro): issue form + triage (label & assign dari `.github/team.json`), PR labeler + assign author + cek target, Flutter CI (format/analyze/test) wajib lolos, APK otomatis saat push ke `main`. Board Projects pakai workflow bawaan (auto-add, closed/merged → Done).
 - `scripts/create_issues.sh` dihapus; issue baru wajib lewat template.
@@ -21,10 +21,10 @@ _Terakhir diperbarui: 8 Des 2026_
 ## Status repo
 - [x] Repo GitHub private `pab-kelompok2` dibuat (owner: Ediputra07), branch `main`.
 - [x] Scaffold Flutter di-commit, lalu dipindah dari `flutter_app/` ke root repo.
-- [ ] Semua anggota accept undangan collaborator.
+- [x] Semua anggota accept undangan collaborator (Ediputra07, DHANIKUSUMA, revan-corv, Yogawoy, AchFaisol).
 - [x] Branch protection `main`.
 - [x] 8 issue awal + board Projects dibuat (duplikat dihapus).
-- [ ] Isi username anggota di `.github/team.json`, lalu jalankan Issue triage manual.
+- [x] Username anggota diisi di `.github/team.json`.
 - [ ] Status check `analyze-test` dijadikan wajib di branch protection.
 - [ ] **Undang dosen sebagai collaborator — WAJIB sebelum pengumpulan** (repo private tidak bisa dilihat tanpa undangan).
 
@@ -35,14 +35,32 @@ _Terakhir diperbarui: 8 Des 2026_
 - Faisol: Feature Dev B (list + pencarian)
 - Revan: QA & Docs (bookmark, uji di HP, bug report, README, video)
 
-## Belum diputuskan
-- Ide/API final. Kandidat: Quran Cloud (aman), Info Wilayah + decoder NIK lokal (unik), Open Food Facts + scan barcode (ambisius).
-- Nama aplikasi.
+## Ide final (14 Des)
+- **MonDex**: ensiklopedia Pokémon berbahasa Indonesia memakai **PokeAPI** (https://pokeapi.co/docs/v2), tanpa API key. Klaim di sheet kelas: kelompok 2.
+- Cakupan: semua spesies (1.025 per Des 2026, dihitung dinamis dari `/pokemon-species?limit=1`).
+- Fitur wajib: list (infinite scroll), pencarian nama/nomor (disaring di aplikasi), detail.
+- Fitur pembeda: **Tim Saya** (maks 6, offline) dan **putar suara Pokémon** (`cries`, .ogg).
+- Nama aplikasi: **MonDex** (dipilih 14 Des; menghindari merek dagang "Pokédex").
+- Bonus (hanya jika semua selesai sebelum 22 Des): **Bandingkan dua Pokémon**.
+
+## Dokumen
+- `docs/PRD.md`: tujuan, fitur F1–F7 + bonus B1, di luar cakupan, kriteria selesai.
+- `docs/API.md`: endpoint, field yang dipakai, alasan `/pokemon-species`, pencarian, error.
+- README: urutan kerja per tahap dan kepemilikan file.
+- Salinan PRD dan API ada di folder Drive kelompok; **sumber utama tetap file di repo**.
+- Belum: wireframe Figma (Dhani), `docs/QA.md` + naskah video (Revan, mulai 22 Des).
+
+## Lapisan data (Edi)
+- `lib/services/poke_api_service.dart`: `fetchPage`, `fetchAllSpecies`, `search`, `fetchByType`, `fetchDetail`, `fetchSpecies`, `fetchEvolution`. Cache di memori, error jadi `PokeApiException` berpesan Indonesia.
+- `lib/models/`: `PokemonSummary`, `PokemonDetail` (+ `PokemonStat`, `PokemonAbility`), `PokemonSpecies`, `EvolutionStage`.
+- `lib/utils/`: `ApiConstants` (artwork dari id), `idFromUrl`, `PokemonLabels` (tipe & stats dalam bahasa Indonesia).
+- Deskripsi spesies memakai bahasa Inggris (PokeAPI tidak punya teks Indonesia).
 
 ## Catatan teknis
 - Build pertama mengunduh NDK + Build-Tools (GB). Kalau gagal `UnknownHostException dl.google.com` → masalah DNS/jaringan; pindah ke hotspot HP.
 
-## Timeline
-- 8–14 Des: kunci API, setup repo, models + services, kerangka layar.
-- 15–21 Des: list, search, detail, bookmark.
-- 22–27 Des: polish, tes di HP, build APK, video, README.
+## Timeline (revisi 14 Des)
+- 14–16 Des: lapisan data + kerangka 3 layar.
+- 17–22 Des: list/search/filter, detail + suara, Tim Saya.
+- 23–26 Des: polish, tes di beberapa HP, build APK.
+- 27–28 Des: video demo, README final, kumpulkan.
