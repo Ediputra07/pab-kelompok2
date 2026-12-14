@@ -1,0 +1,162 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import '../models/evolution_stage.dart';
+import '../models/pokemon_detail.dart';
+import '../models/pokemon_species.dart';
+import '../models/pokemon_summary.dart';
+import '../utils/constants.dart';
+import '../utils/id_from_url.dart';
+
+/// Error yang pesannya siap ditampilkan ke pengguna.
+class PokeApiException implements Exception {
+  const PokeApiException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// Satu-satunya tempat aplikasi memanggil PokeAPI.
+///
+/// Setiap respons disimpan di memori (cache) sesuai permintaan PokeAPI
+/// agar data yang sama tidak diminta berulang kali.
+class PokeApiService {
+  PokeApiService({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+  final Map<String, dynamic> _cache = {};
+  List<PokemonSummary>? _allSpecies;
+
+  /// Satu halaman untuk layar list (urut nomor Pokédex, tanpa varian/form).
+  Future<List<PokemonSummary>> fetchPage({
+    int offset = 0,
+    int limit = ApiConstants.pageSize,
+  }) async {
+    final json = await _getJson(
+      '${ApiConstants.baseUrl}/pokemon-species?offset=$offset&limit=$limit',
+    ) as Map<String, dynamic>;
+    return _summaries(json['results'] as List<dynamic>);
+  }
+
+  /// Semua spesies (sekitar 1.000+), diambil sekali lalu disimpan.
+  /// Dipakai untuk pencarian, karena PokeAPI tidak punya pencarian sebagian nama.
+  Future<List<PokemonSummary>> fetchAllSpecies() async {
+    final cached = _allSpecies;
+    if (cached != null) return cached;
+
+    final first = await _getJson(
+      '${ApiConstants.baseUrl}/pokemon-species?limit=1',
+    ) as Map<String, dynamic>;
+    final count = first['count'] as int;
+
+    final json = await _getJson(
+      '${ApiConstants.baseUrl}/pokemon-species?limit=$count',
+    ) as Map<String, dynamic>;
+    final all = _summaries(json['results'] as List<dynamic>)
+      ..sort((a, b) => a.id.compareTo(b.id));
+    return _allSpecies = all;
+  }
+
+  /// Cari berdasarkan sebagian nama (`pika`) atau nomor (`25`, `#025`).
+  Future<List<PokemonSummary>> search(String query) async {
+    final q = query.trim().toLowerCase().replaceFirst('#', '');
+    if (q.isEmpty) return const [];
+
+    final all = await fetchAllSpecies();
+    final number = int.tryParse(q);
+    if (number != null) {
+      return all
+          .where((p) => p.id.toString().startsWith(number.toString()))
+          .toList();
+    }
+    return all.where((p) => p.name.contains(q)).toList();
+  }
+
+  /// Daftar Pokémon dengan tipe tertentu, misalnya `fire`.
+  Future<List<PokemonSummary>> fetchByType(String type) async {
+    final all = await fetchAllSpecies();
+    final maxId = all.isEmpty ? 0 : all.last.id;
+
+    final json = await _getJson(
+      '${ApiConstants.baseUrl}/type/$type',
+    ) as Map<String, dynamic>;
+    final result =
+        (json['pokemon'] as List<dynamic>)
+            .map(
+              (e) =>
+                  (e as Map<String, dynamic>)['pokemon']
+                      as Map<String, dynamic>,
+            )
+            .map(PokemonSummary.fromJson)
+            // Buang varian/form (id di atas 10000) agar sama dengan list utama.
+            .where((p) => p.id > 0 && p.id <= maxId)
+            .toList()
+          ..sort((a, b) => a.id.compareTo(b.id));
+    return result;
+  }
+
+  Future<PokemonDetail> fetchDetail(int id) async {
+    final json = await _getJson('${ApiConstants.baseUrl}/pokemon/$id');
+    return PokemonDetail.fromJson(json as Map<String, dynamic>);
+  }
+
+  Future<PokemonSpecies> fetchSpecies(int id) async {
+    final json = await _getJson('${ApiConstants.baseUrl}/pokemon-species/$id');
+    return PokemonSpecies.fromJson(json as Map<String, dynamic>);
+  }
+
+  /// [url] diambil dari `PokemonSpecies.evolutionChainUrl`.
+  Future<List<EvolutionStage>> fetchEvolution(String url) async {
+    final id = idFromUrl(url);
+    final json = await _getJson('${ApiConstants.baseUrl}/evolution-chain/$id');
+    return EvolutionStage.fromChainJson(json as Map<String, dynamic>);
+  }
+
+  void dispose() => _client.close();
+
+  List<PokemonSummary> _summaries(List<dynamic> results) => results
+      .map((e) => PokemonSummary.fromJson(e as Map<String, dynamic>))
+      .toList();
+
+  Future<dynamic> _getJson(String url) async {
+    if (_cache.containsKey(url)) return _cache[url];
+
+    final http.Response response;
+    try {
+      response = await _client
+          .get(Uri.parse(url))
+          .timeout(ApiConstants.timeout);
+    } on SocketException {
+      throw const PokeApiException(
+        'Tidak ada koneksi internet. Periksa jaringanmu lalu coba lagi.',
+      );
+    } on TimeoutException {
+      throw const PokeApiException('Server terlalu lama merespons. Coba lagi.');
+    } on http.ClientException {
+      throw const PokeApiException('Gagal terhubung ke server. Coba lagi.');
+    }
+
+    if (response.statusCode == 404) {
+      throw const PokeApiException('Data Pokémon tidak ditemukan.');
+    }
+    if (response.statusCode == 429) {
+      throw const PokeApiException(
+        'Terlalu banyak permintaan. Tunggu sebentar.',
+      );
+    }
+    if (response.statusCode != 200) {
+      throw PokeApiException(
+        'Server error (${response.statusCode}). Coba lagi.',
+      );
+    }
+
+    final decoded = jsonDecode(response.body);
+    _cache[url] = decoded;
+    return decoded;
+  }
+}
