@@ -13,10 +13,18 @@ class PokemonSummary {
     );
   }
 
+  /// Dari penyimpanan lokal (`SharedPreferences`): `{"id": ..., "name": ...}`.
+  factory PokemonSummary.fromLocalJson(Map<String, dynamic> json) {
+    return PokemonSummary(id: json['id'] as int, name: json['name'] as String);
+  }
+
   final int id;
   final String name;
 
   String get imageUrl => ApiConstants.artworkUrl(id);
+
+  /// Untuk disimpan ke penyimpanan lokal (`SharedPreferences`).
+  Map<String, dynamic> toLocalJson() => {'id': id, 'name': name};
 
   @override
   bool operator ==(Object other) =>
