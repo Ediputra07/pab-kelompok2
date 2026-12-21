@@ -1,0 +1,613 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../models/pokemon_summary.dart';
+import '../services/poke_api_service.dart';
+import '../utils/constants.dart';
+import '../utils/pokemon_labels.dart';
+import '../widgets/pokemon_card.dart';
+import '../widgets/pokemon_search_bar.dart';
+import '../widgets/pokemon_type_filter.dart';
+
+/// Layar utama daftar Pokémon MonDex.
+///
+/// Mendukung:
+/// - Infinite scroll dengan pagination (`ApiConstants.pageSize`)
+/// - Pencarian nama, sebagian nama, atau nomor Pokédex dengan debounce
+/// - Filter tipe Pokémon (18 tipe dalam bahasa Indonesia + opsi "Semua")
+/// - Pull-to-refresh, loading state, error state (Coba Lagi), dan empty state
+class PokemonListScreen extends StatefulWidget {
+  const PokemonListScreen({
+    super.key,
+    this.apiService,
+    this.onPokemonTap,
+    this.title = 'MonDex',
+    this.showAppBar = true,
+  });
+
+  /// Opsional untuk dependency injection (mis. shared instance atau test).
+  final PokeApiService? apiService;
+
+  /// Callback saat kartu Pokémon ditekan untuk navigasi ke layar detail.
+  final void Function(PokemonSummary pokemon)? onPokemonTap;
+
+  final String title;
+  final bool showAppBar;
+
+  @override
+  State<PokemonListScreen> createState() => _PokemonListScreenState();
+}
+
+class _PokemonListScreenState extends State<PokemonListScreen> {
+  static const Duration _searchDebounceDuration = Duration(milliseconds: 450);
+  static const double _scrollLoadThreshold = 300;
+
+  late final PokeApiService _apiService;
+  late final bool _ownsApiService;
+
+  final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
+
+  // Menyimpan daftar utama hasil pagination agar saat keluar dari mode
+  // pencarian/filter, pengguna dapat kembali tanpa memuat ulang dari awal.
+  List<PokemonSummary> _browseItems = [];
+  List<PokemonSummary> _displayedPokemon = [];
+
+  String _searchQuery = '';
+  String? _selectedType;
+
+  int _nextOffset = 0;
+  bool _hasMore = true;
+  bool _isLoading = true;
+  bool _isLoadingMore = false;
+  String? _errorMessage;
+  String? _loadMoreErrorMessage;
+
+  // Token untuk memastikan hasil request lama tidak menimpa state terbaru
+  // ketika pengguna mengubah pencarian atau filter dengan cepat.
+  int _requestToken = 0;
+
+  bool get _isBrowseMode => _searchQuery.isEmpty && _selectedType == null;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsApiService = widget.apiService == null;
+    _apiService = widget.apiService ?? PokeApiService();
+    _scrollController.addListener(_onScroll);
+    _loadForCurrentMode();
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    _searchController.dispose();
+    if (_ownsApiService) {
+      _apiService.dispose();
+    }
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_isBrowseMode) return;
+    if (_isLoading || _isLoadingMore || !_hasMore) return;
+    if (_errorMessage != null || _loadMoreErrorMessage != null) return;
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - _scrollLoadThreshold) {
+      _loadMore();
+    }
+  }
+
+  void _scrollToTop() {
+    if (_scrollController.hasClients && _scrollController.offset > 0) {
+      _scrollController.jumpTo(0);
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(_searchDebounceDuration, () {
+      if (!mounted) return;
+      final normalized = value.trim();
+      if (normalized == _searchQuery) return;
+      setState(() {
+        _searchQuery = normalized;
+      });
+      _scrollToTop();
+      _loadForCurrentMode();
+    });
+  }
+
+  void _onClearSearch() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    if (_searchQuery.isEmpty) return;
+    setState(() {
+      _searchQuery = '';
+    });
+    _scrollToTop();
+    _loadForCurrentMode();
+  }
+
+  void _onTypeSelected(String? type) {
+    _searchDebounce?.cancel();
+    final pendingQuery = _searchController.text.trim();
+    if (type == _selectedType && pendingQuery == _searchQuery) return;
+
+    setState(() {
+      _selectedType = type;
+      _searchQuery = pendingQuery;
+    });
+    _scrollToTop();
+    _loadForCurrentMode();
+  }
+
+  void _resetFilters() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+      _selectedType = null;
+    });
+    _scrollToTop();
+    _loadForCurrentMode();
+  }
+
+  Future<void> _onRefresh() async {
+    if (_isBrowseMode) {
+      await _loadForCurrentMode(forceReloadBrowse: true, showLoading: false);
+    } else {
+      await _loadForCurrentMode(showLoading: false);
+    }
+  }
+
+  Future<void> _loadForCurrentMode({
+    bool forceReloadBrowse = false,
+    bool showLoading = true,
+  }) async {
+    final token = ++_requestToken;
+
+    if (_isBrowseMode && !forceReloadBrowse && _browseItems.isNotEmpty) {
+      setState(() {
+        _displayedPokemon = List.of(_browseItems);
+        _isLoading = false;
+        _isLoadingMore = false;
+        _errorMessage = null;
+        _loadMoreErrorMessage = null;
+      });
+      return;
+    }
+
+    setState(() {
+      if (showLoading) {
+        _isLoading = true;
+      }
+      _isLoadingMore = false;
+      _errorMessage = null;
+      _loadMoreErrorMessage = null;
+    });
+
+    try {
+      if (_isBrowseMode) {
+        final page = await _apiService.fetchPage(
+          offset: 0,
+          limit: ApiConstants.pageSize,
+        );
+        if (!mounted || token != _requestToken) return;
+
+        final sorted = _deduplicateAndSort(page);
+        setState(() {
+          _browseItems = sorted;
+          _displayedPokemon = sorted;
+          _nextOffset = page.length;
+          _hasMore = page.length >= ApiConstants.pageSize;
+          _isLoading = false;
+        });
+        return;
+      }
+
+      final List<PokemonSummary> results;
+      if (_selectedType != null) {
+        final byType = await _apiService.fetchByType(_selectedType!);
+        results = _searchQuery.isEmpty
+            ? byType
+            : byType
+                  .where((p) => _matchesSearchQuery(p, _searchQuery))
+                  .toList();
+      } else {
+        results = await _apiService.search(_searchQuery);
+      }
+
+      if (!mounted || token != _requestToken) return;
+
+      final sorted = _deduplicateAndSort(results);
+      setState(() {
+        _displayedPokemon = sorted;
+        _isLoading = false;
+      });
+    } on PokeApiException catch (e) {
+      if (!mounted || token != _requestToken) return;
+      _handleLoadError(e.message, showLoading: showLoading);
+    } catch (_) {
+      if (!mounted || token != _requestToken) return;
+      _handleLoadError(
+        'Terjadi kesalahan saat memuat data Pokémon. Coba lagi.',
+        showLoading: showLoading,
+      );
+    }
+  }
+
+  void _handleLoadError(String message, {required bool showLoading}) {
+    if (!showLoading && _displayedPokemon.isNotEmpty) {
+      setState(() {
+        _isLoading = false;
+      });
+      _showMessage(message);
+      return;
+    }
+
+    setState(() {
+      _isLoading = false;
+      _errorMessage = message;
+    });
+  }
+
+  Future<void> _loadMore() async {
+    if (!_isBrowseMode || _isLoadingMore || !_hasMore) return;
+
+    final token = _requestToken;
+    final offset = _nextOffset;
+
+    setState(() {
+      _isLoadingMore = true;
+      _loadMoreErrorMessage = null;
+    });
+
+    try {
+      final page = await _apiService.fetchPage(
+        offset: offset,
+        limit: ApiConstants.pageSize,
+      );
+      if (!mounted || token != _requestToken) return;
+
+      final merged = _deduplicateAndSort([..._browseItems, ...page]);
+      setState(() {
+        _browseItems = merged;
+        _displayedPokemon = merged;
+        _nextOffset = offset + page.length;
+        _hasMore = page.length >= ApiConstants.pageSize;
+        _isLoadingMore = false;
+      });
+    } on PokeApiException catch (e) {
+      if (!mounted || token != _requestToken) return;
+      setState(() {
+        _isLoadingMore = false;
+        _loadMoreErrorMessage = e.message;
+      });
+    } catch (_) {
+      if (!mounted || token != _requestToken) return;
+      setState(() {
+        _isLoadingMore = false;
+        _loadMoreErrorMessage = 'Gagal memuat halaman berikutnya.';
+      });
+    }
+  }
+
+  List<PokemonSummary> _deduplicateAndSort(List<PokemonSummary> items) {
+    final byId = <int, PokemonSummary>{};
+    for (final pokemon in items) {
+      byId[pokemon.id] = pokemon;
+    }
+    final result = byId.values.toList()..sort((a, b) => a.id.compareTo(b.id));
+    return result;
+  }
+
+  bool _matchesSearchQuery(PokemonSummary pokemon, String rawQuery) {
+    final q = rawQuery.trim().toLowerCase().replaceFirst('#', '');
+    if (q.isEmpty) return true;
+
+    final number = int.tryParse(q);
+    if (number != null) {
+      return pokemon.id.toString().startsWith(number.toString());
+    }
+    return pokemon.name.contains(q);
+  }
+
+  void _handlePokemonTap(PokemonSummary pokemon) {
+    final callback = widget.onPokemonTap;
+    if (callback != null) {
+      callback(pokemon);
+      return;
+    }
+
+    _showMessage(
+      'Membuka ${PokemonLabels.formatName(pokemon.name)} '
+      '(${PokemonLabels.number(pokemon.id)}) — hubungkan ke layar detail.',
+    );
+  }
+
+  void _showMessage(String message) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  int _gridColumnCount(double width) {
+    if (width >= 900) return 4;
+    if (width >= 600) return 3;
+    return 2;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: widget.showAppBar
+          ? AppBar(
+              title: Text(
+                widget.title,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            )
+          : null,
+      body: SafeArea(
+        top: !widget.showAppBar,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: PokemonSearchBar(
+                controller: _searchController,
+                onChanged: _onSearchChanged,
+                onClear: _onClearSearch,
+              ),
+            ),
+            PokemonTypeFilter(
+              selectedType: _selectedType,
+              onSelected: _onTypeSelected,
+            ),
+            if (!_isBrowseMode) _buildActiveStatusBar(),
+            const SizedBox(height: 8),
+            Expanded(child: _buildContent()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActiveStatusBar() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    final parts = <String>[];
+    if (_selectedType != null) {
+      parts.add('Tipe: ${PokemonLabels.type(_selectedType!)}');
+    }
+    if (_searchQuery.isNotEmpty) {
+      parts.add('Cari: "$_searchQuery"');
+    }
+
+    final countLabel = _isLoading ? '' : ' • ${_displayedPokemon.length} hasil';
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${parts.join(' · ')}$countLabel',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: _resetFilters,
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    if (_isLoading) {
+      return const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 12),
+            Text('Memuat daftar Pokémon...'),
+          ],
+        ),
+      );
+    }
+
+    if (_errorMessage != null) {
+      return _buildMessageState(
+        icon: Icons.wifi_off_rounded,
+        title: 'Gagal Memuat Data',
+        subtitle: _errorMessage!,
+        actionLabel: 'Coba Lagi',
+        onAction: () => _loadForCurrentMode(forceReloadBrowse: _isBrowseMode),
+      );
+    }
+
+    if (_displayedPokemon.isEmpty) {
+      final hasFilterOrSearch = !_isBrowseMode;
+      return _buildMessageState(
+        icon: Icons.search_off_rounded,
+        title: 'Pokémon tidak ditemukan',
+        subtitle: hasFilterOrSearch
+            ? 'Coba kata kunci lain atau ubah filter tipe yang dipilih.'
+            : 'Belum ada data Pokémon yang tersedia saat ini.',
+        actionLabel: hasFilterOrSearch
+            ? 'Reset Pencarian & Filter'
+            : 'Coba Lagi',
+        onAction: hasFilterOrSearch
+            ? _resetFilters
+            : () => _loadForCurrentMode(forceReloadBrowse: true),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _onRefresh,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = _gridColumnCount(constraints.maxWidth);
+
+          return CustomScrollView(
+            controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.85,
+                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final pokemon = _displayedPokemon[index];
+                    return PokemonCard(
+                      key: ValueKey(pokemon.id),
+                      pokemon: pokemon,
+                      onTap: () => _handlePokemonTap(pokemon),
+                    );
+                  }, childCount: _displayedPokemon.length),
+                ),
+              ),
+              SliverToBoxAdapter(child: _buildBottomFooter()),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildBottomFooter() {
+    if (_isLoadingMore) {
+      return const Padding(
+        padding: EdgeInsets.fromLTRB(16, 4, 16, 24),
+        child: Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+        ),
+      );
+    }
+
+    if (_loadMoreErrorMessage != null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        child: Column(
+          children: [
+            Text(
+              _loadMoreErrorMessage!,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.error),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _loadMore,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Coba Lagi'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_isBrowseMode && !_hasMore && _displayedPokemon.isNotEmpty) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        child: Text(
+          'Semua Pokémon sudah ditampilkan (${_displayedPokemon.length})',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      );
+    }
+
+    return const SizedBox(height: 16);
+  }
+
+  Widget _buildMessageState({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String actionLabel,
+    required VoidCallback onAction,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return RefreshIndicator(
+      onRefresh: _onRefresh,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 56, color: colorScheme.outline),
+                      const SizedBox(height: 16),
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        subtitle,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      FilledButton.icon(
+                        onPressed: onAction,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(actionLabel),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
