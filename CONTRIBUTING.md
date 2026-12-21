@@ -2,6 +2,29 @@
 
 Panduan kerja untuk anggota Kelompok 2. Cara menjalankan aplikasi ada di [README](README.md).
 
+## Persiapan Awal (sekali saja)
+
+**Jangan fork.** Semua anggota adalah collaborator, jadi kerja langsung di repo utama. PR dari fork tidak memicu CI dan tidak mendapat label/assignee otomatis.
+
+```bash
+git clone https://github.com/Ediputra07/pab-kelompok2.git
+cd pab-kelompok2
+flutter pub get
+```
+
+Sudah terlanjur clone dari fork? Cukup ganti alamat `origin`, tidak perlu clone ulang:
+```bash
+git remote set-url origin https://github.com/Ediputra07/pab-kelompok2.git
+git fetch origin
+git switch main
+git pull
+```
+Untuk branch kerja yang belum di-PR: `git switch <branch>`, `git merge origin/main`, `git push -u origin <branch>`.
+
+Cek di halaman PR: arahnya harus `Ediputra07:main <- Ediputra07:<branch>`. Kalau tertulis `namamu:<branch>`, berarti masih dari fork.
+
+---
+
 ## Alur Kerja Harian
 
 > Branch `main` **dikunci**. Semua perubahan wajib lewat **Pull Request (PR)** dan lolos CI.
@@ -92,3 +115,7 @@ Setiap file punya satu pemilik agar PR jarang konflik.
 | CI gagal di step format | Jalankan `dart format lib test`, commit, push lagi |
 | CI gagal di `flutter test` | Biasanya `test/widget_test.dart` masih mengetes counter bawaan. Sesuaikan atau hapus tes itu |
 | Konflik saat merge | Jangan panik, kabari di grup sebelum menyelesaikan |
+| PR menunjukkan `namamu:branch`, Checks 0, tidak ada label otomatis | PR dari fork. Ikuti **Persiapan Awal**, push branch ke repo utama, buka PR baru, tutup yang lama |
+| `git switch <branch>` error `invalid reference` | Branch belum di-fetch: `git fetch origin`. Kalau PR dari fork: `gh pr checkout <nomor-PR>` |
+| PR minta **Update branch** sebelum merge | `main` sudah maju. Klik **Update branch**, tunggu CI hijau. Kalau ada konflik: `git merge origin/main` di laptop, selesaikan, push |
+| `git push` ditolak setelah Update branch | Remote punya commit baru. Jalankan `git pull` dulu, lalu push |
