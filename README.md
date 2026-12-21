@@ -68,6 +68,7 @@ docs/            PRD, catatan API, konteks proyek
 - [PRD](docs/PRD.md): tujuan, fitur, dan kriteria selesai.
 - [Catatan API](docs/API.md): endpoint dan field PokeAPI yang dipakai.
 - [Panduan Kontribusi](CONTRIBUTING.md): alur Git, format commit, kepemilikan file, dan solusi masalah umum.
+- [AGENTS.md](AGENTS.md) dan [CLAUDE.md](CLAUDE.md): aturan untuk AI coding agent.
 
 ## Tim
 
