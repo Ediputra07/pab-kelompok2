@@ -97,10 +97,24 @@ Kalau CI gagal: buka tab **Actions**, klik run yang merah, baca step yang gagal,
 
 ## Kepemilikan File
 
-Setiap file punya satu pemilik agar PR jarang konflik.
+Setiap file punya satu pemilik agar PR jarang konflik. Perlu mengubah file milik orang lain? Minta lewat komentar issue atau kabari pemiliknya dulu. File tes (`test/`) mengikuti pemilik file yang dites.
 
 | File / folder | Pemilik | Aturan |
-|
+|---|---|---|
+| `lib/main.dart` (termasuk `MainNavigation`, 4 tab) | Yoga | Mendaftarkan provider atau rute baru? Minta ke Yoga |
+| `lib/screens/detail/pokemon_detail_screen.dart` | Yoga | |
+| `lib/screens/home_screen.dart` | Faisol | |
+| `lib/screens/pokemon_list_screen.dart` (tab Mondéx) | Faisol | |
+| `lib/widgets/pokemon_card.dart`, `lib/widgets/pokemon_search_bar.dart`, `lib/widgets/pokemon_type_filter.dart` | Faisol | |
+| `lib/screens/collection_screen.dart` | Revan | |
+| `lib/providers/team_provider.dart`, `lib/providers/collection_provider.dart` (akan dibuat) | Revan | Provider koleksi (Favorit + Dimiliki) menggantikan `TeamProvider` |
+| `lib/screens/quiz_screen.dart` | Dhani | |
+| `lib/theme/app_theme.dart` (akan dibuat) | Dhani | Tema saat ini masih tertulis di `main.dart`; pindahkan ke sini bersama Yoga |
+| `lib/widgets/type_chip.dart`, `lib/widgets/stat_bar.dart` (akan dibuat) | Dhani | |
+| `lib/models/`, `lib/services/`, `lib/utils/` | Edi | Perlu field atau method baru? Buka issue |
+| `pubspec.yaml`, `pubspec.lock` | Edi | Butuh package baru? Minta lewat komentar issue, jangan tambah sendiri |
+| `docs/PRD.md`, `docs/API.md`, `docs/CONTEXT.md` | Edi | |
+| `docs/QA.md` (akan dibuat) | Revan | |
 
 ---
 
