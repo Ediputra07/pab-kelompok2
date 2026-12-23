@@ -6,12 +6,16 @@ Tugas akhir mata kuliah Pemrograman Aplikasi Bergerak, Kelompok 2, Sistem Inform
 
 ## Fitur
 
-- **Daftar Pokémon**: semua spesies, urut nomor, dimuat bertahap saat di-scroll.
+- **Navigasi 4 tab**: Home, Mondéx, Collection, dan Quiz.
+- **Daftar Pokémon (Mondéx)**: semua spesies, urut nomor, dimuat bertahap saat di-scroll.
 - **Pencarian**: berdasarkan sebagian nama (`pika`) atau nomor (`25`, `#025`).
 - **Filter tipe**: tampilkan Pokémon dengan tipe tertentu, misalnya Api atau Air.
-- **Detail**: deskripsi, kategori, tinggi, berat, kemampuan, stats, dan rantai evolusi.
+- **Detail**: deskripsi, tinggi, berat, kemampuan, stats, dan rantai evolusi.
 - **Suara Pokémon**: putar suara khas tiap Pokémon dari layar detail.
-- **Tim Saya**: simpan hingga 6 Pokémon favorit, tetap ada walau aplikasi ditutup.
+- **Koleksi Saya**: tandai Pokémon sebagai Favorit atau Dimiliki, lengkap dengan progres koleksi. Tersimpan di HP walau aplikasi ditutup.
+- **Beranda**: sapaan, pintasan pencarian, statistik koleksi, daftar favorit, dan rekomendasi Pokémon.
+- **Quiz Tebak Siluet**: 10 soal menebak Pokémon dari siluetnya.
+- **Gestur kartu**: ketuk untuk detail, ketuk dua kali untuk Favorit, tekan lama untuk Koleksi.
 - **Bahasa Indonesia**: label, nama tipe, nama stats, dan pesan error.
 
 ## Teknologi
@@ -55,8 +59,8 @@ lib/
 ├── main.dart
 ├── models/      bentuk data dari PokeAPI
 ├── services/    pemanggilan API dan cache
-├── providers/   state bersama (Tim Saya)
-├── screens/     satu folder per layar
+├── providers/   state bersama (Koleksi Saya)
+├── screens/     satu file per layar (detail/ punya subfolder)
 ├── widgets/     komponen yang dipakai ulang
 └── utils/       konstanta dan label bahasa Indonesia
 test/            unit test dan widget test
@@ -75,10 +79,10 @@ docs/            PRD, catatan API, konteks proyek
 | Nama | NIM | Peran |
 |---|---|---|
 | Edi Putra | 240441100011 | Tech Lead & Data |
-| Dhani Kusuma Prasetyo | 240441100079 | UI/UX Designer-Dev |
+| Dhani Kusuma Prasetyo | 240441100079 | UI/UX Designer-Dev (tema, komponen, Quiz) |
 | Mohammad Yoga Saputra | 240441100090 | Feature Developer (navigasi, detail, suara) |
-| Ach Faisol | 240441100091 | Feature Developer (list, pencarian, filter) |
-| Revan Novanda Anandita Yahya | 240441100147 | QA & Dokumentasi (Tim Saya, pengujian, video) |
+| Ach Faisol | 240441100091 | Feature Developer (Beranda, list, pencarian, filter, gestur) |
+| Revan Novanda Anandita Yahya | 240441100147 | QA & Dokumentasi (Koleksi Saya, pengujian, video) |
 
 ## Atribusi
 
