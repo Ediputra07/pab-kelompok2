@@ -1,6 +1,6 @@
 # Konteks Proyek (update setiap ada keputusan baru)
 
-_Terakhir diperbarui: 23 Des 2026 (PRD v2 mengikuti Figma, tenggat 30 Des, repo publik)_
+_Terakhir diperbarui: 23 Des 2026 (PRD 2.1: filter satu tipe, O5 dua bahasa, label tab Indonesia, #37 ditutup)_
 
 ## Tugas
 - App mobile yang mengakses API publik: list + search + detail.
@@ -21,12 +21,18 @@ _Terakhir diperbarui: 23 Des 2026 (PRD v2 mengikuti Figma, tenggat 30 Des, repo 
 - Branch protection mewajibkan branch up to date dengan `main` sebelum merge (tombol **Update branch**).
 - Claude Code: `CLAUDE.md` (mengimpor `AGENTS.md`) dan `.claude/settings.json` (izin perintah aman, blokir push ke `main`/force push/`reset --hard`). `.claude/settings.local.json` pribadi, tidak di-commit.
 - **PRD v2.0 (23 Des) mengikuti desain Figma tim** ([Project Pokemon](https://www.figma.com/design/e2HM4VpDNIsOEoYsdKGNh3/Project-Pokemon)):
-  - Navigasi 4 tab: Home, Mondéx, Collection, Quiz. Detail dibuka dari kartu di semua tab.
+  - Navigasi 4 tab: Beranda, Mondéx, Koleksi, Kuis. Detail dibuka dari kartu di semua tab.
   - **Koleksi Saya** (Favorit + Dimiliki, tanpa batas jumlah, offline) menggantikan Tim Saya (maks 6).
   - Gestur kartu: ketuk = Detail, ketuk dua kali = Favorit, tekan lama = Koleksi.
   - **Quiz Tebak Siluet** (10 soal, 4 pilihan, skor).
-  - Opsional O1–O4 (Battle Guide, filter lanjutan, quiz tambahan, splash screen) hanya setelah F1–F10 selesai dan lolos QA.
+  - Opsional O1–O5 (Battle Guide, filter lanjutan, quiz tambahan, splash screen, dua bahasa) hanya setelah F1–F10 selesai dan lolos QA.
 - **Repo publik** (23 Des): dosen bisa membuka link repo tanpa diundang.
+- **PRD 2.1 (23 Des):**
+  - Filter tipe (F3) cukup **satu tipe** lewat chip, sesuai yang sudah jalan di tab Mondéx.
+  - Filter **beberapa tipe sekaligus** dipindah ke opsional O2 (bottom sheet, bersama generasi dan urutan).
+  - **O5 dua bahasa** (Indonesia/Inggris): opsional, dikerjakan paling belakang.
+  - Label tab bahasa Indonesia: **Beranda, Mondéx, Koleksi, Kuis**. Dikerjakan Yoga (pemilik `main.dart`).
+  - **#37 ditutup, bukan bug:** pagination otomatis 20 per halaman berjalan. Laporan "berhenti di #40" berasal dari salah paham soal tombol halaman.
 
 ## Status repo
 - [x] Repo GitHub `pab-kelompok2` dibuat (owner: Ediputra07), branch `main`. Sekarang publik.
@@ -54,7 +60,7 @@ _Terakhir diperbarui: 23 Des 2026 (PRD v2 mengikuti Figma, tenggat 30 Des, repo 
 - Nama aplikasi: **MonDex** (dipilih 14 Des; menghindari merek dagang "Pokédex").
 
 ## Dokumen
-- `docs/PRD.md` (v2.0): tujuan, fitur F1–F10 + opsional O1–O4, di luar cakupan, layar, kriteria selesai, jadwal. **Sumber kebenaran.**
+- `docs/PRD.md` (v2.1): tujuan, fitur F1–F10 + opsional O1–O5, di luar cakupan, layar, kriteria selesai, jadwal. **Sumber kebenaran.**
 - `docs/API.md`: endpoint, field yang dipakai, alasan `/pokemon-species`, pencarian, error.
 - README standar (fitur, teknologi, cara menjalankan, struktur, tim). Alur Git, format commit, kepemilikan file, dan troubleshooting ada di `CONTRIBUTING.md`.
 - Salinan PRD dan API ada di folder Drive kelompok; **sumber utama tetap file di repo**.
@@ -73,16 +79,17 @@ Selesai:
 - [x] Dokumen (PRD v1→v2, API), lapisan data, README/CONTRIBUTING.
 - [x] Revan: `TeamProvider` + `PokemonSummary.toLocalJson/fromLocalJson` + 6 unit test (#32).
 - [x] Faisol: layar list Mondéx, pencarian debounce, filter tipe (#33). Di-merge dengan bypass karena PR dari fork.
-- [x] Yoga: kerangka navigasi 4 tab + layar placeholder Home, Collection, Quiz, Detail (#36).
+- [x] Yoga: kerangka navigasi 4 tab + layar placeholder Beranda, Koleksi, Kuis, Detail (#36).
+- [x] #37 (infinite scroll berhenti di #40) ditutup: bukan bug.
 
 Terbuka (sesuai issue):
 - [ ] Edi: atribusi PokeAPI + rapikan pubspec (#42).
-- [ ] Yoga: layar detail tab About/Stats/Evolution + putar suara (#27).
-- [ ] Faisol: bug infinite scroll berhenti di #40 (#37), Beranda sesuai Figma (#38), gestur kartu (#39), opsional filter generasi + urutan (#41).
+- [ ] Yoga: label tab bahasa Indonesia (Beranda, Mondéx, Koleksi, Kuis), layar detail tab About/Stats/Evolution + putar suara (#27).
+- [ ] Faisol: Beranda sesuai Figma (#38), gestur kartu (#39), opsional filter lanjutan O2: beberapa tipe, generasi, urutan (#41).
 - [ ] Revan: Koleksi Saya Favorit + Dimiliki (#6), README final + screenshot + video (#8), `docs/QA.md`.
 - [ ] Dhani: tema + widget state (#4), komponen warna tipe/chip/stat bar (#25), Quiz Tebak Siluet (#40).
 - [ ] Semua: onboarding clone & `flutter run` di HP (#7).
-- [ ] Opsional: Battle Guide (#28).
+- [ ] Opsional: Battle Guide (#28), dua bahasa O5 (paling belakang, belum ada issue).
 
 ## Catatan teknis
 - Masih ada PR lama dari fork? `gh pr checkout <nomor>` untuk tes lokal. VS Code bisa menanyakan "Trust fork": pilih Trust Fork Again.
