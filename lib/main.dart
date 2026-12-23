@@ -134,7 +134,10 @@ class _MainNavigationState extends State<MainNavigation> {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (context) => PokemonDetailScreen(pokemon: pokemon),
+        builder: (context) => PokemonDetailScreen(
+          pokemon: pokemon,
+          apiService: widget.apiService,
+        ),
       ),
     );
   }

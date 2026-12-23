@@ -12,6 +12,14 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+http.Response _jsonResponse(Object body) {
+  return http.Response.bytes(
+    utf8.encode(jsonEncode(body)),
+    200,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+  );
+}
+
 void main() {
   testWidgets(
     'Navigasi 4 tab Figma (Home, Mondex, Collection, Quiz) dan push ke Detail',
@@ -19,21 +27,54 @@ void main() {
       SharedPreferences.setMockInitialValues({});
 
       final client = MockClient((request) async {
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode({
-              'count': 1,
-              'results': [
-                {
-                  'name': 'bulbasaur',
-                  'url': 'https://pokeapi.co/api/v2/pokemon-species/1/',
-                },
-              ],
-            }),
-          ),
-          200,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        );
+        final path = request.url.path;
+        if (path == '/api/v2/pokemon/1') {
+          return _jsonResponse({
+            'id': 1,
+            'name': 'bulbasaur',
+            'height': 7,
+            'weight': 69,
+            'types': [
+              {
+                'slot': 1,
+                'type': {'name': 'grass'},
+              },
+            ],
+            'stats': [
+              {
+                'base_stat': 45,
+                'stat': {'name': 'hp'},
+              },
+            ],
+            'abilities': [
+              {
+                'is_hidden': false,
+                'ability': {'name': 'overgrow'},
+              },
+            ],
+            'sprites': {'other': {}},
+            'cries': {},
+          });
+        }
+        if (path == '/api/v2/pokemon-species/1') {
+          return _jsonResponse({
+            'id': 1,
+            'flavor_text_entries': [],
+            'genera': [],
+            'evolution_chain': null,
+            'is_legendary': false,
+            'is_mythical': false,
+          });
+        }
+        return _jsonResponse({
+          'count': 1,
+          'results': [
+            {
+              'name': 'bulbasaur',
+              'url': 'https://pokeapi.co/api/v2/pokemon-species/1/',
+            },
+          ],
+        });
       });
       final api = PokeApiService(client: client);
       addTearDown(api.dispose);
@@ -58,10 +99,11 @@ void main() {
       await tester.tap(find.text('Bulbasaur'));
       await tester.pumpAndSettle();
       expect(find.byType(PokemonDetailScreen), findsOneWidget);
-      expect(find.text('#001 Bulbasaur'), findsOneWidget);
+      expect(find.text('#001'), findsOneWidget);
+      expect(find.text('Bulbasaur'), findsOneWidget);
 
       // Kembali dari Detail ke daftar Mondex.
-      await tester.pageBack();
+      await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
       expect(find.byType(PokemonDetailScreen), findsNothing);
       expect(find.byType(PokemonListScreen), findsOneWidget);
