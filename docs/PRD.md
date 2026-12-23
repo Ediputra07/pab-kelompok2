@@ -1,8 +1,10 @@
 # PRD — MonDex
 
-_Versi 2.0 · 23 Desember 2026 · Kelompok 2 PAB_
+_Versi 2.1 · 23 Desember 2026 · Kelompok 2 PAB_
 
 Versi 2.0 mengikuti desain Figma tim ([Project Pokemon](https://www.figma.com/design/e2HM4VpDNIsOEoYsdKGNh3/Project-Pokemon)). Perubahan dari 1.0: navigasi 4 tab, Tim Saya (maks 6) diganti Koleksi (Favorit + Dimiliki), tambah Beranda, Quiz, dan gestur kartu. Tenggat pengumpulan 30 Desember 2026.
+
+Perubahan 2.1: filter tipe di F3 cukup satu tipe (multi-tipe dipindah ke O2), tambah O5 dua bahasa, label tab berbahasa Indonesia.
 
 ## Ringkasan
 
@@ -26,9 +28,9 @@ Penggemar Pokémon berbahasa Indonesia, terutama pelajar dan mahasiswa, yang ing
 
 | ID | Fitur | Keterangan | PIC |
 |---|---|---|---|
-| F1 | List Pokémon (tab Mondéx) | Grid semua spesies, urut nomor, infinite scroll 20 per halaman | Faisol |
+| F1 | List Pokémon (tab Mondéx) | Grid semua spesies, urut nomor, pagination otomatis (infinite scroll) 20 per halaman | Faisol |
 | F2 | Pencarian | Sebagian nama (`pika`) atau nomor (`25`, `#025`) | Faisol |
-| F3 | Filter tipe | Satu atau beberapa tipe, misalnya Api | Faisol |
+| F3 | Filter tipe | Satu tipe lewat chip, misalnya Api | Faisol |
 | F4 | Detail | Tab About (deskripsi, tinggi, berat, kemampuan), Stats, Evolution | Yoga |
 
 ### Pembeda
@@ -47,9 +49,10 @@ Penggemar Pokémon berbahasa Indonesia, terutama pelajar dan mahasiswa, yang ing
 | ID | Fitur | Keterangan |
 |---|---|---|
 | O1 | Battle Guide | Kecocokan tipe (kuat/lemah/tahan) dan Bandingkan dua Pokémon |
-| O2 | Filter lanjutan | Generasi (rentang nomor) dan urutan (Radio: nomor naik/turun, nama A–Z) |
+| O2 | Filter lanjutan | Bottom sheet: beberapa tipe sekaligus, generasi (rentang nomor), dan urutan (Radio: nomor naik/turun, nama A–Z) |
 | O3 | Quiz tambahan | Mode Tebak Tipe/Statistik, tingkat kesulitan, riwayat skor |
 | O4 | Splash screen | Logo MonDex saat aplikasi dibuka |
+| O5 | Dua bahasa | Pilihan bahasa Indonesia/Inggris untuk label aplikasi. Dikerjakan paling belakang |
 
 ## Di luar cakupan
 
@@ -61,13 +64,13 @@ Penggemar Pokémon berbahasa Indonesia, terutama pelajar dan mahasiswa, yang ing
 
 ## Layar
 
-Navigasi: bottom navigation 4 tab (Home, Mondéx, Collection, Quiz). Detail dibuka dari kartu di Beranda, Mondéx, Koleksi, dan Evolusi.
+Navigasi: bottom navigation 4 tab berlabel bahasa Indonesia (Beranda, Mondéx, Koleksi, Kuis). Detail dibuka dari kartu di Beranda, Mondéx, Koleksi, dan Evolusi.
 
-1. **Home (Beranda):** F7.
+1. **Beranda:** F7.
 2. **Mondéx:** search bar, chip tipe, tombol filter (bottom sheet), grid kartu.
 3. **Detail:** gambar besar, nomor, nama, chip tipe, ikon hati, tombol suara, tab About/Stats/Evolution, tombol "Tambahkan ke Koleksi".
-4. **Collection (Koleksi Saya):** kartu progres, tab Semua/Favorit/Dimiliki, grid kartu, state kosong.
-5. **Quiz:** layar mulai, layar soal, layar hasil.
+4. **Koleksi (Koleksi Saya):** kartu progres, tab Semua/Favorit/Dimiliki, grid kartu, state kosong.
+5. **Kuis:** layar mulai, layar soal, layar hasil.
 
 ## Kebutuhan non-fungsional
 
