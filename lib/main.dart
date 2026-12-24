@@ -99,8 +99,8 @@ class _MyAppState extends State<MyApp> {
   }
 }
 
-/// Kerangka navigasi utama dengan 4 tab sesuai desain Figma (Home, Mondex,
-/// Collection, Quiz) dan navigasi dorong ke layar detail.
+/// Kerangka navigasi utama dengan 4 tab (Beranda, Mondéx, Koleksi, Kuis)
+/// dan navigasi dorong ke layar detail.
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key, this.apiService, this.initialIndex = 0});
 
@@ -168,22 +168,22 @@ class _MainNavigationState extends State<MainNavigation> {
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home),
-              label: 'Home',
+              label: 'Beranda',
             ),
             NavigationDestination(
               icon: Icon(Icons.catching_pokemon_outlined),
               selectedIcon: Icon(Icons.catching_pokemon),
-              label: 'Mondex',
+              label: 'Mondéx',
             ),
             NavigationDestination(
               icon: Icon(Icons.collections_bookmark_outlined),
               selectedIcon: Icon(Icons.collections_bookmark),
-              label: 'Collection',
+              label: 'Koleksi',
             ),
             NavigationDestination(
               icon: Icon(Icons.quiz_outlined),
               selectedIcon: Icon(Icons.quiz),
-              label: 'Quiz',
+              label: 'Kuis',
             ),
           ],
         ),

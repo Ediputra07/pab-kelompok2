@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets(
-    'Navigasi 4 tab Figma (Home, Mondex, Collection, Quiz) dan push ke Detail',
+    'Navigasi 4 tab (Beranda, Mondéx, Koleksi, Kuis) dan push ke Detail',
     (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues({});
 
@@ -41,15 +41,15 @@ void main() {
       await tester.pumpWidget(MyApp(apiService: api));
       await tester.pumpAndSettle();
 
-      // Tab awal: Home.
+      // Tab awal: Beranda.
       expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Mondex'), findsOneWidget);
-      expect(find.text('Collection'), findsOneWidget);
-      expect(find.text('Quiz'), findsOneWidget);
+      expect(find.text('Beranda'), findsOneWidget);
+      expect(find.text('Mondéx'), findsOneWidget);
+      expect(find.text('Koleksi'), findsOneWidget);
+      expect(find.text('Kuis'), findsOneWidget);
 
-      // Pindah ke tab Mondex dan cek PokemonListScreen + item tampil.
-      await tester.tap(find.text('Mondex'));
+      // Pindah ke tab Mondéx dan cek PokemonListScreen + item tampil.
+      await tester.tap(find.text('Mondéx'));
       await tester.pumpAndSettle();
       expect(find.byType(PokemonListScreen), findsOneWidget);
       expect(find.text('Bulbasaur'), findsOneWidget);
@@ -60,18 +60,18 @@ void main() {
       expect(find.byType(PokemonDetailScreen), findsOneWidget);
       expect(find.text('#001 Bulbasaur'), findsOneWidget);
 
-      // Kembali dari Detail ke daftar Mondex.
+      // Kembali dari Detail ke daftar Mondéx.
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.byType(PokemonDetailScreen), findsNothing);
       expect(find.byType(PokemonListScreen), findsOneWidget);
 
-      // Pindah ke tab Collection dan Quiz.
-      await tester.tap(find.text('Collection'));
+      // Pindah ke tab Koleksi dan Kuis.
+      await tester.tap(find.text('Koleksi'));
       await tester.pumpAndSettle();
       expect(find.byType(CollectionScreen), findsOneWidget);
 
-      await tester.tap(find.text('Quiz'));
+      await tester.tap(find.text('Kuis'));
       await tester.pumpAndSettle();
       expect(find.byType(QuizScreen), findsOneWidget);
     },
