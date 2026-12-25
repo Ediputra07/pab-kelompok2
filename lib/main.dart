@@ -9,6 +9,7 @@ import 'screens/home_screen.dart';
 import 'screens/pokemon_list_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'services/poke_api_service.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const MyApp());
@@ -68,31 +69,7 @@ class _MyAppState extends State<MyApp> {
       child: MaterialApp(
         title: 'MonDex',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: colorScheme,
-          useMaterial3: true,
-          navigationBarTheme: NavigationBarThemeData(
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
-            indicatorColor: _activePill,
-            indicatorShape: const StadiumBorder(),
-            iconTheme: WidgetStateProperty.resolveWith((states) {
-              final selected = states.contains(WidgetState.selected);
-              return IconThemeData(
-                color: selected ? _activeRed : _inactiveSlate,
-                size: 24,
-              );
-            }),
-            labelTextStyle: WidgetStateProperty.resolveWith((states) {
-              final selected = states.contains(WidgetState.selected);
-              return TextStyle(
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? _activeRed : _inactiveSlate,
-              );
-            }),
-          ),
-        ),
+        theme: AppTheme.lightTheme,
         home: MainNavigation(apiService: _apiService),
       ),
     );
