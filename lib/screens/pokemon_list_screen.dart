@@ -7,6 +7,7 @@ import '../services/poke_api_service.dart';
 import '../utils/constants.dart';
 import '../utils/pokemon_labels.dart';
 import '../widgets/pokemon_card.dart';
+import '../widgets/pokemon_filter_sheet.dart';
 import '../widgets/pokemon_search_bar.dart';
 import '../widgets/pokemon_type_filter.dart';
 
@@ -16,6 +17,8 @@ import '../widgets/pokemon_type_filter.dart';
 /// - Infinite scroll dengan pagination (`ApiConstants.pageSize`)
 /// - Pencarian nama, sebagian nama, atau nomor Pokédex dengan debounce
 /// - Filter tipe Pokémon (18 tipe dalam bahasa Indonesia + opsi "Semua")
+/// - Filter generasi (Gen I–IX) dan pengurutan (nomor naik/turun, nama A–Z)
+///   melalui Bottom Sheet
 /// - Pull-to-refresh, loading state, error state (Coba Lagi), dan empty state
 class PokemonListScreen extends StatefulWidget {
   const PokemonListScreen({
@@ -42,6 +45,8 @@ class PokemonListScreen extends StatefulWidget {
 class _PokemonListScreenState extends State<PokemonListScreen> {
   static const Duration _searchDebounceDuration = Duration(milliseconds: 450);
   static const double _scrollLoadThreshold = 300;
+  static const Color _filterButtonNavy = Color(0xFF172554);
+  static const Color _filterBadgeRed = Color(0xFFB91A24);
 
   late final PokeApiService _apiService;
   late final bool _ownsApiService;
@@ -53,10 +58,17 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
   // Menyimpan daftar utama hasil pagination agar saat keluar dari mode
   // pencarian/filter, pengguna dapat kembali tanpa memuat ulang dari awal.
   List<PokemonSummary> _browseItems = [];
+  bool _browseHasMore = true;
+
+  // Menyimpan seluruh hasil tersaring & terurut ketika filter/pencarian/urutan
+  // non-default aktif, agar infinite scroll dan pengurutan tetap konsisten.
+  List<PokemonSummary> _filteredAllItems = [];
   List<PokemonSummary> _displayedPokemon = [];
 
   String _searchQuery = '';
   String? _selectedType;
+  PokemonGeneration? _selectedGeneration;
+  PokemonSortOption _sortOption = PokemonSortOption.numberAsc;
 
   int _nextOffset = 0;
   bool _hasMore = true;
@@ -69,7 +81,14 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
   // ketika pengguna mengubah pencarian atau filter dengan cepat.
   int _requestToken = 0;
 
-  bool get _isBrowseMode => _searchQuery.isEmpty && _selectedType == null;
+  bool get _isDefaultBrowseMode =>
+      _searchQuery.isEmpty &&
+      _selectedType == null &&
+      _selectedGeneration == null &&
+      _sortOption == PokemonSortOption.numberAsc;
+
+  bool get _hasAdvancedFilter =>
+      _selectedGeneration != null || _sortOption != PokemonSortOption.numberAsc;
 
   @override
   void initState() {
@@ -93,7 +112,6 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
   }
 
   void _onScroll() {
-    if (!_isBrowseMode) return;
     if (_isLoading || _isLoadingMore || !_hasMore) return;
     if (_errorMessage != null || _loadMoreErrorMessage != null) return;
     if (!_scrollController.hasClients) return;
@@ -148,19 +166,49 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     _loadForCurrentMode();
   }
 
+  Future<void> _openFilterSheet() async {
+    _searchDebounce?.cancel();
+    final pendingQuery = _searchController.text.trim();
+    if (pendingQuery != _searchQuery) {
+      setState(() {
+        _searchQuery = pendingQuery;
+      });
+    }
+
+    final result = await showPokemonFilterSheet(
+      context,
+      initialGeneration: _selectedGeneration,
+      initialSortOption: _sortOption,
+    );
+    if (!mounted || result == null) return;
+    if (result.generation == _selectedGeneration &&
+        result.sortOption == _sortOption) {
+      return;
+    }
+
+    setState(() {
+      _selectedGeneration = result.generation;
+      _sortOption = result.sortOption;
+    });
+    _scrollToTop();
+    _loadForCurrentMode();
+  }
+
   void _resetFilters() {
     _searchDebounce?.cancel();
     _searchController.clear();
     setState(() {
       _searchQuery = '';
       _selectedType = null;
+      _selectedGeneration = null;
+      _sortOption = PokemonSortOption.numberAsc;
     });
     _scrollToTop();
     _loadForCurrentMode();
   }
 
   Future<void> _onRefresh() async {
-    if (_isBrowseMode) {
+    if (_isDefaultBrowseMode) {
       await _loadForCurrentMode(forceReloadBrowse: true, showLoading: false);
     } else {
       await _loadForCurrentMode(showLoading: false);
@@ -173,9 +221,11 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
   }) async {
     final token = ++_requestToken;
 
-    if (_isBrowseMode && !forceReloadBrowse && _browseItems.isNotEmpty) {
+    if (_isDefaultBrowseMode && !forceReloadBrowse && _browseItems.isNotEmpty) {
       setState(() {
+        _filteredAllItems = [];
         _displayedPokemon = List.of(_browseItems);
+        _hasMore = _browseHasMore;
         _isLoading = false;
         _isLoadingMore = false;
         _errorMessage = null;
@@ -194,7 +244,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     });
 
     try {
-      if (_isBrowseMode) {
+      if (_isDefaultBrowseMode) {
         final page = await _apiService.fetchPage(
           offset: 0,
           limit: ApiConstants.pageSize,
@@ -202,33 +252,50 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
         if (!mounted || token != _requestToken) return;
 
         final sorted = _deduplicateAndSort(page);
+        final hasMore = page.length >= ApiConstants.pageSize;
         setState(() {
           _browseItems = sorted;
+          _browseHasMore = hasMore;
+          _filteredAllItems = [];
           _displayedPokemon = sorted;
           _nextOffset = page.length;
-          _hasMore = page.length >= ApiConstants.pageSize;
+          _hasMore = hasMore;
           _isLoading = false;
         });
         return;
       }
 
-      final List<PokemonSummary> results;
+      final List<PokemonSummary> pool;
       if (_selectedType != null) {
-        final byType = await _apiService.fetchByType(_selectedType!);
-        results = _searchQuery.isEmpty
-            ? byType
-            : byType
-                  .where((p) => _matchesSearchQuery(p, _searchQuery))
-                  .toList();
+        pool = await _apiService.fetchByType(_selectedType!);
+      } else if (_searchQuery.isNotEmpty &&
+          _selectedGeneration == null &&
+          _sortOption == PokemonSortOption.numberAsc) {
+        pool = await _apiService.search(_searchQuery);
       } else {
-        results = await _apiService.search(_searchQuery);
+        pool = await _apiService.fetchAllSpecies();
       }
 
       if (!mounted || token != _requestToken) return;
 
-      final sorted = _deduplicateAndSort(results);
+      final filtered = pool.where((pokemon) {
+        if (_searchQuery.isNotEmpty &&
+            !_matchesSearchQuery(pokemon, _searchQuery)) {
+          return false;
+        }
+        if (_selectedGeneration != null &&
+            !_selectedGeneration!.contains(pokemon.id)) {
+          return false;
+        }
+        return true;
+      }).toList();
+
+      final sorted = _deduplicateAndSort(filtered);
+      final initialPage = sorted.take(ApiConstants.pageSize).toList();
       setState(() {
-        _displayedPokemon = sorted;
+        _filteredAllItems = sorted;
+        _displayedPokemon = initialPage;
+        _hasMore = initialPage.length < sorted.length;
         _isLoading = false;
       });
     } on PokeApiException catch (e) {
@@ -259,7 +326,25 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
   }
 
   Future<void> _loadMore() async {
-    if (!_isBrowseMode || _isLoadingMore || !_hasMore) return;
+    if (_isLoadingMore || !_hasMore) return;
+
+    if (!_isDefaultBrowseMode) {
+      final nextSlice = _filteredAllItems
+          .skip(_displayedPokemon.length)
+          .take(ApiConstants.pageSize)
+          .toList();
+      if (nextSlice.isEmpty) {
+        setState(() {
+          _hasMore = false;
+        });
+        return;
+      }
+      setState(() {
+        _displayedPokemon = [..._displayedPokemon, ...nextSlice];
+        _hasMore = _displayedPokemon.length < _filteredAllItems.length;
+      });
+      return;
+    }
 
     final token = _requestToken;
     final offset = _nextOffset;
@@ -277,11 +362,13 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
       if (!mounted || token != _requestToken) return;
 
       final merged = _deduplicateAndSort([..._browseItems, ...page]);
+      final hasMore = page.length >= ApiConstants.pageSize;
       setState(() {
         _browseItems = merged;
+        _browseHasMore = hasMore;
         _displayedPokemon = merged;
         _nextOffset = offset + page.length;
-        _hasMore = page.length >= ApiConstants.pageSize;
+        _hasMore = hasMore;
         _isLoadingMore = false;
       });
     } on PokeApiException catch (e) {
@@ -304,7 +391,20 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     for (final pokemon in items) {
       byId[pokemon.id] = pokemon;
     }
-    final result = byId.values.toList()..sort((a, b) => a.id.compareTo(b.id));
+    final result = byId.values.toList();
+    switch (_sortOption) {
+      case PokemonSortOption.numberAsc:
+        result.sort((a, b) => a.id.compareTo(b.id));
+      case PokemonSortOption.numberDesc:
+        result.sort((a, b) => b.id.compareTo(a.id));
+      case PokemonSortOption.nameAsc:
+        result.sort((a, b) {
+          final nameA = PokemonLabels.formatName(a.name).toLowerCase();
+          final nameB = PokemonLabels.formatName(b.name).toLowerCase();
+          final cmp = nameA.compareTo(nameB);
+          return cmp != 0 ? cmp : a.id.compareTo(b.id);
+        });
+    }
     return result;
   }
 
@@ -363,21 +463,67 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: PokemonSearchBar(
-                controller: _searchController,
-                onChanged: _onSearchChanged,
-                onClear: _onClearSearch,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: PokemonSearchBar(
+                      controller: _searchController,
+                      onChanged: _onSearchChanged,
+                      onClear: _onClearSearch,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _buildFilterButton(),
+                ],
               ),
             ),
             PokemonTypeFilter(
               selectedType: _selectedType,
               onSelected: _onTypeSelected,
             ),
-            if (!_isBrowseMode) _buildActiveStatusBar(),
+            if (!_isDefaultBrowseMode) _buildActiveStatusBar(),
             const SizedBox(height: 8),
             Expanded(child: _buildContent()),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildFilterButton() {
+    return Tooltip(
+      message: 'Filter & Urutkan',
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            color: _filterButtonNavy,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              onTap: _openFilterSheet,
+              borderRadius: BorderRadius.circular(16),
+              child: const SizedBox(
+                width: 48,
+                height: 48,
+                child: Icon(Icons.tune, color: Colors.white, size: 20),
+              ),
+            ),
+          ),
+          if (_hasAdvancedFilter)
+            Positioned(
+              top: -2,
+              right: -2,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: _filterBadgeRed,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -390,11 +536,20 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     if (_selectedType != null) {
       parts.add('Tipe: ${PokemonLabels.type(_selectedType!)}');
     }
+    if (_selectedGeneration != null) {
+      parts.add(_selectedGeneration!.label);
+    }
+    if (_sortOption != PokemonSortOption.numberAsc) {
+      parts.add('Urut: ${_sortOption.shortLabel}');
+    }
     if (_searchQuery.isNotEmpty) {
       parts.add('Cari: "$_searchQuery"');
     }
 
-    final countLabel = _isLoading ? '' : ' • ${_displayedPokemon.length} hasil';
+    final totalCount = _isDefaultBrowseMode
+        ? _displayedPokemon.length
+        : _filteredAllItems.length;
+    final countLabel = _isLoading ? '' : ' • $totalCount hasil';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
@@ -444,17 +599,18 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
         title: 'Gagal Memuat Data',
         subtitle: _errorMessage!,
         actionLabel: 'Coba Lagi',
-        onAction: () => _loadForCurrentMode(forceReloadBrowse: _isBrowseMode),
+        onAction: () =>
+            _loadForCurrentMode(forceReloadBrowse: _isDefaultBrowseMode),
       );
     }
 
     if (_displayedPokemon.isEmpty) {
-      final hasFilterOrSearch = !_isBrowseMode;
+      final hasFilterOrSearch = !_isDefaultBrowseMode;
       return _buildMessageState(
         icon: Icons.search_off_rounded,
         title: 'Pokémon tidak ditemukan',
         subtitle: hasFilterOrSearch
-            ? 'Coba kata kunci lain atau ubah filter tipe yang dipilih.'
+            ? 'Coba kata kunci lain atau ubah filter yang dipilih.'
             : 'Belum ada data Pokémon yang tersedia saat ini.',
         actionLabel: hasFilterOrSearch
             ? 'Reset Pencarian & Filter'
@@ -538,7 +694,10 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
       );
     }
 
-    if (_isBrowseMode && !_hasMore && _displayedPokemon.isNotEmpty) {
+    if (!_hasMore &&
+        _displayedPokemon.isNotEmpty &&
+        (_isDefaultBrowseMode ||
+            _filteredAllItems.length > ApiConstants.pageSize)) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         child: Text(
