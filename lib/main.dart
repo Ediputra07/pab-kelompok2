@@ -57,114 +57,14 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: _activeRed,
-      primary: _activeRed,
-      primaryContainer: _activePill,
-      onPrimaryContainer: _activeRed,
-    );
-
-    return ChangeNotifierProvider<TeamProvider>.value(
-      value: _teamProvider,
-      child: MaterialApp(
-        title: 'MonDex',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        home: MainNavigation(apiService: _apiService),
+    return MaterialApp(
+      title: 'MonDex',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
+        useMaterial3: true,
       ),
-    );
-  }
-}
-
-/// Kerangka navigasi utama dengan 4 tab sesuai desain Figma (Home, Mondex,
-/// Collection, Quiz) dan navigasi dorong ke layar detail.
-class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key, this.apiService, this.initialIndex = 0});
-
-  final PokeApiService? apiService;
-  final int initialIndex;
-
-  @override
-  State<MainNavigation> createState() => _MainNavigationState();
-}
-
-class _MainNavigationState extends State<MainNavigation> {
-  static const Color _navBorderColor = Color(0xFFE2E8F0);
-  static const int _mondexTabIndex = 1;
-
-  late int _currentIndex;
-
-  @override
-  void initState() {
-    super.initState();
-    _currentIndex = widget.initialIndex;
-  }
-
-  void _selectTab(int index) {
-    if (_currentIndex == index) return;
-    setState(() {
-      _currentIndex = index;
-    });
-  }
-
-  void _openDetail(PokemonSummary pokemon) {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (context) => PokemonDetailScreen(pokemon: pokemon),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: [
-          HomeScreen(onOpenMondex: () => _selectTab(_mondexTabIndex)),
-          PokemonListScreen(
-            apiService: widget.apiService,
-            onPokemonTap: _openDetail,
-          ),
-          CollectionScreen(
-            onOpenMondex: () => _selectTab(_mondexTabIndex),
-            onPokemonTap: _openDetail,
-          ),
-          QuizScreen(onOpenMondex: () => _selectTab(_mondexTabIndex)),
-        ],
-      ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: _navBorderColor)),
-        ),
-        child: NavigationBar(
-          selectedIndex: _currentIndex,
-          onDestinationSelected: _selectTab,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.catching_pokemon_outlined),
-              selectedIcon: Icon(Icons.catching_pokemon),
-              label: 'Mondex',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.collections_bookmark_outlined),
-              selectedIcon: Icon(Icons.collections_bookmark),
-              label: 'Collection',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.quiz_outlined),
-              selectedIcon: Icon(Icons.quiz),
-              label: 'Quiz',
-            ),
-          ],
-        ),
-      ),
+      home: PokemonListScreen(apiService: apiService),
     );
   }
 }
