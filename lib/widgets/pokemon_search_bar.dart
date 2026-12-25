@@ -38,11 +38,14 @@ class PokemonSearchBar extends StatelessWidget {
           ],
           onChanged: onChanged,
           elevation: const WidgetStatePropertyAll(0),
-          backgroundColor: WidgetStatePropertyAll(
-            colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+          backgroundColor: const WidgetStatePropertyAll(Colors.white),
+          shape: const WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(16)),
+            ),
           ),
-          side: WidgetStatePropertyAll(
-            BorderSide(color: colorScheme.outlineVariant),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: Color(0xFFE2E8F0)),
           ),
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: 12),

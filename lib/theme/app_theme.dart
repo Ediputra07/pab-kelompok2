@@ -40,7 +40,7 @@ class AppTheme {
       brightness: Brightness.light,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: background,
-      fontFamily: bodyFont,
+      fontFamily: displayFont,
       textTheme: const TextTheme(
         headlineSmall: TextStyle(
           fontFamily: displayFont,
@@ -107,6 +107,31 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusCard),
           ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: surface,
+        hintStyle: const TextStyle(
+          fontFamily: bodyFont,
+          fontSize: 14,
+          color: textSecondary,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusSearch),
+          borderSide: const BorderSide(color: outline),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusSearch),
+          borderSide: const BorderSide(color: outline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusSearch),
+          borderSide: const BorderSide(color: primary, width: 1.5),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
