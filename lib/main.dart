@@ -57,14 +57,95 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'MonDex',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
-        useMaterial3: true,
+    return ChangeNotifierProvider<TeamProvider>.value(
+      value: _teamProvider,
+      child: MaterialApp(
+        title: 'MonDex',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        home: MainNavigation(apiService: _apiService),
       ),
-      home: PokemonListScreen(apiService: apiService),
+    );
+  }
+}
+
+
+class MainNavigation extends StatefulWidget {
+  const MainNavigation({super.key, required this.apiService});
+
+  final PokeApiService apiService;
+
+  @override
+  State<MainNavigation> createState() => _MainNavigationState();
+}
+
+class _MainNavigationState extends State<MainNavigation> {
+  int _selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final screens = <Widget>[
+      HomeScreen(
+        onOpenMondex: () => setState(() => _selectedIndex = 1),
+      ),
+      PokemonListScreen(
+        apiService: widget.apiService,
+        onPokemonTap: _openDetail,
+      ),
+      CollectionScreen(
+        onOpenMondex: () => setState(() => _selectedIndex = 1),
+        onPokemonTap: _openDetail,
+      ),
+      QuizScreen(
+        onOpenMondex: () => setState(() => _selectedIndex = 1),
+      ),
+    ];
+
+    return Scaffold(
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: screens,
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.catching_pokemon_outlined),
+            selectedIcon: Icon(Icons.catching_pokemon),
+            label: 'Mondex',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bookmarks_outlined),
+            selectedIcon: Icon(Icons.bookmarks),
+            label: 'Collection',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.quiz_outlined),
+            selectedIcon: Icon(Icons.quiz),
+            label: 'Quiz',
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openDetail(PokemonSummary pokemon) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PokemonDetailScreen(
+          pokemon: pokemon,
+          apiService: widget.apiService,
+        ),
+      ),
     );
   }
 }
