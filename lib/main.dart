@@ -69,7 +69,6 @@ class _MyAppState extends State<MyApp> {
   }
 }
 
-
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key, required this.apiService});
 
@@ -85,9 +84,7 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
-      HomeScreen(
-        onOpenMondex: () => setState(() => _selectedIndex = 1),
-      ),
+      HomeScreen(onOpenMondex: () => setState(() => _selectedIndex = 1)),
       PokemonListScreen(
         apiService: widget.apiService,
         onPokemonTap: _openDetail,
@@ -96,16 +93,11 @@ class _MainNavigationState extends State<MainNavigation> {
         onOpenMondex: () => setState(() => _selectedIndex = 1),
         onPokemonTap: _openDetail,
       ),
-      QuizScreen(
-        onOpenMondex: () => setState(() => _selectedIndex = 1),
-      ),
+      QuizScreen(onOpenMondex: () => setState(() => _selectedIndex = 1)),
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: screens,
-      ),
+      body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {

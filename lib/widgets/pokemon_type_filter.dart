@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/pokemon_labels.dart';
+import '../utils/type_colors.dart';
 
 /// Deretan chip horizontal untuk menyaring daftar berdasarkan tipe Pokémon.
 ///
@@ -30,27 +31,81 @@ class PokemonTypeFilter extends StatelessWidget {
         separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           if (index == 0) {
-            final isSelected = selectedType == null;
-            return ChoiceChip(
-              label: const Text('Semua'),
-              selected: isSelected,
-              showCheckmark: true,
-              onSelected: (_) => onSelected(null),
+            return _FilterPill(
+              label: 'Semua',
+              isSelected: selectedType == null,
+              onTap: () => onSelected(null),
             );
           }
 
           final typeSlug = types[index - 1];
           final isSelected = selectedType == typeSlug;
-          return ChoiceChip(
-            label: Text(PokemonLabels.type(typeSlug)),
-            selected: isSelected,
-            showCheckmark: true,
-            onSelected: (selected) {
-              // Jika chip aktif ditekan lagi, kembali ke "Semua".
-              onSelected(selected ? typeSlug : null);
-            },
+          return _FilterPill(
+            label: PokemonLabels.type(typeSlug),
+            dotColor: TypeColors.of(typeSlug),
+            isSelected: isSelected,
+            onTap: () => onSelected(isSelected ? null : typeSlug),
           );
         },
+      ),
+    );
+  }
+}
+
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+    this.dotColor,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final Color? dotColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: ShapeDecoration(
+          color: isSelected ? const Color(0xFF172554) : Colors.white,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: isSelected
+                  ? const Color(0xFF172554)
+                  : const Color(0xFFE2E8F0),
+            ),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (dotColor != null) ...[
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: isSelected ? Colors.white : const Color(0xFF1E293B),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

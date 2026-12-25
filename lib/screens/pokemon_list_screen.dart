@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/pokemon_summary.dart';
+import '../providers/team_provider.dart';
 import '../services/poke_api_service.dart';
 import '../utils/constants.dart';
 import '../utils/pokemon_labels.dart';
@@ -642,9 +644,13 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
                   ),
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final pokemon = _displayedPokemon[index];
+                    final isFav = context.watch<TeamProvider>().isInTeam(
+                      pokemon.id,
+                    );
                     return PokemonCard(
                       key: ValueKey(pokemon.id),
                       pokemon: pokemon,
+                      isFavorite: isFav,
                       onTap: () => _handlePokemonTap(pokemon),
                     );
                   }, childCount: _displayedPokemon.length),

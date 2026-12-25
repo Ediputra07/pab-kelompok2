@@ -11,21 +11,14 @@ import '../utils/pokemon_labels.dart';
 enum _QuizStage { start, loading, error, playing, result }
 
 class _QuizQuestion {
-  const _QuizQuestion({
-    required this.answer,
-    required this.options,
-  });
+  const _QuizQuestion({required this.answer, required this.options});
 
   final PokemonSummary answer;
   final List<PokemonSummary> options;
 }
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({
-    super.key,
-    required this.onOpenMondex,
-    this.apiService,
-  });
+  const QuizScreen({super.key, required this.onOpenMondex, this.apiService});
 
   final VoidCallback onOpenMondex;
   final PokeApiService? apiService;
@@ -98,9 +91,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final selectedAnswers = pool.take(_totalQuestions).toList();
 
     return selectedAnswers.map((answer) {
-      final distractors = species
-          .where((item) => item.id != answer.id)
-          .toList()
+      final distractors = species.where((item) => item.id != answer.id).toList()
         ..shuffle(_random);
       final options = [answer, ...distractors.take(3)]..shuffle(_random);
       return _QuizQuestion(answer: answer, options: options);
@@ -139,37 +130,37 @@ class _QuizScreenState extends State<QuizScreen> {
         child: switch (_stage) {
           _QuizStage.start => _buildStartView(),
           _QuizStage.loading => const Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 12),
+                Text('Menyiapkan 10 soal quiz...'),
+              ],
+            ),
+          ),
+          _QuizStage.error => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 12),
-                  Text('Menyiapkan 10 soal quiz...'),
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 12),
+                  Text(
+                    _errorMessage ?? 'Terjadi kesalahan.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: _startQuiz,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Coba lagi'),
+                  ),
                 ],
               ),
             ),
-          _QuizStage.error => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                    const SizedBox(height: 12),
-                    Text(
-                      _errorMessage ?? 'Terjadi kesalahan.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: _startQuiz,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Coba lagi'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          ),
           _QuizStage.playing => _buildGameplayView(),
           _QuizStage.result => _buildResultView(),
         },
@@ -214,10 +205,7 @@ class _QuizScreenState extends State<QuizScreen> {
               const Text(
                 'Tebak 10 siluet Pokémon secara acak. Pilih satu nama yang benar dari 4 pilihan.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppTheme.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -289,14 +277,8 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Center(
               child: ColorFiltered(
                 colorFilter: isAnswered
-                    ? const ColorFilter.mode(
-                        Colors.transparent,
-                        BlendMode.dst,
-                      )
-                    : const ColorFilter.mode(
-                        Colors.black,
-                        BlendMode.srcIn,
-                      ),
+                    ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
+                    : const ColorFilter.mode(Colors.black, BlendMode.srcIn),
                 child: CachedNetworkImage(
                   imageUrl: question.answer.imageUrl,
                   fit: BoxFit.contain,
@@ -420,10 +402,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
                 const Text(
                   'Akurasi',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -494,10 +473,7 @@ class _ResultStat extends StatelessWidget {
         ),
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 13,
-            color: AppTheme.textSecondary,
-          ),
+          style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
         ),
       ],
     );
