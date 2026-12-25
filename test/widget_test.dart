@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_app/main.dart';
 import 'package:flutter_app/screens/collection_screen.dart';
 import 'package:flutter_app/screens/detail/pokemon_detail_screen.dart';
@@ -56,6 +57,7 @@ void main() {
 
       // Ketuk kartu Bulbasaur untuk membuka layar Detail.
       await tester.tap(find.text('Bulbasaur'));
+      await tester.pump(kDoubleTapTimeout);
       await tester.pumpAndSettle();
       expect(find.byType(PokemonDetailScreen), findsOneWidget);
       expect(find.text('#001 Bulbasaur'), findsOneWidget);
