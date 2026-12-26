@@ -26,10 +26,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  static const Color _activeRed = Color(0xFFB91C1C);
-  static const Color _activePill = Color(0xFFFDE8E8);
-  static const Color _inactiveSlate = Color(0xFF475569);
-
   late final PokeApiService _apiService;
   late final bool _ownsApiService;
   late final TeamProvider _teamProvider;
@@ -84,7 +80,10 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
-      HomeScreen(onOpenMondex: () => setState(() => _selectedIndex = 1)),
+      HomeScreen(
+        apiService: widget.apiService,
+        onOpenMondex: () => setState(() => _selectedIndex = 1),
+      ),
       PokemonListScreen(
         apiService: widget.apiService,
         onPokemonTap: _openDetail,

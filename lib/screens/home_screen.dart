@@ -8,8 +8,9 @@ import '../widgets/pokemon_card.dart';
 import 'detail/pokemon_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.onOpenMondex});
+  const HomeScreen({super.key, this.apiService, required this.onOpenMondex});
 
+  final PokeApiService? apiService;
   final VoidCallback onOpenMondex;
 
   @override
@@ -17,7 +18,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final PokeApiService _apiService = PokeApiService();
+  late final PokeApiService _apiService;
   List<PokemonSummary> _featured = [];
   bool _isLoading = true;
   String? _errorMessage;
@@ -25,12 +26,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _apiService = widget.apiService ?? PokeApiService();
     _loadFeatured();
   }
 
   @override
   void dispose() {
-    _apiService.dispose();
+    if (widget.apiService == null) {
+      _apiService.dispose();
+    }
     super.dispose();
   }
 

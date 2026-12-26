@@ -644,9 +644,9 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
                   ),
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final pokemon = _displayedPokemon[index];
-                    final isFav = context.watch<TeamProvider>().isInTeam(
-                      pokemon.id,
-                    );
+                    final isFav =
+                        context.watch<TeamProvider?>()?.isInTeam(pokemon.id) ??
+                        false;
                     return PokemonCard(
                       key: ValueKey(pokemon.id),
                       pokemon: pokemon,
