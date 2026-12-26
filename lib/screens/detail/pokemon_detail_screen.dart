@@ -9,15 +9,15 @@ import '../../models/evolution_stage.dart';
 import '../../models/pokemon_detail.dart';
 import '../../models/pokemon_species.dart';
 import '../../models/pokemon_summary.dart';
-import '../../providers/team_provider.dart';
+import '../../providers/collection_provider.dart';
 import '../../services/poke_api_service.dart';
 import '../../utils/pokemon_labels.dart';
 import 'detail_tabs.dart';
 
 enum _ToastTone { added, removed, warning }
 
-/// Layar detail Pokémon lengkap: header tipe, suara (cry), tab Info/Stats/Evolusi,
-/// dan tombol tambah/hapus koleksi Tim Saya.
+/// Layar detail Pokémon lengkap: header tipe, suara (cry), Tentang Pokémon,
+/// Statistik Dasar, Evolusi, serta tombol Favorit dan Koleksi.
 class PokemonDetailScreen extends StatefulWidget {
   const PokemonDetailScreen({
     super.key,
@@ -170,43 +170,30 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
     }
   }
 
-  Future<void> _toggleTeam(TeamProvider teamProvider) async {
+  Future<void> _toggleFavorite(CollectionProvider collectionProvider) async {
     final name = PokemonLabels.formatName(widget.pokemon.name);
     final number = PokemonLabels.number(widget.pokemon.id);
-    final inTeam = teamProvider.isInTeam(widget.pokemon.id);
-
-    if (inTeam) {
-      await teamProvider.removePokemon(widget.pokemon.id);
-      if (!mounted) return;
-      _showFloatingToast(
-        title: 'Dihapus dari Koleksi',
-        subtitle:
-            '$name ($number) · ${teamProvider.count}/${TeamProvider.maxTeamSize} slot',
-        tone: _ToastTone.removed,
-      );
-      return;
-    }
-
-    if (teamProvider.isFull) {
-      _showFloatingToast(
-        title: 'Koleksi Sudah Penuh',
-        subtitle:
-            'Maksimal ${TeamProvider.maxTeamSize} Pokémon. Hapus salah satu dulu.',
-        tone: _ToastTone.warning,
-      );
-      return;
-    }
-
-    final added = await teamProvider.addPokemon(widget.pokemon);
+    final added = await collectionProvider.toggleFavorite(widget.pokemon);
     if (!mounted) return;
-    if (added) {
-      _showFloatingToast(
-        title: 'Ditambahkan ke Koleksi',
-        subtitle:
-            '$name ($number) · ${teamProvider.count}/${TeamProvider.maxTeamSize} slot',
-        tone: _ToastTone.added,
-      );
-    }
+
+    _showFloatingToast(
+      title: added ? 'Ditambahkan ke Favorit' : 'Dihapus dari Favorit',
+      subtitle: '$name ($number) · ${collectionProvider.favoriteCount} favorit',
+      tone: added ? _ToastTone.added : _ToastTone.removed,
+    );
+  }
+
+  Future<void> _toggleOwned(CollectionProvider collectionProvider) async {
+    final name = PokemonLabels.formatName(widget.pokemon.name);
+    final number = PokemonLabels.number(widget.pokemon.id);
+    final added = await collectionProvider.toggleOwned(widget.pokemon);
+    if (!mounted) return;
+
+    _showFloatingToast(
+      title: added ? 'Ditambahkan ke Koleksi' : 'Dihapus dari Koleksi',
+      subtitle: '$name ($number) · ${collectionProvider.ownedCount} dimiliki',
+      tone: added ? _ToastTone.added : _ToastTone.removed,
+    );
   }
 
   void _showFloatingToast({
@@ -247,21 +234,21 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final teamProvider = context.watch<TeamProvider>();
-    final inTeam = teamProvider.isInTeam(widget.pokemon.id);
+    final collectionProvider = context.watch<CollectionProvider>();
+    final isFavorite = collectionProvider.isFavorite(widget.pokemon.id);
+    final isOwned = collectionProvider.isOwned(widget.pokemon.id);
     final palette = paletteForType(
       _detail?.types.isNotEmpty == true ? _detail!.types.first : null,
     );
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      body: _buildBody(context, palette, inTeam, teamProvider),
+      body: _buildBody(context, palette, isFavorite, collectionProvider),
       bottomNavigationBar: _isLoading || _detail == null
           ? null
           : _BottomCollectionBar(
-              inTeam: inTeam,
-              isFull: teamProvider.isFull,
-              onPressed: () => _toggleTeam(teamProvider),
+              isOwned: isOwned,
+              onPressed: () => _toggleOwned(collectionProvider),
             ),
     );
   }
@@ -269,13 +256,13 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
   Widget _buildBody(
     BuildContext context,
     PokemonTypePalette palette,
-    bool inTeam,
-    TeamProvider teamProvider,
+    bool isFavorite,
+    CollectionProvider collectionProvider,
   ) {
     if (_isLoading) {
       return Column(
         children: [
-          _buildHeader(context, palette, inTeam, teamProvider),
+          _buildHeader(context, palette, isFavorite, collectionProvider),
           const Expanded(
             child: Center(
               child: Column(
@@ -296,7 +283,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
     if (_errorMessage != null || detail == null) {
       return Column(
         children: [
-          _buildHeader(context, palette, inTeam, teamProvider),
+          _buildHeader(context, palette, isFavorite, collectionProvider),
           Expanded(
             child: Center(
               child: Padding(
@@ -340,7 +327,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(context, palette, inTeam, teamProvider),
+          _buildHeader(context, palette, isFavorite, collectionProvider),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Column(
@@ -373,8 +360,8 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
   Widget _buildHeader(
     BuildContext context,
     PokemonTypePalette palette,
-    bool inTeam,
-    TeamProvider teamProvider,
+    bool isFavorite,
+    CollectionProvider collectionProvider,
   ) {
     final theme = Theme.of(context);
     final detail = _detail;
@@ -414,20 +401,20 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                   ),
                 ),
                 _CircleHeaderButton(
-                  tooltip: inTeam
-                      ? 'Hapus dari koleksi'
-                      : 'Tambahkan ke koleksi',
+                  tooltip: isFavorite
+                      ? 'Hapus dari favorit'
+                      : 'Tambahkan ke favorit',
                   icon: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 220),
                     transitionBuilder: (child, animation) =>
                         ScaleTransition(scale: animation, child: child),
                     child: Icon(
-                      inTeam ? Icons.favorite : Icons.favorite_border,
-                      key: ValueKey<bool>(inTeam),
-                      color: inTeam ? _activeRed : const Color(0xFF475569),
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      key: ValueKey<bool>(isFavorite),
+                      color: isFavorite ? _activeRed : const Color(0xFF475569),
                     ),
                   ),
-                  onPressed: () => _toggleTeam(teamProvider),
+                  onPressed: () => _toggleFavorite(collectionProvider),
                 ),
               ],
             ),
@@ -760,25 +747,15 @@ class _CryButton extends StatelessWidget {
 }
 
 class _BottomCollectionBar extends StatelessWidget {
-  const _BottomCollectionBar({
-    required this.inTeam,
-    required this.isFull,
-    required this.onPressed,
-  });
+  const _BottomCollectionBar({required this.isOwned, required this.onPressed});
 
-  final bool inTeam;
-  final bool isFull;
+  final bool isOwned;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     const activeRed = Color(0xFFB91C1C);
-
-    final label = inTeam
-        ? 'Hapus dari Koleksi'
-        : isFull
-        ? 'Koleksi Penuh (Maks ${TeamProvider.maxTeamSize})'
-        : 'Tambahkan ke Koleksi';
+    final label = isOwned ? 'Hapus dari Koleksi' : 'Tambahkan ke Koleksi';
 
     return SafeArea(
       top: false,
@@ -788,10 +765,10 @@ class _BottomCollectionBar extends StatelessWidget {
           color: Colors.white,
           border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
         ),
-        child: inTeam
+        child: isOwned
             ? OutlinedButton.icon(
                 onPressed: onPressed,
-                icon: const Icon(Icons.favorite, color: activeRed),
+                icon: const Icon(Icons.check_circle, color: activeRed),
                 label: Text(label),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: activeRed,
@@ -807,7 +784,7 @@ class _BottomCollectionBar extends StatelessWidget {
                 icon: const Icon(Icons.catching_pokemon),
                 label: Text(label),
                 style: FilledButton.styleFrom(
-                  backgroundColor: isFull ? const Color(0xFF64748B) : activeRed,
+                  backgroundColor: activeRed,
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(

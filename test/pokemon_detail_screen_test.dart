@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_app/models/pokemon_summary.dart';
-import 'package:flutter_app/providers/team_provider.dart';
+import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_app/screens/detail/pokemon_detail_screen.dart';
 import 'package:flutter_app/services/poke_api_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -170,14 +170,14 @@ void main() {
       });
 
       final api = PokeApiService(client: client);
-      final teamProvider = TeamProvider();
-      await teamProvider.loadTeam();
+      final collectionProvider = CollectionProvider();
+      await collectionProvider.loadCollection();
       addTearDown(api.dispose);
-      addTearDown(teamProvider.dispose);
+      addTearDown(collectionProvider.dispose);
 
       await tester.pumpWidget(
-        ChangeNotifierProvider<TeamProvider>.value(
-          value: teamProvider,
+        ChangeNotifierProvider<CollectionProvider>.value(
+          value: collectionProvider,
           child: MaterialApp(
             home: PokemonDetailScreen(
               pokemon: const PokemonSummary(id: 25, name: 'pikachu'),
@@ -212,17 +212,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(playedCryUrl, 'https://example.com/pikachu.ogg');
 
-      // Tambah & hapus koleksi lewat tombol hati (muncul floating top toast).
-      await tester.tap(find.byTooltip('Tambahkan ke koleksi'));
+      // Tambah & hapus favorit lewat tombol hati (muncul floating top toast).
+      await tester.tap(find.byTooltip('Tambahkan ke favorit'));
       await tester.pumpAndSettle();
-      expect(teamProvider.isInTeam(25), isTrue);
+      expect(collectionProvider.isFavorite(25), isTrue);
+      expect(collectionProvider.isOwned(25), isFalse);
+      expect(find.text('Ditambahkan ke Favorit'), findsOneWidget);
+      expect(find.text('Pikachu (#025) · 1 favorit'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Tutup notifikasi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ditambahkan ke Favorit'), findsNothing);
+
+      // Tambah koleksi (dimiliki) lewat tombol bawah.
+      await tester.tap(find.text('Tambahkan ke Koleksi'));
+      await tester.pumpAndSettle();
+      expect(collectionProvider.isOwned(25), isTrue);
       expect(find.text('Ditambahkan ke Koleksi'), findsOneWidget);
-      expect(find.text('Pikachu (#025) · 1/6 slot'), findsOneWidget);
+      expect(find.text('Pikachu (#025) · 1 dimiliki'), findsOneWidget);
       expect(find.text('Hapus dari Koleksi'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Tutup notifikasi'));
       await tester.pumpAndSettle();
-      expect(find.text('Ditambahkan ke Koleksi'), findsNothing);
 
       // Ketuk Raichu di kartu Evolusi untuk membuka detailnya.
       expect(find.text('Evolusi'), findsOneWidget);
@@ -259,14 +270,14 @@ void main() {
     });
 
     final api = PokeApiService(client: client);
-    final teamProvider = TeamProvider();
-    await teamProvider.loadTeam();
+    final collectionProvider = CollectionProvider();
+    await collectionProvider.loadCollection();
     addTearDown(api.dispose);
-    addTearDown(teamProvider.dispose);
+    addTearDown(collectionProvider.dispose);
 
     await tester.pumpWidget(
-      ChangeNotifierProvider<TeamProvider>.value(
-        value: teamProvider,
+      ChangeNotifierProvider<CollectionProvider>.value(
+        value: collectionProvider,
         child: MaterialApp(
           home: PokemonDetailScreen(
             pokemon: const PokemonSummary(id: 25, name: 'pikachu'),
