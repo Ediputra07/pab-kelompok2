@@ -5,6 +5,8 @@ import 'package:flutter_app/models/pokemon_summary.dart';
 import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_app/screens/detail/pokemon_detail_screen.dart';
 import 'package:flutter_app/services/poke_api_service.dart';
+import 'package:flutter_app/widgets/stat_bar.dart';
+import 'package:flutter_app/widgets/type_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -201,6 +203,13 @@ void main() {
       expect(find.text('Static'), findsOneWidget);
       expect(find.text('Statistik Dasar'), findsOneWidget);
       expect(find.text('Total: 320'), findsOneWidget);
+      expect(find.byType(TypeChip), findsOneWidget);
+      expect(find.byType(StatBar), findsNWidgets(6));
+      final speedBar = find.descendant(
+        of: find.widgetWithText(StatBar, 'Kecepatan'),
+        matching: find.byType(LinearProgressIndicator),
+      );
+      expect(tester.widget<LinearProgressIndicator>(speedBar).value, 90 / 255);
       expect(find.text('Kecepatan'), findsOneWidget);
       expect(find.text('Pichu'), findsOneWidget);
       expect(find.text('Raichu'), findsOneWidget);

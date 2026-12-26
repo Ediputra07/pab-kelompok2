@@ -12,6 +12,8 @@ import '../../models/pokemon_summary.dart';
 import '../../providers/collection_provider.dart';
 import '../../services/poke_api_service.dart';
 import '../../utils/pokemon_labels.dart';
+import '../../utils/type_colors.dart';
+import '../../widgets/type_chip.dart';
 import 'detail_tabs.dart';
 
 enum _ToastTone { added, removed, warning }
@@ -460,11 +462,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  for (final typeSlug in detail.types)
-                    _TypeBadge(
-                      label: PokemonLabels.type(typeSlug),
-                      palette: paletteForType(typeSlug),
-                    ),
+                  for (final typeSlug in detail.types) TypeChip(type: typeSlug),
                   if (cryUrl != null)
                     _CryButton(
                       isPlaying: _isPlayingCry,
@@ -666,37 +664,6 @@ class _CircleHeaderButton extends StatelessWidget {
         onPressed: onPressed,
         icon: icon,
         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-      ),
-    );
-  }
-}
-
-class _TypeBadge extends StatelessWidget {
-  const _TypeBadge({required this.label, required this.palette});
-
-  final String label;
-  final PokemonTypePalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 34,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: palette.chipBackground,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: palette.chipForeground,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
       ),
     );
   }

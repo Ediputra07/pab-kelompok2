@@ -6,123 +6,7 @@ import '../../models/pokemon_detail.dart';
 import '../../models/pokemon_species.dart';
 import '../../models/pokemon_summary.dart';
 import '../../utils/pokemon_labels.dart';
-
-/// Palet warna untuk tiap tipe Pokémon (latar banner lembut + warna chip kontras).
-class PokemonTypePalette {
-  const PokemonTypePalette({
-    required this.bannerBackground,
-    required this.chipBackground,
-    required this.chipForeground,
-  });
-
-  final Color bannerBackground;
-  final Color chipBackground;
-  final Color chipForeground;
-}
-
-const PokemonTypePalette _defaultPalette = PokemonTypePalette(
-  bannerBackground: Color(0xFFF1F5F9),
-  chipBackground: Color(0xFF475569),
-  chipForeground: Colors.white,
-);
-
-const Map<String, PokemonTypePalette> _typePalettes = {
-  'normal': PokemonTypePalette(
-    bannerBackground: Color(0xFFF3F4EC),
-    chipBackground: Color(0xFFA8A77A),
-    chipForeground: Color(0xFF0F172A),
-  ),
-  'fire': PokemonTypePalette(
-    bannerBackground: Color(0xFFFFEDD5),
-    chipBackground: Color(0xFFC2410C),
-    chipForeground: Colors.white,
-  ),
-  'water': PokemonTypePalette(
-    bannerBackground: Color(0xFFDBEAFE),
-    chipBackground: Color(0xFF1D4ED8),
-    chipForeground: Colors.white,
-  ),
-  'grass': PokemonTypePalette(
-    bannerBackground: Color(0xFFDCFCE7),
-    chipBackground: Color(0xFF15803D),
-    chipForeground: Colors.white,
-  ),
-  'electric': PokemonTypePalette(
-    bannerBackground: Color(0xFFFEF3C7),
-    chipBackground: Color(0xFFFACC15),
-    chipForeground: Color(0xFF0F172A),
-  ),
-  'ice': PokemonTypePalette(
-    bannerBackground: Color(0xFFE0F2FE),
-    chipBackground: Color(0xFF7DD3FC),
-    chipForeground: Color(0xFF0F172A),
-  ),
-  'fighting': PokemonTypePalette(
-    bannerBackground: Color(0xFFFEE2E2),
-    chipBackground: Color(0xFFB91C1C),
-    chipForeground: Colors.white,
-  ),
-  'poison': PokemonTypePalette(
-    bannerBackground: Color(0xFFF3E8FF),
-    chipBackground: Color(0xFF7E22CE),
-    chipForeground: Colors.white,
-  ),
-  'ground': PokemonTypePalette(
-    bannerBackground: Color(0xFFFEF3C7),
-    chipBackground: Color(0xFFD97706),
-    chipForeground: Color(0xFF0F172A),
-  ),
-  'flying': PokemonTypePalette(
-    bannerBackground: Color(0xFFEDE9FE),
-    chipBackground: Color(0xFF6D28D9),
-    chipForeground: Colors.white,
-  ),
-  'psychic': PokemonTypePalette(
-    bannerBackground: Color(0xFFFCE7F3),
-    chipBackground: Color(0xFFBE185D),
-    chipForeground: Colors.white,
-  ),
-  'bug': PokemonTypePalette(
-    bannerBackground: Color(0xFFECFCCB),
-    chipBackground: Color(0xFF4D7C0F),
-    chipForeground: Colors.white,
-  ),
-  'rock': PokemonTypePalette(
-    bannerBackground: Color(0xFFF5F5F4),
-    chipBackground: Color(0xFF78716C),
-    chipForeground: Colors.white,
-  ),
-  'ghost': PokemonTypePalette(
-    bannerBackground: Color(0xFFEDE9FE),
-    chipBackground: Color(0xFF5B21B6),
-    chipForeground: Colors.white,
-  ),
-  'dragon': PokemonTypePalette(
-    bannerBackground: Color(0xFFE0E7FF),
-    chipBackground: Color(0xFF4338CA),
-    chipForeground: Colors.white,
-  ),
-  'dark': PokemonTypePalette(
-    bannerBackground: Color(0xFFE7E5E4),
-    chipBackground: Color(0xFF44403C),
-    chipForeground: Colors.white,
-  ),
-  'steel': PokemonTypePalette(
-    bannerBackground: Color(0xFFE2E8F0),
-    chipBackground: Color(0xFF475569),
-    chipForeground: Colors.white,
-  ),
-  'fairy': PokemonTypePalette(
-    bannerBackground: Color(0xFFFCE7F3),
-    chipBackground: Color(0xFFF9A8D4),
-    chipForeground: Color(0xFF0F172A),
-  ),
-};
-
-PokemonTypePalette paletteForType(String? typeSlug) {
-  if (typeSlug == null) return _defaultPalette;
-  return _typePalettes[typeSlug] ?? _defaultPalette;
-}
+import '../../widgets/stat_bar.dart';
 
 /// Kartu putih ber-border tipis mengikuti gaya kartu di Figma.
 class DetailSectionCard extends StatelessWidget {
@@ -360,17 +244,6 @@ class PokemonStatsTab extends StatelessWidget {
 
   final PokemonDetail detail;
 
-  static const int _maxBaseStat = 255;
-
-  static const Map<String, Color> _statColors = {
-    'hp': Color(0xFFEF4444),
-    'attack': Color(0xFFF97316),
-    'defense': Color(0xFFEAB308),
-    'special-attack': Color(0xFF3B82F6),
-    'special-defense': Color(0xFF84CC16),
-    'speed': Color(0xFF22C55E),
-  };
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -417,54 +290,8 @@ class PokemonStatsTab extends StatelessWidget {
               ),
             )
           else
-            ...detail.stats.map((stat) {
-              final ratio = (stat.value / _maxBaseStat).clamp(0.0, 1.0);
-              final barColor =
-                  _statColors[stat.name] ?? const Color(0xFF3B82F6);
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 132,
-                      child: Text(
-                        PokemonLabels.stat(stat.name),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFF475569),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 36,
-                      child: Text(
-                        '${stat.value}',
-                        textAlign: TextAlign.end,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: const Color(0xFF0F172A),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          value: ratio,
-                          minHeight: 8,
-                          backgroundColor: const Color(0xFFF1F5F9),
-                          valueColor: AlwaysStoppedAnimation<Color>(barColor),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
+            for (final stat in detail.stats)
+              StatBar(statName: stat.name, value: stat.value),
         ],
       ),
     );

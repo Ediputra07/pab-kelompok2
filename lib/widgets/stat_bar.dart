@@ -8,24 +8,36 @@ class StatBar extends StatelessWidget {
 
   const StatBar({super.key, required this.statName, required this.value});
 
+  static const int _maxBaseStat = 255;
+
+  static const Map<String, Color> _statColors = {
+    'hp': Color(0xFFEF4444),
+    'attack': Color(0xFFF97316),
+    'defense': Color(0xFFEAB308),
+    'special-attack': Color(0xFF3B82F6),
+    'special-defense': Color(0xFF84CC16),
+    'speed': Color(0xFF22C55E),
+  };
+
   @override
   Widget build(BuildContext context) {
-    final clamped = value.clamp(0, 255);
-    final progress = clamped / 255.0;
-
+    final theme = Theme.of(context);
+    final clamped = value.clamp(0, _maxBaseStat);
+    final ratio = clamped / _maxBaseStat;
+    final barColor = _statColors[statName] ?? const Color(0xFF3B82F6);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
           SizedBox(
-            width: 96,
+            width: 120,
             child: Text(
               PokemonLabels.stat(statName),
-              style: const TextStyle(
-                fontFamily: 'Instrument Sans',
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF64748B),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: const Color(0xFF475569),
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -33,12 +45,10 @@ class StatBar extends StatelessWidget {
             width: 36,
             child: Text(
               '$clamped',
-              textAlign: TextAlign.right,
-              style: const TextStyle(
-                fontFamily: 'Spline Sans Mono',
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF1E293B),
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: const Color(0xFF0F172A),
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -47,12 +57,10 @@ class StatBar extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(999),
               child: LinearProgressIndicator(
-                value: progress,
+                value: ratio,
                 minHeight: 8,
                 backgroundColor: const Color(0xFFF1F5F9),
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  Color(0xFF172554),
-                ),
+                valueColor: AlwaysStoppedAnimation<Color>(barColor),
               ),
             ),
           ),
