@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app/models/pokemon_summary.dart';
+import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_app/screens/pokemon_list_screen.dart';
 import 'package:flutter_app/services/poke_api_service.dart';
 import 'package:flutter_app/widgets/pokemon_card.dart';
@@ -10,6 +12,7 @@ import 'package:flutter_app/widgets/pokemon_filter_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _speciesEntry(int id, String name) => {
   'name': name,
@@ -32,6 +35,10 @@ http.Response _jsonResponse(Object data, {int status = 200}) {
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('PokemonListScreen', () {
     testWidgets('menampilkan halaman awal dan infinite scroll tanpa duplikat', (
       tester,
@@ -468,7 +475,8 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Pikachu'));
-      await tester.pump();
+      await tester.pump(kDoubleTapTimeout);
+      await tester.pumpAndSettle();
 
       expect(tapped, const PokemonSummary(id: 25, name: 'pikachu'));
     });
@@ -806,6 +814,176 @@ void main() {
         // Seluruh daftar kembali (Cyndaquil & Scorbunny muncul lagi).
         expect(find.text('Cyndaquil'), findsOneWidget);
         expect(find.text('Scorbunny'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'gestur F9: double tap toggleFavorite, long press toggleOwned, SnackBar, dan status tidak tertukar',
+      (tester) async {
+        final allSpecies = [
+          _speciesEntry(1, 'bulbasaur'),
+          _speciesEntry(4, 'charmander'),
+          ..._generateSpecies(5, 21),
+        ];
+
+        final client = MockClient((request) async {
+          final offset =
+              int.tryParse(request.url.queryParameters['offset'] ?? '0') ?? 0;
+          final limit =
+              int.tryParse(request.url.queryParameters['limit'] ?? '20') ?? 20;
+          if (offset == 0 && limit == 20) {
+            return _jsonResponse({
+              'count': allSpecies.length,
+              'results': allSpecies.take(20).toList(),
+            });
+          }
+          if (limit == 1) {
+            return _jsonResponse({
+              'count': allSpecies.length,
+              'results': [allSpecies.first],
+            });
+          }
+          return _jsonResponse({
+            'count': allSpecies.length,
+            'results': allSpecies,
+          });
+        });
+
+        final api = PokeApiService(client: client);
+        final collection = CollectionProvider();
+        await collection.loadCollection();
+        addTearDown(api.dispose);
+        addTearDown(collection.dispose);
+
+        PokemonSummary? tapped;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: PokemonListScreen(
+              apiService: api,
+              collectionProvider: collection,
+              onPokemonTap: (pokemon) => tapped = pokemon,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final bulbasaurCard = find.widgetWithText(PokemonCard, 'Bulbasaur');
+        final charmanderCard = find.widgetWithText(PokemonCard, 'Charmander');
+
+        // Awalnya Bulbasaur belum favorit.
+        expect(
+          find.descendant(
+            of: bulbasaurCard,
+            matching: find.byIcon(Icons.favorite_border),
+          ),
+          findsOneWidget,
+        );
+
+        // Double tap pada Bulbasaur -> toggleFavorite + ikon hati merah + SnackBar.
+        await tester.tap(bulbasaurCard);
+        await tester.pump(kDoubleTapMinTime);
+        await tester.tap(bulbasaurCard);
+        await tester.pumpAndSettle();
+
+        expect(collection.isFavorite(1), isTrue);
+        expect(collection.isFavorite(4), isFalse);
+        expect(
+          find.descendant(
+            of: bulbasaurCard,
+            matching: find.byIcon(Icons.favorite),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Bulbasaur ditambahkan ke Favorit.'), findsOneWidget);
+
+        // Long press pada Charmander -> toggleOwned + ikon check_circle + SnackBar.
+        await tester.longPress(charmanderCard);
+        await tester.pumpAndSettle();
+
+        expect(collection.isOwned(4), isTrue);
+        expect(collection.isOwned(1), isFalse);
+        expect(
+          find.descendant(
+            of: charmanderCard,
+            matching: find.byIcon(Icons.check_circle),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Charmander ditambahkan ke Koleksi.'), findsOneWidget);
+
+        // Single tap tetap memanggil onTap untuk membuka Detail.
+        await tester.tap(bulbasaurCard);
+        await tester.pump(kDoubleTapTimeout);
+        await tester.pumpAndSettle();
+        expect(tapped, const PokemonSummary(id: 1, name: 'bulbasaur'));
+
+        // Ubah urutan ke Nomor Menurun -> scroll ke bawah -> status kartu tidak tertukar.
+        await tester.tap(find.byIcon(Icons.tune));
+        await tester.pumpAndSettle();
+        final descFinder = find.text(PokemonSortOption.numberDesc.label);
+        await tester.ensureVisible(descFinder);
+        await tester.pumpAndSettle();
+        await tester.tap(descFinder);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Terapkan Filter'));
+        await tester.pumpAndSettle();
+
+        await tester.drag(
+          find.byType(CustomScrollView),
+          const Offset(0, -1800),
+        );
+        await tester.pumpAndSettle();
+
+        final bulbasaurAfterSort = find.widgetWithText(
+          PokemonCard,
+          'Bulbasaur',
+        );
+        final charmanderAfterSort = find.widgetWithText(
+          PokemonCard,
+          'Charmander',
+        );
+        await tester.ensureVisible(bulbasaurAfterSort);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: bulbasaurAfterSort,
+            matching: find.byIcon(Icons.favorite),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: charmanderAfterSort,
+            matching: find.byIcon(Icons.check_circle),
+          ),
+          findsOneWidget,
+        );
+
+        // Double tap ulang Bulbasaur -> hapus dari Favorit + SnackBar.
+        await tester.tap(bulbasaurAfterSort);
+        await tester.pump(kDoubleTapMinTime);
+        await tester.tap(bulbasaurAfterSort);
+        await tester.pumpAndSettle();
+
+        expect(collection.isFavorite(1), isFalse);
+        expect(
+          find.descendant(
+            of: bulbasaurAfterSort,
+            matching: find.byIcon(Icons.favorite_border),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Bulbasaur dihapus dari Favorit.'), findsOneWidget);
+
+        // Long press ulang Charmander -> hapus dari Koleksi + SnackBar.
+        await tester.ensureVisible(charmanderAfterSort);
+        await tester.pumpAndSettle();
+        await tester.longPress(charmanderAfterSort);
+        await tester.pumpAndSettle();
+
+        expect(collection.isOwned(4), isFalse);
+        expect(find.text('Charmander dihapus dari Koleksi.'), findsOneWidget);
       },
     );
   });
