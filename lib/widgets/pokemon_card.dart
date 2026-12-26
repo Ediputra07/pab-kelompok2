@@ -29,13 +29,8 @@ class PokemonCard extends StatelessWidget {
               child: CachedNetworkImage(
                 imageUrl: pokemon.imageUrl,
                 fit: BoxFit.contain,
-                placeholder: (context, url) => const Center(
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
+                placeholder: (context, url) =>
+                    const Icon(Icons.catching_pokemon, size: 40),
                 errorWidget: (context, url, error) => const Icon(
                   Icons.catching_pokemon,
                   size: 40,
@@ -55,7 +50,7 @@ class PokemonCard extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              pokemon.name,
+              PokemonLabels.formatName(pokemon.name),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
