@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/pokemon_summary.dart';
-import '../providers/team_provider.dart';
+import '../providers/collection_provider.dart';
 import '../services/poke_api_service.dart';
 import '../utils/constants.dart';
 import '../utils/pokemon_labels.dart';
@@ -26,6 +26,7 @@ class PokemonListScreen extends StatefulWidget {
   const PokemonListScreen({
     super.key,
     this.apiService,
+    this.collectionProvider,
     this.onPokemonTap,
     this.title = 'MonDex',
     this.showAppBar = true,
@@ -33,6 +34,9 @@ class PokemonListScreen extends StatefulWidget {
 
   /// Opsional untuk dependency injection (mis. shared instance atau test).
   final PokeApiService? apiService;
+
+  /// Opsional untuk menyambungkan provider koleksi (mis. dalam test standalone).
+  final CollectionProvider? collectionProvider;
 
   /// Callback saat kartu Pokémon ditekan untuk navigasi ke layar detail.
   final void Function(PokemonSummary pokemon)? onPokemonTap;
@@ -52,6 +56,13 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
 
   late final PokeApiService _apiService;
   late final bool _ownsApiService;
+  CollectionProvider? _providedCollection;
+  CollectionProvider? _fallbackCollection;
+
+  CollectionProvider get _collectionProvider =>
+      widget.collectionProvider ??
+      _providedCollection ??
+      (_fallbackCollection ??= CollectionProvider()..loadCollection());
 
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
@@ -102,11 +113,27 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.collectionProvider == null) {
+      try {
+        _providedCollection = Provider.of<CollectionProvider>(
+          context,
+          listen: false,
+        );
+      } on ProviderNotFoundException {
+        _providedCollection = null;
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _searchDebounce?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _searchController.dispose();
+    _fallbackCollection?.dispose();
     if (_ownsApiService) {
       _apiService.dispose();
     }
@@ -434,6 +461,24 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     );
   }
 
+  Future<void> _handleFavoriteToggle(PokemonSummary pokemon) async {
+    final added = await _collectionProvider.toggleFavorite(pokemon);
+    if (!mounted) return;
+    final name = PokemonLabels.formatName(pokemon.name);
+    _showMessage(
+      added ? '$name ditambahkan ke Favorit.' : '$name dihapus dari Favorit.',
+    );
+  }
+
+  Future<void> _handleOwnedToggle(PokemonSummary pokemon) async {
+    final added = await _collectionProvider.toggleOwned(pokemon);
+    if (!mounted) return;
+    final name = PokemonLabels.formatName(pokemon.name);
+    _showMessage(
+      added ? '$name ditambahkan ke Koleksi.' : '$name dihapus dari Koleksi.',
+    );
+  }
+
   void _showMessage(String message) {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
@@ -644,14 +689,21 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
                   ),
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final pokemon = _displayedPokemon[index];
-                    final isFav =
-                        context.watch<TeamProvider?>()?.isInTeam(pokemon.id) ??
-                        false;
-                    return PokemonCard(
+                    return ListenableBuilder(
                       key: ValueKey(pokemon.id),
-                      pokemon: pokemon,
-                      isFavorite: isFav,
-                      onTap: () => _handlePokemonTap(pokemon),
+                      listenable: _collectionProvider,
+                      builder: (context, _) {
+                        return PokemonCard(
+                          pokemon: pokemon,
+                          isFavorite: _collectionProvider.isFavorite(
+                            pokemon.id,
+                          ),
+                          isOwned: _collectionProvider.isOwned(pokemon.id),
+                          onTap: () => _handlePokemonTap(pokemon),
+                          onDoubleTap: () => _handleFavoriteToggle(pokemon),
+                          onLongPress: () => _handleOwnedToggle(pokemon),
+                        );
+                      },
                     );
                   }, childCount: _displayedPokemon.length),
                 ),

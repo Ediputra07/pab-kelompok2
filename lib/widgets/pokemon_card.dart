@@ -3,112 +3,138 @@ import 'package:flutter/material.dart';
 
 import '../models/pokemon_summary.dart';
 import '../utils/pokemon_labels.dart';
-import '../utils/type_colors.dart';
-import 'type_chip.dart';
 
+/// Kartu ringkas satu Pokémon untuk ditampilkan di grid layar list.
+///
+/// Mendukung tiga gestur utama (F9):
+/// - Ketuk ([onTap]): membuka halaman detail
+/// - Ketuk dua kali ([onDoubleTap]): toggle status Favorit
+/// - Tekan lama ([onLongPress]): toggle status Koleksi (Dimiliki)
 class PokemonCard extends StatelessWidget {
-  final PokemonSummary pokemon;
-  final List<String> types;
-  final bool isFavorite;
-  final VoidCallback? onTap;
-  final VoidCallback? onFavoriteTap;
-
   const PokemonCard({
     super.key,
     required this.pokemon,
-    this.types = const [],
-    this.isFavorite = false,
     this.onTap,
-    this.onFavoriteTap,
+    this.onDoubleTap,
+    this.onLongPress,
+    this.isFavorite = false,
+    this.isOwned = false,
   });
+
+  static const Color _favoriteRed = Color(0xFFEF4444);
+  static const Color _inactiveSlate = Color(0xFF64748B);
+  static const Color _ownedNavy = Color(0xFF172554);
+
+  final PokemonSummary pokemon;
+  final VoidCallback? onTap;
+  final VoidCallback? onDoubleTap;
+  final VoidCallback? onLongPress;
+  final bool isFavorite;
+  final bool isOwned;
 
   @override
   Widget build(BuildContext context) {
-    final primaryType = types.isNotEmpty ? types.first : null;
-    final imageBgColor = primaryType != null
-        ? TypeColors.of(primaryType).withValues(alpha: 0.2)
-        : const Color(0xFFF1F5F9);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFFFFF),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isOwned ? _ownedNavy : const Color(0xFFE2E8F0),
+          width: isOwned ? 1.5 : 1,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  PokemonLabels.number(pokemon.id),
-                  style: const TextStyle(
-                    fontFamily: 'Spline Sans Mono',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        onDoubleTap: onDoubleTap,
+        onLongPress: onLongPress,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          PokemonLabels.number(pokemon.id),
+                          style: const TextStyle(
+                            fontFamily: 'Spline Sans Mono',
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      if (isOwned) ...[
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.check_circle,
+                          size: 16,
+                          color: _ownedNavy,
+                        ),
+                      ],
+                    ],
                   ),
-                ),
-                GestureDetector(
-                  onTap: onFavoriteTap,
-                  child: Icon(
+                  Icon(
                     isFavorite ? Icons.favorite : Icons.favorite_border,
                     size: 18,
-                    color: isFavorite
-                        ? const Color(0xFFB91A24)
-                        : const Color(0xFF172554),
+                    color: isFavorite ? _favoriteRed : _inactiveSlate,
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: imageBgColor,
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Expanded(
                 child: CachedNetworkImage(
                   imageUrl: pokemon.imageUrl,
                   fit: BoxFit.contain,
-                  placeholder: (context, url) =>
-                      const Icon(Icons.catching_pokemon, size: 40),
-                  errorWidget: (context, url, error) => const Icon(
-                    Icons.catching_pokemon,
-                    size: 40,
-                    color: Color(0xFF64748B),
+                  placeholder: (context, url) => Center(
+                    child: Icon(
+                      Icons.catching_pokemon,
+                      size: 36,
+                      color: const Color(0xFFE2E8F0),
+                    ),
+                  ),
+                  errorWidget: (context, url, error) => Center(
+                    child: Icon(
+                      Icons.catching_pokemon,
+                      size: 44,
+                      color: colorScheme.outline,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              PokemonLabels.formatName(pokemon.name),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: 'Wix Madefor Display',
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF1E293B),
-              ),
-            ),
-            if (types.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 4,
-                runSpacing: 4,
-                children: types.map((t) => TypeChip(type: t)).toList(),
+              const SizedBox(height: 8),
+              Text(
+                PokemonLabels.formatName(pokemon.name),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: 'Wix Madefor Display',
+                  fontSize: 16,
+                  color: Color(0xFF1E293B),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );

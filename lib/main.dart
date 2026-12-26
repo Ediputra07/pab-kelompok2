@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'models/pokemon_summary.dart';
+import 'providers/collection_provider.dart';
 import 'providers/team_provider.dart';
 import 'screens/collection_screen.dart';
 import 'screens/detail/pokemon_detail_screen.dart';
@@ -16,10 +17,16 @@ void main() {
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, this.apiService, this.teamProvider});
+  const MyApp({
+    super.key,
+    this.apiService,
+    this.teamProvider,
+    this.collectionProvider,
+  });
 
   final PokeApiService? apiService;
   final TeamProvider? teamProvider;
+  final CollectionProvider? collectionProvider;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -30,6 +37,8 @@ class _MyAppState extends State<MyApp> {
   late final bool _ownsApiService;
   late final TeamProvider _teamProvider;
   late final bool _ownsTeamProvider;
+  late final CollectionProvider _collectionProvider;
+  late final bool _ownsCollectionProvider;
 
   @override
   void initState() {
@@ -38,6 +47,9 @@ class _MyAppState extends State<MyApp> {
     _apiService = widget.apiService ?? PokeApiService();
     _ownsTeamProvider = widget.teamProvider == null;
     _teamProvider = widget.teamProvider ?? (TeamProvider()..loadTeam());
+    _ownsCollectionProvider = widget.collectionProvider == null;
+    _collectionProvider =
+        widget.collectionProvider ?? (CollectionProvider()..loadCollection());
   }
 
   @override
@@ -48,13 +60,21 @@ class _MyAppState extends State<MyApp> {
     if (_ownsTeamProvider) {
       _teamProvider.dispose();
     }
+    if (_ownsCollectionProvider) {
+      _collectionProvider.dispose();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<TeamProvider>.value(
-      value: _teamProvider,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<TeamProvider>.value(value: _teamProvider),
+        ChangeNotifierProvider<CollectionProvider>.value(
+          value: _collectionProvider,
+        ),
+      ],
       child: MaterialApp(
         title: 'MonDex',
         debugShowCheckedModeBanner: false,
@@ -65,76 +85,103 @@ class _MyAppState extends State<MyApp> {
   }
 }
 
+/// Kerangka navigasi utama dengan 4 tab (Beranda, Mondéx, Koleksi, Kuis)
+/// dan navigasi dorong ke layar detail.
 class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key, required this.apiService});
+  const MainNavigation({super.key, this.apiService, this.initialIndex = 0});
 
-  final PokeApiService apiService;
+  final PokeApiService? apiService;
+  final int initialIndex;
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
 class _MainNavigationState extends State<MainNavigation> {
-  int _selectedIndex = 0;
+  static const Color _navBorderColor = Color(0xFFE2E8F0);
+  static const int _mondexTabIndex = 1;
+
+  late int _currentIndex;
 
   @override
-  Widget build(BuildContext context) {
-    final screens = <Widget>[
-      HomeScreen(
-        apiService: widget.apiService,
-        onOpenMondex: () => setState(() => _selectedIndex = 1),
-      ),
-      PokemonListScreen(
-        apiService: widget.apiService,
-        onPokemonTap: _openDetail,
-      ),
-      CollectionScreen(
-        onOpenMondex: () => setState(() => _selectedIndex = 1),
-        onPokemonTap: _openDetail,
-      ),
-      QuizScreen(onOpenMondex: () => setState(() => _selectedIndex = 1)),
-    ];
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+  }
 
-    return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: screens),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.catching_pokemon_outlined),
-            selectedIcon: Icon(Icons.catching_pokemon),
-            label: 'Mondex',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bookmarks_outlined),
-            selectedIcon: Icon(Icons.bookmarks),
-            label: 'Collection',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.quiz_outlined),
-            selectedIcon: Icon(Icons.quiz),
-            label: 'Quiz',
-          ),
-        ],
-      ),
-    );
+  void _selectTab(int index) {
+    if (_currentIndex == index) return;
+    setState(() {
+      _currentIndex = index;
+    });
   }
 
   void _openDetail(PokemonSummary pokemon) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => PokemonDetailScreen(
+      MaterialPageRoute<void>(
+        builder: (context) => PokemonDetailScreen(
           pokemon: pokemon,
           apiService: widget.apiService,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          HomeScreen(
+            apiService: widget.apiService,
+            onOpenCollection: () => _selectTab(2),
+            onOpenMondex: () => _selectTab(_mondexTabIndex),
+          ),
+          PokemonListScreen(
+            apiService: widget.apiService,
+            onPokemonTap: _openDetail,
+          ),
+          CollectionScreen(
+            onOpenMondex: () => _selectTab(_mondexTabIndex),
+            onPokemonTap: _openDetail,
+          ),
+          QuizScreen(
+            apiService: widget.apiService,
+            onOpenMondex: () => _selectTab(_mondexTabIndex),
+          ),
+        ],
+      ),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: _navBorderColor)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: _selectTab,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Beranda',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.catching_pokemon_outlined),
+              selectedIcon: Icon(Icons.catching_pokemon),
+              label: 'Mondéx',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.collections_bookmark_outlined),
+              selectedIcon: Icon(Icons.collections_bookmark),
+              label: 'Koleksi',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.quiz_outlined),
+              selectedIcon: Icon(Icons.quiz),
+              label: 'Kuis',
+            ),
+          ],
         ),
       ),
     );

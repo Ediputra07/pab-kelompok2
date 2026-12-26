@@ -64,11 +64,18 @@ class _QuizScreenState extends State<QuizScreen> {
     });
 
     try {
-      if (_allSpecies.length < 10) {
+      if (_allSpecies.length < _totalQuestions) {
         _allSpecies = await _apiService.fetchAllSpecies();
       }
       if (!mounted) return;
-
+      if (_allSpecies.length < _totalQuestions) {
+        setState(() {
+          _errorMessage =
+              "Data belum cukup untuk membuat $_totalQuestions soal.";
+          _stage = _QuizStage.error;
+        });
+        return;
+      }
       final questions = _generateQuestions(_allSpecies);
       setState(() {
         _questions = questions;
@@ -80,7 +87,7 @@ class _QuizScreenState extends State<QuizScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = 'Gagal memuat data Pokémon untuk quiz.';
+        _errorMessage = 'Gagal memuat data Pokémon untuk kuis.';
         _stage = _QuizStage.error;
       });
     }
@@ -125,7 +132,7 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pokémon Quiz')),
+      appBar: AppBar(title: const Text('Tebak Siluet')),
       body: SafeArea(
         child: switch (_stage) {
           _QuizStage.start => _buildStartView(),
@@ -135,7 +142,7 @@ class _QuizScreenState extends State<QuizScreen> {
               children: [
                 CircularProgressIndicator(),
                 SizedBox(height: 12),
-                Text('Menyiapkan 10 soal quiz...'),
+                Text('Menyiapkan 10 soal kuis...'),
               ],
             ),
           ),
@@ -213,7 +220,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 height: 48,
                 child: ElevatedButton(
                   onPressed: _startQuiz,
-                  child: const Text('Mulai Quiz'),
+                  child: const Text('Mulai Kuis'),
                 ),
               ),
             ],
@@ -382,7 +389,7 @@ class _QuizScreenState extends State<QuizScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  'Quiz Selesai!',
+                  'Kuis Selesai!',
                   style: TextStyle(
                     fontFamily: AppTheme.displayFont,
                     fontSize: 24,
@@ -435,7 +442,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   height: 48,
                   child: OutlinedButton(
                     onPressed: widget.onOpenMondex,
-                    child: const Text('Kembali ke Mondex'),
+                    child: const Text('Kembali ke Mondéx'),
                   ),
                 ),
               ],

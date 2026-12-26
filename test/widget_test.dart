@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_app/main.dart';
+import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_app/screens/collection_screen.dart';
 import 'package:flutter_app/screens/detail/pokemon_detail_screen.dart';
 import 'package:flutter_app/screens/home_screen.dart';
@@ -10,6 +12,7 @@ import 'package:flutter_app/services/poke_api_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 http.Response _jsonResponse(Object body) {
@@ -22,7 +25,7 @@ http.Response _jsonResponse(Object body) {
 
 void main() {
   testWidgets(
-    'Navigasi 4 tab Figma (Home, Mondex, Collection, Quiz) dan push ke Detail',
+    'Navigasi 4 tab (Beranda, Mondéx, Koleksi, Kuis) dan push ke Detail',
     (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues({});
 
@@ -82,40 +85,51 @@ void main() {
       await tester.pumpWidget(MyApp(apiService: api));
       await tester.pumpAndSettle();
 
-      // Tab awal: Home.
+      // Tab awal: Beranda.
       expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Mondex'), findsOneWidget);
-      expect(find.text('Collection'), findsOneWidget);
-      expect(find.text('Quiz'), findsOneWidget);
+      expect(
+        tester.element(find.byType(HomeScreen)).read<CollectionProvider>(),
+        isA<CollectionProvider>(),
+      );
+      expect(find.text('Beranda'), findsOneWidget);
+      expect(find.text('Mondéx'), findsOneWidget);
+      expect(find.text('Koleksi'), findsOneWidget);
+      expect(find.text('Kuis'), findsOneWidget);
 
-      // Pindah ke tab Mondex dan cek PokemonListScreen + item tampil.
-      await tester.tap(find.text('Mondex'));
+      // Pindah ke tab Mondéx dan cek PokemonListScreen + item tampil.
+      await tester.tap(find.text('Mondéx'));
       await tester.pumpAndSettle();
       expect(find.byType(PokemonListScreen), findsOneWidget);
       expect(find.text('Bulbasaur'), findsOneWidget);
 
       // Ketuk kartu Bulbasaur untuk membuka layar Detail.
       await tester.tap(find.text('Bulbasaur'));
+      await tester.pump(kDoubleTapTimeout);
       await tester.pumpAndSettle();
       expect(find.byType(PokemonDetailScreen), findsOneWidget);
       expect(find.text('#001'), findsOneWidget);
       expect(find.text('Bulbasaur'), findsOneWidget);
 
-      // Kembali dari Detail ke daftar Mondex.
+      // Kembali dari Detail ke daftar Mondéx.
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
       expect(find.byType(PokemonDetailScreen), findsNothing);
       expect(find.byType(PokemonListScreen), findsOneWidget);
 
-      // Pindah ke tab Collection dan Quiz.
-      await tester.tap(find.text('Collection'));
+      await tester.longPress(find.text('Bulbasaur'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Koleksi'));
       await tester.pumpAndSettle();
       expect(find.byType(CollectionScreen), findsOneWidget);
+      expect(find.text('Bulbasaur'), findsOneWidget);
 
-      await tester.tap(find.text('Quiz'));
+      await tester.tap(find.text('Kuis'));
       await tester.pumpAndSettle();
       expect(find.byType(QuizScreen), findsOneWidget);
+      await tester.tap(find.text('Mulai Kuis'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Data belum cukup'), findsOneWidget);
+      expect(find.text('Coba lagi'), findsOneWidget);
     },
   );
 }

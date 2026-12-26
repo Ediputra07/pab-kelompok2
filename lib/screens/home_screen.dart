@@ -2,14 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/pokemon_summary.dart';
-import '../providers/team_provider.dart';
+import '../providers/collection_provider.dart';
 import '../services/poke_api_service.dart';
 import '../widgets/pokemon_card.dart';
 import 'detail/pokemon_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.apiService, required this.onOpenMondex});
+  const HomeScreen({
+    super.key,
+    this.apiService,
+    required this.onOpenCollection,
+    required this.onOpenMondex,
+  });
 
+  final VoidCallback onOpenCollection;
   final PokeApiService? apiService;
   final VoidCallback onOpenMondex;
 
@@ -72,8 +78,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final teamProvider = context.watch<TeamProvider>();
-    final favorites = teamProvider.members;
+    final collection = context.watch<CollectionProvider>();
+    final favorites = collection.favorites;
 
     return Scaffold(
       body: SafeArea(
@@ -133,8 +139,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: _StatCard(
                         icon: Icons.catching_pokemon,
                         iconColor: const Color(0xFFB91A24),
-                        value: '1.025',
-                        label: 'Total Pokémon',
+                        value: collection.ownedCount.toString(),
+                        label: 'Dimiliki',
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -143,15 +149,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.favorite,
                         iconColor: const Color(0xFFEF4444),
                         value: '${favorites.length}',
-                        label: 'Favorit Saya',
+                        label: 'Favorit',
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 24),
                 _SectionHeader(
-                  title: 'Pokémon yang anda sukai',
-                  onSeeAll: widget.onOpenMondex,
+                  title: 'Favorit Saya',
+                  onSeeAll: widget.onOpenCollection,
                 ),
                 const SizedBox(height: 12),
                 if (favorites.isEmpty)
@@ -176,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 const SizedBox(height: 24),
                 _SectionHeader(
-                  title: 'Temukan Pokémon Favoritmu',
+                  title: 'Rekomendasi',
                   onSeeAll: widget.onOpenMondex,
                 ),
                 const SizedBox(height: 12),
@@ -200,6 +206,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   )
+                else if (_featured.isEmpty)
+                  const Text('Belum ada rekomendasi.')
                 else
                   _PokemonGrid(items: _featured, onTap: _openDetail),
               ],
@@ -312,6 +320,7 @@ class _PokemonGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final collection = context.watch<CollectionProvider>();
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -324,10 +333,13 @@ class _PokemonGrid extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final pokemon = items[index];
-        final teamProvider = context.watch<TeamProvider>();
+
         return PokemonCard(
           pokemon: pokemon,
-          isFavorite: teamProvider.isInTeam(pokemon.id),
+          isFavorite: collection.isFavorite(pokemon.id),
+          isOwned: collection.isOwned(pokemon.id),
+          onDoubleTap: () => collection.toggleFavorite(pokemon),
+          onLongPress: () => collection.toggleOwned(pokemon),
           onTap: () => onTap(pokemon),
         );
       },
