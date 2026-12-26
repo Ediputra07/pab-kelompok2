@@ -10,20 +10,16 @@ class TypeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = TypeColors.of(type);
+    final bgColor = paletteForType(type).chipBackground;
     final textColor = TypeColors.labelOf(type);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: ShapeDecoration(color: bgColor, shape: const StadiumBorder()),
       child: Text(
         PokemonLabels.type(type),
-        style: TextStyle(
-          fontFamily: 'Instrument Sans',
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: textColor,
-        ),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(fontWeight: FontWeight.w700, color: textColor),
       ),
     );
   }
