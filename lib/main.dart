@@ -10,6 +10,7 @@ import 'screens/home_screen.dart';
 import 'screens/pokemon_list_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'services/poke_api_service.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const MyApp());
@@ -32,10 +33,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  static const Color _activeRed = Color(0xFFB91C1C);
-  static const Color _activePill = Color(0xFFFDE8E8);
-  static const Color _inactiveSlate = Color(0xFF475569);
-
   late final PokeApiService _apiService;
   late final bool _ownsApiService;
   late final TeamProvider _teamProvider;
@@ -71,13 +68,6 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: _activeRed,
-      primary: _activeRed,
-      primaryContainer: _activePill,
-      onPrimaryContainer: _activeRed,
-    );
-
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<TeamProvider>.value(value: _teamProvider),
@@ -88,31 +78,7 @@ class _MyAppState extends State<MyApp> {
       child: MaterialApp(
         title: 'MonDex',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: colorScheme,
-          useMaterial3: true,
-          navigationBarTheme: NavigationBarThemeData(
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
-            indicatorColor: _activePill,
-            indicatorShape: const StadiumBorder(),
-            iconTheme: WidgetStateProperty.resolveWith((states) {
-              final selected = states.contains(WidgetState.selected);
-              return IconThemeData(
-                color: selected ? _activeRed : _inactiveSlate,
-                size: 24,
-              );
-            }),
-            labelTextStyle: WidgetStateProperty.resolveWith((states) {
-              final selected = states.contains(WidgetState.selected);
-              return TextStyle(
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? _activeRed : _inactiveSlate,
-              );
-            }),
-          ),
-        ),
+        theme: AppTheme.lightTheme,
         home: MainNavigation(apiService: _apiService),
       ),
     );
