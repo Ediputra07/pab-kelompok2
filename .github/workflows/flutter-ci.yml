@@ -8,21 +8,45 @@ on:
     branches: [main]
   push:
     branches: [main]
+    tags: ['v*']
     paths-ignore: ['**.md', 'docs/**', '.github/ISSUE_TEMPLATE/**']
   workflow_dispatch:
 
 concurrency:
   group: flutter-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 env:
   FLUTTER_VERSION: 3.47.8
 
 jobs:
   analyze-test:
+    permissions: {contents: read}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cek tag dan nomor build
+        if: github.ref_type == 'tag'
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          version=$(awk '/^version: / {print $2}' pubspec.yaml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?\+[1-9][0-9]*$ ]]
+          [[ "$GITHUB_REF_NAME" == "v${version%+*}" ]] || {
+            echo "::error::Tag harus sesuai versi di pubspec.yaml tanpa nomor build."
+            exit 1
+          }
+          previous=$(git describe --tags --match 'v[0-9]*' --abbrev=0 "$GITHUB_SHA^" 2>/dev/null || true)
+          if [[ -n "$previous" ]]; then
+            old=$(git show "$previous:pubspec.yaml" | awk '/^version: / {print $2}')
+            (( ${version##*+} > ${old##*+} )) || {
+              echo "::error::Naikkan nomor build Android di pubspec.yaml."
+              exit 1
+            }
+          fi
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -34,6 +58,7 @@ jobs:
       - run: flutter test
 
   build-apk:
+    permissions: {contents: read}
     needs: analyze-test
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -55,3 +80,70 @@ jobs:
           name: apk-${{ github.sha }}
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+          if-no-files-found: error
+
+  release-android:
+    needs: build-apk
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: android-release
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: apk-${{ github.sha }}
+          path: apk
+      - name: Tanda tangani APK dan verifikasi identitas
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          store="$RUNNER_TEMP/mondex-release.p12"
+          trap 'rm -f "$store"' EXIT
+          : "${KEYSTORE_B64:?Keystore tidak ada}" "${STORE_PASSWORD:?Password tidak ada}" "${CERT_SHA256:?Sidik jari tidak ada}"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$store"
+          unset KEYSTORE_B64
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          tools=$(dirname "$signer")
+          target="MonDex-$GITHUB_REF_NAME.apk"
+          "$signer" sign --ks "$store" --ks-key-alias mondex \
+            --ks-pass env:STORE_PASSWORD --out "$target" apk/app-release.apk
+          unset STORE_PASSWORD
+          "$signer" verify --verbose --print-certs "$target" > signature.txt
+          fingerprint=$(awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}' signature.txt)
+          [[ "$fingerprint" == "$CERT_SHA256" ]]
+          "$tools/aapt" dump permissions "$target" | grep -F "name='android.permission.INTERNET'"
+          "$tools/aapt" dump badging "$target" > manifest.txt
+          grep -Fx "application-label:'MonDex'" manifest.txt
+          version=$(awk -F"'" '/^package:/ {print $6}' manifest.txt)
+          code=$(awk -F"'" '/^package:/ {print $4}' manifest.txt)
+          [[ "v$version" == "$GITHUB_REF_NAME" && "$code" =~ ^[1-9][0-9]*$ ]]
+          sha256sum "$target" > "$target.sha256"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+      - name: Terbitkan APK dan SHA-256 di GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          target="MonDex-$GITHUB_REF_NAME.apk"
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            flags=(--prerelease --latest=false)
+          fi
+          cat > notes.md <<EOF
+          Unduh **$target** untuk Android (build $VERSION_CODE). File kedua berisi SHA-256 APK.
+
+          Cari Pokémon berdasarkan nama atau nomor, saring tipe, dengarkan suara di Detail, simpan Koleksi di HP, dan tebak 10 siluet di Kuis.
+
+          **Pembaruan:** gunakan APK dari GitHub Releases dengan nomor build lebih tinggi. Jika masih memakai APK debug dari Actions, tanda tangannya berbeda. Menghapus aplikasi akan menghapus Koleksi lokal.
+
+          Commit: $GITHUB_SHA. Data dari [PokeAPI](https://pokeapi.co/).
+          EOF
+          gh release create "$GITHUB_REF_NAME" "$target" "$target.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "MonDex $GITHUB_REF_NAME" \
+            --notes-file notes.md "${flags[@]}"
