@@ -210,6 +210,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Text('Belum ada rekomendasi.')
                 else
                   _PokemonGrid(items: _featured, onTap: _openDetail),
+                const SizedBox(height: 32),
+                const Center(
+                  child: Text(
+                    'Data dari PokeAPI\n'
+                    'Pokémon dan nama terkait adalah merek dagang Nintendo, '
+                    'Game Freak, dan The Pokémon Company. '
+                    'MonDex adalah proyek kuliah tanpa tujuan komersial.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.5,
+                      color: Color(0xFF475569),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
