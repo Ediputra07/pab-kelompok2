@@ -68,10 +68,12 @@ void main() {
       expect(find.byType(PokemonDetailScreen), findsNothing);
       expect(find.byType(PokemonListScreen), findsOneWidget);
 
-      // Pindah ke tab Collection dan Quiz.
+      await tester.longPress(find.text('Bulbasaur'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Collection'));
       await tester.pumpAndSettle();
       expect(find.byType(CollectionScreen), findsOneWidget);
+      expect(find.text('Bulbasaur'), findsOneWidget);
 
       await tester.tap(find.text('Quiz'));
       await tester.pumpAndSettle();
