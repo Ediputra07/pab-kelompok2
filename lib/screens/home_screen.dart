@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../models/pokemon_summary.dart';
 import '../providers/collection_provider.dart';
 import '../services/poke_api_service.dart';
+import '../widgets/empty_view.dart';
+import '../widgets/error_view.dart';
+import '../widgets/loading_view.dart';
 import '../widgets/pokemon_card.dart';
 import 'detail/pokemon_detail_screen.dart';
 
@@ -187,27 +190,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 12),
                 if (_isLoading)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(),
-                    ),
-                  )
+                  const LoadingView(message: 'Memuat rekomendasi...')
                 else if (_errorMessage != null)
-                  Center(
-                    child: Column(
-                      children: [
-                        Text(_errorMessage!),
-                        const SizedBox(height: 8),
-                        ElevatedButton(
-                          onPressed: _loadFeatured,
-                          child: const Text('Coba lagi'),
-                        ),
-                      ],
-                    ),
-                  )
+                  ErrorView(message: _errorMessage!, onRetry: _loadFeatured)
                 else if (_featured.isEmpty)
-                  const Text('Belum ada rekomendasi.')
+                  const EmptyView(message: 'Belum ada rekomendasi.')
                 else
                   _PokemonGrid(items: _featured, onTap: _openDetail),
                 const SizedBox(height: 32),
