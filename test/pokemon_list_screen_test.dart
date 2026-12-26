@@ -222,7 +222,7 @@ void main() {
       expect(find.text('Bulbasaur'), findsOneWidget);
 
       // Pilih tipe "Api" -> memanggil /type/fire.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Api'));
+      await tester.tap(find.text('Api'));
       await tester.pumpAndSettle();
 
       expect(find.text('Charmander'), findsOneWidget);
@@ -230,14 +230,14 @@ void main() {
       expect(find.textContaining('Tipe: Api'), findsOneWidget);
 
       // Ganti tipe ke "Air" -> memanggil /type/water.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Air'));
+      await tester.tap(find.text('Air'));
       await tester.pumpAndSettle();
 
       expect(find.text('Squirtle'), findsOneWidget);
       expect(find.text('Charmander'), findsNothing);
 
       // Pilih "Semua" -> kembali ke daftar utama.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Semua'));
+      await tester.tap(find.text('Semua'));
       await tester.pumpAndSettle();
 
       expect(find.text('Bulbasaur'), findsOneWidget);
@@ -373,7 +373,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Pilih tipe Api -> Charmander, Charmeleon, Vulpix muncul.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Api'));
+      await tester.tap(find.text('Api'));
       await tester.pumpAndSettle();
       expect(find.text('Vulpix'), findsOneWidget);
       expect(find.text('Charmander'), findsOneWidget);
@@ -429,9 +429,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Pilih Api (ditahan lambat), lalu langsung pindah ke Air.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Api'));
+      await tester.tap(find.text('Api'));
       await tester.pump();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Air'));
+      await tester.tap(find.text('Air'));
       await tester.pumpAndSettle();
 
       expect(find.text('Squirtle'), findsOneWidget);

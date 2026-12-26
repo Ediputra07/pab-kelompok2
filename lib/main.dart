@@ -134,7 +134,11 @@ class _MainNavigationState extends State<MainNavigation> {
       body: IndexedStack(
         index: _currentIndex,
         children: [
-          HomeScreen(onOpenMondex: () => _selectTab(_mondexTabIndex)),
+          HomeScreen(
+            apiService: widget.apiService,
+            onOpenCollection: () => _selectTab(2),
+            onOpenMondex: () => _selectTab(_mondexTabIndex),
+          ),
           PokemonListScreen(
             apiService: widget.apiService,
             onPokemonTap: _openDetail,
@@ -143,7 +147,10 @@ class _MainNavigationState extends State<MainNavigation> {
             onOpenMondex: () => _selectTab(_mondexTabIndex),
             onPokemonTap: _openDetail,
           ),
-          QuizScreen(onOpenMondex: () => _selectTab(_mondexTabIndex)),
+          QuizScreen(
+            apiService: widget.apiService,
+            onOpenMondex: () => _selectTab(_mondexTabIndex),
+          ),
         ],
       ),
       bottomNavigationBar: Container(

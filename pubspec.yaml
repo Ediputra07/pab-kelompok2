@@ -92,3 +92,12 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+  fonts:
+    - family: Wix Madefor Display
+      fonts:
+        - asset: assets/fonts/Wix_Madefor_Display/static/WixMadeforDisplay-Regular.ttf
+        - asset: assets/fonts/Wix_Madefor_Display/static/WixMadeforDisplay-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Wix_Madefor_Display/static/WixMadeforDisplay-Bold.ttf
+          weight: 700

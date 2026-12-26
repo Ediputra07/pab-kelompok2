@@ -126,6 +126,10 @@ void main() {
       await tester.tap(find.text('Kuis'));
       await tester.pumpAndSettle();
       expect(find.byType(QuizScreen), findsOneWidget);
+      await tester.tap(find.text('Mulai Kuis'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Data belum cukup'), findsOneWidget);
+      expect(find.text('Coba lagi'), findsOneWidget);
     },
   );
 }
