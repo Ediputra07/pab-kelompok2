@@ -3,109 +3,223 @@ import 'package:provider/provider.dart';
 
 import '../models/pokemon_summary.dart';
 import '../providers/collection_provider.dart';
-import '../utils/pokemon_labels.dart';
+import '../services/poke_api_service.dart';
+import '../widgets/empty_view.dart';
+import '../widgets/loading_view.dart';
+import '../widgets/pokemon_card.dart';
 
-/// Daftar gabungan Pokémon yang dimiliki atau ditandai sebagai favorit.
-class CollectionScreen extends StatelessWidget {
+enum _CollectionFilter {
+  all('Semua'),
+  favorites('Favorit'),
+  owned('Dimiliki');
+
+  const _CollectionFilter(this.label);
+  final String label;
+}
+
+class CollectionScreen extends StatefulWidget {
   const CollectionScreen({
     super.key,
+    this.apiService,
+    this.isActive = true,
     required this.onOpenMondex,
     required this.onPokemonTap,
   });
 
+  final PokeApiService? apiService;
+  final bool isActive;
   final VoidCallback onOpenMondex;
-  final void Function(PokemonSummary pokemon) onPokemonTap;
+  final ValueChanged<PokemonSummary> onPokemonTap;
+
+  @override
+  State<CollectionScreen> createState() => _CollectionScreenState();
+}
+
+class _CollectionScreenState extends State<CollectionScreen> {
+  _CollectionFilter _filter = _CollectionFilter.all;
+  late final _api = widget.apiService ?? PokeApiService();
+
+  // IndexedStack membuat semua tab saat aplikasi dibuka. Tunggu sampai tab ini tampil.
+  late Future<int> _totalSpecies = _api.fetchSpeciesCount();
+
+  @override
+  void dispose() {
+    if (widget.apiService == null) _api.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final collection = context.watch<CollectionProvider>();
-    final items = collection.all;
+    final items = switch (_filter) {
+      _CollectionFilter.all => collection.all,
+      _CollectionFilter.favorites => collection.favorites,
+      _CollectionFilter.owned => collection.owned,
+    };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Collection')),
+      appBar: AppBar(title: const Text('Koleksi Saya')),
       body: SafeArea(
         child: !collection.isLoaded
-            ? const Center(child: CircularProgressIndicator())
-            : items.isEmpty
-            ? Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 400),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+            ? const LoadingView(message: 'Memuat koleksi...')
+            : CustomScrollView(
+                key: PageStorageKey(_filter),
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    sliver: SliverList.list(
                       children: [
-                        Container(
-                          width: 72,
-                          height: 72,
-                          decoration: BoxDecoration(
-                            color: colorScheme.primaryContainer,
-                            shape: BoxShape.circle,
+                        if (widget.isActive)
+                          _ProgressCard(
+                            owned: collection.ownedCount,
+                            total: _totalSpecies,
+                            onRetry: () => setState(() {
+                              _totalSpecies = _api.fetchSpeciesCount();
+                            }),
                           ),
-                          child: Icon(
-                            Icons.collections_bookmark_outlined,
-                            size: 36,
-                            color: colorScheme.primary,
-                          ),
-                        ),
                         const SizedBox(height: 16),
-                        Text(
-                          'Koleksi Masih Kosong',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Ketuk dua kali kartu untuk menandai favorit atau tekan lama untuk menambahkan ke koleksi.',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton.icon(
-                          onPressed: onOpenMondex,
-                          icon: const Icon(Icons.catching_pokemon),
-                          label: const Text('Cari Pokémon di Mondex'),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(220, 48),
-                          ),
+                        SegmentedButton<_CollectionFilter>(
+                          showSelectedIcon: false,
+                          segments: [
+                            for (final filter in _CollectionFilter.values)
+                              ButtonSegment(
+                                value: filter,
+                                label: Text(filter.label),
+                              ),
+                          ],
+                          selected: {_filter},
+                          onSelectionChanged: (selection) {
+                            setState(() => _filter = selection.single);
+                          },
                         ),
                       ],
                     ),
                   ),
-                ),
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: items.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final pokemon = items[index];
-                  return Card(
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(color: colorScheme.outlineVariant),
-                    ),
-                    child: ListTile(
-                      minVerticalPadding: 12,
-                      leading: CircleAvatar(
-                        backgroundColor: colorScheme.surfaceContainerHighest,
-                        child: Text('${pokemon.id}'),
+                  if (items.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            EmptyView(
+                              message: switch (_filter) {
+                                _CollectionFilter.all => 'Koleksi masih kosong.\nKetuk dua kali kartu untuk menandai favorit atau tekan lama untuk menandai Pokémon yang dimiliki.',
+                                _CollectionFilter.favorites => 'Belum ada favorit. Ketuk dua kali kartu untuk menambahkan favorit.',
+                                _CollectionFilter.owned => 'Belum ada Pokémon yang dimiliki. Tekan lama kartu untuk menambahkannya.',
+                              },
+                            ),
+                            FilledButton.icon(
+                              onPressed: widget.onOpenMondex,
+                              icon: const Icon(Icons.search),
+                              label: const Text('Cari Pokémon di Mondex'),
+                            ),
+                          ],
+                        ),
                       ),
-                      title: Text(PokemonLabels.formatName(pokemon.name)),
-                      subtitle: Text(PokemonLabels.number(pokemon.id)),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => onPokemonTap(pokemon),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      sliver: SliverGrid.builder(
+                        gridDelegate:
+                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 240,
+                              mainAxisExtent: 208,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                            ),
+                        itemCount: items.length,
+                        itemBuilder: (context, index) {
+                          final pokemon = items[index];
+                          return PokemonCard(
+                            key: ValueKey(pokemon.id),
+                            pokemon: pokemon,
+                            isFavorite: collection.isFavorite(pokemon.id),
+                            isOwned: collection.isOwned(pokemon.id),
+                            onTap: () => widget.onPokemonTap(pokemon),
+                            onDoubleTap: () =>
+                                collection.toggleFavorite(pokemon),
+                            onLongPress: () => collection.toggleOwned(pokemon),
+                          );
+                        },
+                      ),
                     ),
-                  );
-                },
+                ],
               ),
+      ),
+    );
+  }
+}
+
+class _ProgressCard extends StatelessWidget {
+  const _ProgressCard({
+    required this.owned,
+    required this.total,
+    required this.onRetry,
+  });
+
+  final int owned;
+  final Future<int> total;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      color: theme.colorScheme.primary,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: FutureBuilder<int>(
+          future: total,
+          builder: (context, snapshot) {
+            final count = snapshot.data ?? 0;
+            final loading = snapshot.connectionState == ConnectionState.waiting;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Progres koleksi',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  count > 0
+                      ? '$owned dari $count spesies dimiliki'
+                      : '$owned spesies dimiliki',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (loading || count > 0)
+                  LinearProgressIndicator(
+                    value: loading ? null : (owned / count).clamp(0.0, 1.0),
+                    backgroundColor: Colors.white24,
+                    color: Colors.white,
+                    minHeight: 8,
+                    borderRadius: BorderRadius.circular(8),
+                  )
+                else ...[
+                  const Text(
+                    'Total spesies belum tersedia. Koleksi tersimpan di HP.',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: Colors.white),
+                    onPressed: onRetry,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Coba lagi'),
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
       ),
     );
   }

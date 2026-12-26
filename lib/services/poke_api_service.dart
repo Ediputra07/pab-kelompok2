@@ -31,6 +31,7 @@ class PokeApiService {
   final http.Client _client;
   final Map<String, dynamic> _cache = {};
   List<PokemonSummary>? _allSpecies;
+  int? _speciesCount;
 
   /// Satu halaman untuk layar list (urut nomor Pokédex, tanpa varian/form).
   Future<List<PokemonSummary>> fetchPage({
@@ -40,7 +41,25 @@ class PokeApiService {
     final json = await _getJson(
       '${ApiConstants.baseUrl}/pokemon-species?offset=$offset&limit=$limit',
     ) as Map<String, dynamic>;
+    final count = json['count'];
+    if (count is int && count > 0) _speciesCount = count;
     return _summaries(json['results'] as List<dynamic>);
+  }
+
+  /// Satu permintaan ringan untuk progres Koleksi, tanpa mengunduh semua nama.
+  Future<int> fetchSpeciesCount() async {
+    final cached = _speciesCount;
+    if (cached != null) return cached;
+
+    const url = '${ApiConstants.baseUrl}/pokemon-species?limit=1';
+    final page = await _getJson(url) as Map<String, dynamic>;
+    final count = page['count'];
+    if (count is! int || count <= 0) {
+      _cache.remove(url);
+      throw const PokeApiException('Total spesies belum tersedia.');
+    }
+    _speciesCount = count;
+    return count;
   }
 
   /// Semua spesies (sekitar 1.000+), diambil sekali lalu disimpan.
@@ -49,10 +68,7 @@ class PokeApiService {
     final cached = _allSpecies;
     if (cached != null) return cached;
 
-    final first = await _getJson(
-      '${ApiConstants.baseUrl}/pokemon-species?limit=1',
-    ) as Map<String, dynamic>;
-    final count = first['count'] as int;
+    final count = await fetchSpeciesCount();
 
     final json = await _getJson(
       '${ApiConstants.baseUrl}/pokemon-species?limit=$count',

@@ -144,6 +144,8 @@ class _MainNavigationState extends State<MainNavigation> {
             onPokemonTap: _openDetail,
           ),
           CollectionScreen(
+            apiService: widget.apiService,
+            isActive: _currentIndex == 2,
             onOpenMondex: () => _selectTab(_mondexTabIndex),
             onPokemonTap: _openDetail,
           ),
