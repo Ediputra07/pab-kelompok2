@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/pokemon_summary.dart';
-import '../providers/team_provider.dart';
+import '../providers/collection_provider.dart';
 import '../utils/pokemon_labels.dart';
 
-/// Placeholder layar Collection (Tim Saya) yang terhubung ke [TeamProvider].
+/// Daftar gabungan Pokémon yang dimiliki atau ditandai sebagai favorit.
 class CollectionScreen extends StatelessWidget {
   const CollectionScreen({
     super.key,
@@ -20,14 +20,15 @@ class CollectionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final teamProvider = context.watch<TeamProvider>();
+    final collection = context.watch<CollectionProvider>();
+    final items = collection.all;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Collection')),
       body: SafeArea(
-        child: !teamProvider.isLoaded
+        child: !collection.isLoaded
             ? const Center(child: CircularProgressIndicator())
-            : teamProvider.isEmpty
+            : items.isEmpty
             ? Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
@@ -59,10 +60,7 @@ class CollectionScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Halaman Collection (Tim Saya) masih berupa '
-                          'placeholder. Tambahkan hingga '
-                          '${TeamProvider.maxTeamSize} Pokémon favorit dari '
-                          'daftar Mondex.',
+                          'Ketuk dua kali kartu untuk menandai favorit atau tekan lama untuk menambahkan ke koleksi.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
@@ -84,10 +82,10 @@ class CollectionScreen extends StatelessWidget {
               )
             : ListView.separated(
                 padding: const EdgeInsets.all(16),
-                itemCount: teamProvider.members.length,
+                itemCount: items.length,
                 separatorBuilder: (context, index) => const SizedBox(height: 8),
                 itemBuilder: (context, index) {
-                  final pokemon = teamProvider.members[index];
+                  final pokemon = items[index];
                   return Card(
                     elevation: 0,
                     shape: RoundedRectangleBorder(

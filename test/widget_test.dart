@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_app/main.dart';
 import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_app/screens/collection_screen.dart';
@@ -103,6 +104,7 @@ void main() {
 
       // Ketuk kartu Bulbasaur untuk membuka layar Detail.
       await tester.tap(find.text('Bulbasaur'));
+      await tester.pump(kDoubleTapTimeout);
       await tester.pumpAndSettle();
       expect(find.byType(PokemonDetailScreen), findsOneWidget);
       expect(find.text('#001'), findsOneWidget);
@@ -114,10 +116,12 @@ void main() {
       expect(find.byType(PokemonDetailScreen), findsNothing);
       expect(find.byType(PokemonListScreen), findsOneWidget);
 
-      // Pindah ke tab Koleksi dan Kuis.
+      await tester.longPress(find.text('Bulbasaur'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Koleksi'));
       await tester.pumpAndSettle();
       expect(find.byType(CollectionScreen), findsOneWidget);
+      expect(find.text('Bulbasaur'), findsOneWidget);
 
       await tester.tap(find.text('Kuis'));
       await tester.pumpAndSettle();
