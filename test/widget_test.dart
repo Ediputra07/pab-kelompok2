@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_app/main.dart';
 import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_app/screens/collection_screen.dart';
@@ -9,6 +10,9 @@ import 'package:flutter_app/screens/home_screen.dart';
 import 'package:flutter_app/screens/pokemon_list_screen.dart';
 import 'package:flutter_app/screens/quiz_screen.dart';
 import 'package:flutter_app/services/poke_api_service.dart';
+import 'package:flutter_app/widgets/empty_view.dart';
+import 'package:flutter_app/widgets/error_view.dart';
+import 'package:flutter_app/widgets/loading_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -24,6 +28,46 @@ http.Response _jsonResponse(Object body) {
 }
 
 void main() {
+  testWidgets('Beranda: muat, gagal, coba lagi, lalu rekomendasi kosong', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    var calls = 0;
+    final api = PokeApiService(
+      client: MockClient((request) async {
+        calls++;
+        if (calls == 1) return http.Response('Server Error', 500);
+        return _jsonResponse({'count': 0, 'results': []});
+      }),
+    );
+    addTearDown(api.dispose);
+    final collection = CollectionProvider();
+    addTearDown(collection.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: collection,
+        child: MaterialApp(
+          home: HomeScreen(
+            apiService: api,
+            onOpenCollection: () {},
+            onOpenMondex: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(LoadingView), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(ErrorView), findsOneWidget);
+    await tester.ensureVisible(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    expect(find.byType(ErrorView), findsNothing);
+    expect(find.byType(EmptyView), findsOneWidget);
+    expect(find.text('Belum ada rekomendasi.'), findsOneWidget);
+  });
+
   testWidgets(
     'Navigasi 4 tab (Beranda, Mondéx, Koleksi, Kuis) dan push ke Detail',
     (WidgetTester tester) async {
