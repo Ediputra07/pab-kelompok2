@@ -4,18 +4,26 @@ Ensiklopedia Pokémon berbahasa Indonesia untuk Android. Dibuat dengan Flutter, 
 
 Tugas akhir mata kuliah Pemrograman Aplikasi Bergerak, Kelompok 2, Sistem Informasi, Fakultas Teknik, Universitas Trunojoyo Madura.
 
+## Tampilan aplikasi
+
+| Beranda | Mondéx | Detail | Koleksi Saya |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/beranda.png" width="220" alt="Beranda dengan jumlah Pokémon dimiliki, favorit, dan rekomendasi"> | <img src="docs/screenshots/daftar.png" width="220" alt="Pencarian, filter tipe, dan kartu spesies menurut nomor"> | <img src="docs/screenshots/detail.png" width="220" alt="Detail Pikachu dengan tipe Listrik, tombol suara, dan statistik"> | <img src="docs/screenshots/koleksi.png" width="220" alt="Progres dan grid Koleksi dengan pilihan Semua, Favorit, dan Dimiliki"> |
+
+Tangkapan layar dari widget Flutter pada ukuran 412 × 912, dengan data dan gambar dari PokeAPI serta contoh koleksi lokal. [Panduan demo](docs/DEMO.md) · [Checklist uji dua HP](docs/QA.md)
+
 ## Fitur
 
-- **Navigasi 4 tab**: Home, Mondéx, Collection, dan Quiz.
+- **Navigasi 4 tab**: Beranda, Mondéx, Koleksi, dan Kuis.
 - **Daftar Pokémon (Mondéx)**: semua spesies, urut nomor, dimuat bertahap saat di-scroll.
 - **Pencarian**: berdasarkan sebagian nama (`pika`) atau nomor (`25`, `#025`).
 - **Filter tipe**: tampilkan Pokémon dengan tipe tertentu, misalnya Api atau Air.
-- **Detail**: deskripsi, tinggi, berat, kemampuan, stats, dan rantai evolusi.
+- **Detail**: tipe, tinggi, berat, kemampuan, statistik dasar, dan rantai evolusi.
 - **Suara Pokémon**: putar suara khas tiap Pokémon dari layar detail.
-- **Koleksi Saya**: tandai Pokémon sebagai Favorit atau Dimiliki, lengkap dengan progres koleksi. Tersimpan di HP walau aplikasi ditutup.
-- **Beranda**: sapaan, pintasan pencarian, statistik koleksi, daftar favorit, dan rekomendasi Pokémon.
-- **Quiz Tebak Siluet**: 10 soal menebak Pokémon dari siluetnya.
-- **Gestur kartu**: ketuk untuk detail, ketuk dua kali untuk Favorit, tekan lama untuk Koleksi.
+- **Koleksi Saya**: simpan Pokémon di HP. Lihat tab Semua, Favorit, dan Dimiliki. Progres menghitung jumlah spesies yang dimiliki. Data lokal tetap bisa dibuka dalam mode pesawat.
+- **Beranda**: pintasan pencarian, jumlah Pokémon dimiliki dan favorit, daftar favorit, dan rekomendasi.
+- **Kuis Tebak Siluet**: jawab 10 soal dengan empat pilihan per soal, lalu lihat skor dan akurasi.
+- **Gestur kartu**: ketuk untuk membuka Detail, ketuk dua kali untuk mengubah Favorit, atau tekan lama untuk mengubah Dimiliki.
 - **Bahasa Indonesia**: label, nama tipe, nama stats, dan pesan error.
 
 ## Teknologi
@@ -50,7 +58,13 @@ Menjalankan tes:
 flutter test
 ```
 
-APK terbaru dibuat otomatis setiap ada perubahan di `main`: buka tab **Actions**, pilih run terakhir **Flutter CI**, lalu unduh di bagian **Artifacts**.
+## Mengunduh APK Android
+
+1. Buka [GitHub Actions](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/flutter-ci.yml) dan pilih **Flutter CI** yang lulus di branch **main**. Periksa SHA commit bila tim menguji versi tertentu.
+2. Masuk ke GitHub, unduh artefak `apk-<SHA>`, lalu ekstrak file ZIP.
+3. Pasang `app-release.apk` di HP Android. Aktifkan internet untuk memuat data baru, gambar, dan suara. Simpan APK yang sama untuk kedua penguji.
+
+Artefak CI tersedia selama 14 hari. Catat hasil pengujian di [docs/QA.md](docs/QA.md).
 
 ## Struktur Proyek
 
