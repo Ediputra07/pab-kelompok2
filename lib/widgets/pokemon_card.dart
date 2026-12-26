@@ -38,12 +38,13 @@ class PokemonCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Card(
+      color: Colors.white,
       elevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(
-          color: isOwned ? _ownedNavy : colorScheme.outlineVariant,
+          color: isOwned ? _ownedNavy : const Color(0xFFE2E8F0),
           width: isOwned ? 1.5 : 1,
         ),
       ),
@@ -73,8 +74,10 @@ class PokemonCard extends StatelessWidget {
                         ),
                         child: Text(
                           PokemonLabels.number(pokemon.id),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                          style: const TextStyle(
+                            fontFamily: 'Spline Sans Mono',
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -105,7 +108,7 @@ class PokemonCard extends StatelessWidget {
                     child: Icon(
                       Icons.catching_pokemon,
                       size: 36,
-                      color: colorScheme.outlineVariant,
+                      color: const Color(0xFFE2E8F0),
                     ),
                   ),
                   errorWidget: (context, url, error) => Center(
@@ -123,8 +126,11 @@ class PokemonCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+                style: const TextStyle(
+                  fontFamily: 'Wix Madefor Display',
+                  fontSize: 16,
+                  color: Color(0xFF1E293B),
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
