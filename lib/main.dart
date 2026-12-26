@@ -26,10 +26,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  static const Color _activeRed = Color(0xFFB91C1C);
-  static const Color _activePill = Color(0xFFFDE8E8);
-  static const Color _inactiveSlate = Color(0xFF475569);
-
   late final PokeApiService _apiService;
   late final bool _ownsApiService;
   late final TeamProvider _teamProvider;
@@ -57,13 +53,6 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: _activeRed,
-      primary: _activeRed,
-      primaryContainer: _activePill,
-      onPrimaryContainer: _activeRed,
-    );
-
     return ChangeNotifierProvider<TeamProvider>.value(
       value: _teamProvider,
       child: MaterialApp(
