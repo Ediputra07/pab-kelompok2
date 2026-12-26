@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_app/main.dart';
+import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_app/screens/collection_screen.dart';
 import 'package:flutter_app/screens/detail/pokemon_detail_screen.dart';
 import 'package:flutter_app/screens/home_screen.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_app/services/poke_api_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -43,6 +45,10 @@ void main() {
 
       // Tab awal: Beranda.
       expect(find.byType(HomeScreen), findsOneWidget);
+      expect(
+        tester.element(find.byType(HomeScreen)).read<CollectionProvider>(),
+        isA<CollectionProvider>(),
+      );
       expect(find.text('Beranda'), findsOneWidget);
       expect(find.text('Mondéx'), findsOneWidget);
       expect(find.text('Koleksi'), findsOneWidget);
