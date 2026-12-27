@@ -18,6 +18,7 @@ import 'screens/splash_screen.dart';
 import 'services/bgm_service.dart';
 import 'services/poke_api_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/connection_banner.dart';
 
 void main() {
   runApp(const MyApp());
@@ -124,6 +125,7 @@ class _MyAppState extends State<MyApp> {
           title: 'MonDex',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
+          builder: (_, child) => ConnectionBanner(child: child!),
           home: SplashScreen(apiService: _apiService),
         ),
       ),
