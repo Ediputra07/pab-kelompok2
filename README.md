@@ -17,11 +17,11 @@ Sebelum menerbitkan APK, GitHub Actions kini memeriksa sertifikat penandatangana
 
 ## Tampilan aplikasi
 
-| Beranda | Mondéx | Detail | Koleksi Saya |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/beranda.png" width="220" alt="Beranda dengan jumlah Pokémon dimiliki, favorit, dan rekomendasi"> | <img src="docs/screenshots/daftar.png" width="220" alt="Pencarian, filter tipe, dan kartu spesies menurut nomor"> | <img src="docs/screenshots/detail.png" width="220" alt="Detail Pikachu dengan tipe Listrik, tombol suara, dan statistik"> | <img src="docs/screenshots/koleksi.png" width="220" alt="Progres dan grid Koleksi dengan pilihan Semua, Favorit, dan Dimiliki"> |
+| Beranda | Mondéx | Detail | Koleksi Saya | Kuis |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/beranda.png" width="185" alt="Beranda dengan jumlah Pokémon dimiliki, favorit, dan rekomendasi"> | <img src="docs/screenshots/daftar.png" width="185" alt="Pencarian, filter tipe, dan kartu spesies menurut nomor"> | <img src="docs/screenshots/detail.png" width="185" alt="Detail Pikachu dengan tipe Listrik, tombol suara, dan statistik"> | <img src="docs/screenshots/koleksi.png" width="185" alt="Progres dan grid Koleksi dengan pilihan Semua, Favorit, dan Dimiliki"> | <img src="docs/screenshots/kuis.jpeg" width="185" alt="Kuis Tebak Siluet setelah pemain menjawab soal pertama"> |
 
-Tangkapan layar widget Flutter (412 × 912) menggunakan data PokeAPI dan contoh koleksi lokal.
+Empat gambar pertama berasal dari widget Flutter dengan data PokeAPI dan contoh koleksi lokal. Tangkapan layar Kuis memperlihatkan hasil setelah pemain memilih jawaban.
 
 ## Fitur
 
