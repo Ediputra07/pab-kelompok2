@@ -188,17 +188,15 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     _loadForCurrentMode();
   }
 
-  void _onTypeSelected(String? type) {
+  void _onTypeSelected(List<String> types) {
     _searchDebounce?.cancel();
     final pendingQuery = _searchController.text.trim();
-    if (_types.length <= 1 &&
-        type == _types.firstOrNull &&
-        pendingQuery == _searchQuery) {
+    if (listEquals(_types, types) && pendingQuery == _searchQuery) {
       return;
     }
 
     setState(() {
-      _types = [?type];
+      _types = types;
       _searchQuery = pendingQuery;
     });
     _scrollToTop();
@@ -309,15 +307,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
 
       final List<PokemonSummary> pool;
       if (_types.isNotEmpty) {
-        final lists = await Future.wait(_types.map(_apiService.fetchByType));
-        if (lists.length == 1) {
-          pool = lists.first;
-        } else {
-          final matchingIds = lists.last.map((item) => item.id).toSet();
-          pool = lists.first
-              .where((item) => matchingIds.contains(item.id))
-              .toList();
-        }
+        pool = await _apiService.fetchByTypes(_types);
       } else if (_searchQuery.isNotEmpty &&
           _selectedGeneration == null &&
           _sortOption == PokemonSortOption.numberAsc) {
@@ -558,7 +548,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
               ),
             ),
             PokemonTypeFilter(
-              selectedType: _types.firstOrNull,
+              selectedTypes: _types,
               onSelected: _onTypeSelected,
             ),
             if (!_isDefaultBrowseMode) _buildActiveStatusBar(),

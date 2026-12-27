@@ -130,6 +130,14 @@ class PokeApiService {
     return result;
   }
 
+  Future<List<PokemonSummary>> fetchByTypes(List<String> types) async {
+    if (types.isEmpty) return fetchAllSpecies();
+    final lists = await Future.wait(types.map(fetchByType));
+    if (lists.length == 1) return lists.first;
+    final ids = lists.last.map((item) => item.id).toSet();
+    return lists.first.where((item) => ids.contains(item.id)).toList();
+  }
+
   /// Relasi defensif modern. Gunakan cache yang juga dipakai filter tipe.
   Future<TypeMatchup> fetchMatchup(List<String> types) async {
     if (types.isEmpty) {
