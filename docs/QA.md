@@ -42,6 +42,16 @@ Buat [laporan bug](https://github.com/Ediputra07/pab-kelompok2/issues/new?templa
 | --- | --- | --- | --- |
 | Tidak ada bug penghambat | — | — | — |
 
+## Uji ulang setelah beta 3
+
+Pada Xiaomi 12T dengan Android 15, penguji melaporkan tujuh skenario utama dan dua regresi lulus. Uji ini memakai APK debug lokal `1.0.0-beta.3+4` dari [commit 165414d](https://github.com/Ediputra07/pab-kelompok2/commit/165414d41dfe6addebc6d9e3bd79e5928df31afc) setelah PR #87–#93. Hasil dua perangkat di tabel sebelumnya berlaku untuk APK beta 3 yang ditandatangani.
+
+- [Label tipe dalam bahasa Inggris](screenshots/qa-86/english.png) · [Api + Terbang](screenshots/qa-86/dua-tipe.png) · [Dua tipe di Koleksi](screenshots/qa-86/koleksi-dua.png)
+- [Saran pencarian](screenshots/qa-86/saran.png) · [Perbandingan](screenshots/qa-86/banding.png) · [Putar suara](screenshots/qa-86/suara.png)
+- [Layar pembuka](screenshots/qa-86/mulai.png) · [Kuis nomor](screenshots/qa-86/tebak.png) · [Koleksi setelah reset filter](screenshots/qa-86/koleksi-lokal.png)
+
+Catatan uji manual di [#86](https://github.com/Ediputra07/pab-kelompok2/issues/86) mencakup perubahan volume, status offline, pemulihan jaringan, dan data setelah aplikasi dibuka ulang. Setelah APK bertanda tangan build 5 tersedia, periksa sertifikat, checksum dan pembaruan dari beta 3 dengan [panduan rilis](RELEASE.md).
+
 ## Persetujuan demo
 
 - [x] Kedua HP lulus F1–F10 dan uji luring dengan APK kandidat yang sama.

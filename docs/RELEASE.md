@@ -6,7 +6,7 @@
 2. Unduh APK dan berkas `.apk.sha256` dari tag yang sama. Di Git Bash, jalankan pemeriksaan berikut dari folder unduhan.
 
    ```bash
-   sha256sum -c MonDex-v1.0.0-beta.3.apk.sha256
+   sha256sum -c MonDex-v1.0.0.apk.sha256
    ```
 
 3. Pastikan hasilnya `OK`. Buka APK di Android dan ikuti petunjuk pemasangan. Untuk memperbarui, pasang APK bertanda tangan yang sama dengan nomor build lebih tinggi di atas aplikasi lama.
@@ -19,10 +19,10 @@ Untuk menerima pemberitahuan di GitHub, pilih **Watch → Custom → Releases** 
 Jika Android menolak pembaruan, periksa APK dengan [apksigner](https://developer.android.com/tools/apksigner) dari Android SDK Build Tools di PATH. Jalankan di folder unduhan.
 
 ```bash
-apksigner verify --print-certs MonDex-v1.0.0-beta.3.apk
+apksigner verify --print-certs MonDex-v1.0.0.apk
 ```
 
-Cocokkan nilai `Signer #1 certificate SHA-256 digest` dengan sidik jari sertifikat rilis beta 3 berikut.
+Cocokkan nilai `Signer #1 certificate SHA-256 digest` dengan sidik jari sertifikat yang digunakan sejak beta 3 berikut.
 
 ```text
 e556d5122764837d07f5408b7e564e2cd7cf676029ab2ad27fd7475762f747b8
@@ -32,7 +32,7 @@ SHA-256 berkas berubah setiap kali APK dibangun. Sidik jari sertifikat mengident
 
 ## Patch aplikasi
 
-Status Shorebird masih dalam evaluasi. APK beta 3 dibuat dengan Flutter CI. Untuk menerima patch Dart, pengguna perlu memasang satu rilis awal yang dibangun dengan Shorebird dan ditandatangani dengan kunci MonDex. Perubahan kode Android native atau versi Flutter memerlukan APK baru.
+Status Shorebird masih dalam evaluasi. GitHub Actions membangun APK dengan Flutter CI. Untuk menerima patch Dart, pengguna perlu memasang satu rilis awal yang dibangun dengan Shorebird dan ditandatangani dengan kunci MonDex. Perubahan kode Android native atau versi Flutter memerlukan APK baru.
 
 Sebelum uji coba, tetapkan pemilik akun tim, periksa dukungan versi Flutter, dan siapkan autentikasi CI. Uji pembaruan di dua HP serta pastikan Koleksi tetap tersimpan setelah aplikasi dibuka kembali. [Panduan rilis APK](https://docs.shorebird.dev/code-push/release/) · [Integrasi GitHub](https://docs.shorebird.dev/code-push/ci/github/)
 
@@ -49,15 +49,15 @@ Untuk APK uji, masuk ke [Flutter CI](https://github.com/Ediputra07/pab-kelompok2
 
 ## Menerbitkan versi
 
-1. Naikkan versi dan nomor build di `pubspec.yaml` melalui PR. Misalnya, setelah `1.0.0-beta.3+4` gunakan `1.0.0-beta.4+5`. Pastikan perubahan masuk ke `main` dan CI berhasil.
-2. Cocokkan SHA dengan commit yang akan dirilis. Tag memakai awalan `v` tanpa bagian `+build`. Contoh Git Bash untuk beta berikutnya.
+1. Naikkan versi dan nomor build di `pubspec.yaml` melalui PR. Misalnya, setelah `1.0.0-beta.3+4` gunakan `1.0.0+5`. Pastikan perubahan masuk ke `main` dan CI berhasil.
+2. Cocokkan SHA dengan commit yang akan dirilis. Tag memakai awalan `v` tanpa bagian `+build`. Contoh Git Bash untuk rilis stabil pertama.
 
    ```bash
    git fetch origin main --tags
    git log -1 --oneline origin/main
    git show origin/main:pubspec.yaml | grep '^version:'
-   git tag -a v1.0.0-beta.4 origin/main -m "MonDex v1.0.0-beta.4"
-   git push origin refs/tags/v1.0.0-beta.4
+   git tag -a v1.0.0 origin/main -m "MonDex v1.0.0"
+   git push origin refs/tags/v1.0.0
    ```
 
 3. Pantau [Android Release](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/android-release.yml). Tag `alpha`, `beta`, dan `rc` bernomor menghasilkan prarilis. Gunakan bentuk `v1.0.0` untuk versi stabil.

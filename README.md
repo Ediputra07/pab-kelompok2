@@ -2,18 +2,18 @@
 
 [![Flutter CI](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/flutter-ci.yml/badge.svg?branch=main)](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/flutter-ci.yml) [![Lisensi MIT](https://img.shields.io/badge/Lisensi-MIT-1565C0)](LICENSE)
 
-Ensiklopedia Pokémon untuk Android dengan antarmuka berbahasa Indonesia. Cari spesies berdasarkan nama atau nomor, lihat evolusinya, lalu simpan ke koleksi di HP.
+Ensiklopedia Pokémon untuk Android dalam bahasa Indonesia dan Inggris. Cari spesies berdasarkan nama atau nomor, lihat evolusinya, lalu simpan ke koleksi di HP.
 
-**[Unduh APK Android](https://github.com/Ediputra07/pab-kelompok2/releases/download/v1.0.0-beta.3/MonDex-v1.0.0-beta.3.apk)** · [Semua rilis](https://github.com/Ediputra07/pab-kelompok2/releases) · [Panduan instalasi](docs/RELEASE.md) · [Laporkan bug](https://github.com/Ediputra07/pab-kelompok2/issues/new?template=bug.yml)
+**[Unduh APK Android](https://github.com/Ediputra07/pab-kelompok2/releases)** · [Panduan instalasi](docs/RELEASE.md) · [Laporkan bug](https://github.com/Ediputra07/pab-kelompok2/issues/new?template=bug.yml)
 
-## Android beta 3
+## MonDex 1.0.0 untuk Android
 
-[Versi 1.0.0-beta.3](https://github.com/Ediputra07/pab-kelompok2/releases/tag/v1.0.0-beta.3) · Build 4 · [SHA-256](https://github.com/Ediputra07/pab-kelompok2/releases/download/v1.0.0-beta.3/MonDex-v1.0.0-beta.3.apk.sha256)
+Pilih dua tipe untuk menemukan Pokémon seperti Charizard dengan Api + Terbang. Di Detail, ketik nama lawan untuk membandingkan gambar, tipe, dan statistik kedua Pokémon. Ganti bahasa langsung dari Beranda dan mainkan kuis siluet atau nomor.
 
-Beta 3 memulihkan entri Favorit dan Dimiliki yang masih valid saat sebagian data lokal rusak. Entri dengan nomor sama hanya tampil sekali. [Lihat perubahan sejak beta 2](https://github.com/Ediputra07/pab-kelompok2/compare/v1.0.0-beta.2...v1.0.0-beta.3).
+Build 5 tersedia sebagai `MonDex-v1.0.0.apk` beserta checksum `.apk.sha256` setelah [Android Release](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/android-release.yml) selesai. [Perubahan sejak beta 3](https://github.com/Ediputra07/pab-kelompok2/compare/v1.0.0-beta.3...main) · [Bukti uji Android](https://github.com/Ediputra07/pab-kelompok2/issues/86)
 
 > [!NOTE]
-> Jika memakai APK beta 1 atau beta 2 dari GitHub Releases, pasang beta 3 langsung di atas versi lama. Jika Android menolak pembaruan, [periksa sertifikat](docs/RELEASE.md#verifikasi-sertifikat). Menghapus aplikasi akan menghapus koleksi lokal.
+> Untuk memperbarui beta dari GitHub Releases, pasang APK baru di atas versi lama. Jika HP menggunakan APK debug, [periksa sertifikat](docs/RELEASE.md#verifikasi-sertifikat) sebelum mengganti aplikasi. Menghapus aplikasi akan menghapus Koleksi dan riwayat skor lokal.
 
 ## Tampilan aplikasi
 
@@ -26,10 +26,10 @@ Empat gambar pertama berasal dari widget Flutter dengan data PokeAPI dan contoh 
 ## Fitur
 
 - **Beranda** menampilkan jumlah Pokémon yang dimiliki, favorit, rekomendasi, dan pintasan pencarian.
-- **Mondéx** memuat 20 spesies per halaman. Coba `pika` atau `#025`, pilih tipe dan generasi, lalu urutkan hasil berdasarkan nomor atau nama.
-- **Detail** menampilkan ukuran, kemampuan, statistik, dan rantai evolusi. Ketuk **Putar Suara** untuk mendengar suara Pokémon.
-- **Koleksi** menyimpan Favorit dan Dimiliki secara terpisah. Daftar tersimpan bisa dibuka tanpa internet. Data baru, gambar yang belum tersimpan, dan suara memerlukan koneksi.
-- **Kuis** menampilkan 10 siluet dengan empat pilihan per soal. Lihat skor dan akurasi setelah soal terakhir.
+- **Mondéx** memuat 20 spesies per halaman. Coba `pika` atau `#025`, pilih hingga dua tipe dan satu generasi, lalu urutkan hasil berdasarkan nomor atau nama.
+- **Detail** menampilkan ukuran, kemampuan, statistik, dan rantai evolusi. Ketuk **Putar Suara** untuk mendengar suara Pokémon atau buka **Panduan Tipe & Perbandingan** untuk memilih lawan.
+- **Koleksi** menyimpan Favorit dan Dimiliki secara terpisah. Ketuk dua tipe untuk melihat Pokémon yang memiliki keduanya. Daftar tersimpan bisa dibuka tanpa internet. Data baru, gambar yang belum tersimpan, dan suara memerlukan koneksi.
+- **Kuis** berisi 10 soal. Pilih Siluet atau Nomor dengan dua, empat, atau enam pilihan. Jawaban aktif setelah gambar muncul. Lima skor terakhir tersimpan di HP.
 
 Ketuk kartu untuk membuka detail, ketuk dua kali untuk mengubah Favorit, atau tekan lama untuk mengubah status Dimiliki.
 
