@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../models/pokemon_summary.dart';
 import '../services/poke_api_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/constants.dart';
 import '../utils/pokemon_labels.dart';
 
 enum _QuizStage { start, loading, error, playing, result }
@@ -18,10 +19,16 @@ class _QuizQuestion {
 }
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key, required this.onOpenMondex, this.apiService});
+  const QuizScreen({
+    super.key,
+    required this.onOpenMondex,
+    this.apiService,
+    this.onPlayingChanged,
+  });
 
   final VoidCallback onOpenMondex;
   final PokeApiService? apiService;
+  final ValueChanged<bool>? onPlayingChanged;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -84,6 +91,7 @@ class _QuizScreenState extends State<QuizScreen> {
         _selectedOptionId = null;
         _stage = _QuizStage.playing;
       });
+      widget.onPlayingChanged?.call(true);
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -126,6 +134,7 @@ class _QuizScreenState extends State<QuizScreen> {
       setState(() {
         _stage = _QuizStage.result;
       });
+      widget.onPlayingChanged?.call(false);
     }
   }
 
@@ -187,14 +196,30 @@ class _QuizScreenState extends State<QuizScreen> {
               Container(
                 width: 84,
                 height: 84,
+                padding: const EdgeInsets.all(14),
                 decoration: const BoxDecoration(
                   color: AppTheme.selectedSurface,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.quiz_outlined,
-                  size: 40,
-                  color: AppTheme.primary,
+                child: ColorFiltered(
+                  colorFilter: const ColorFilter.mode(
+                    AppTheme.primary,
+                    BlendMode.srcIn,
+                  ),
+                  child: CachedNetworkImage(
+                    imageUrl: ApiConstants.artworkUrl(25),
+                    fit: BoxFit.contain,
+                    placeholder: (context, url) => const Icon(
+                      Icons.catching_pokemon,
+                      size: 40,
+                      color: AppTheme.primary,
+                    ),
+                    errorWidget: (context, url, error) => const Icon(
+                      Icons.catching_pokemon,
+                      size: 40,
+                      color: AppTheme.primary,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 20),

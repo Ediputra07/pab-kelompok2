@@ -29,6 +29,11 @@ class PokeApiException implements Exception {
 class PokeApiService {
   PokeApiService({http.Client? client}) : _client = client ?? http.Client();
 
+  static final PokeApiService shared = PokeApiService();
+  final Map<int, String> _primaryTypeCache = {};
+
+  String? cachedPrimaryType(int id) => _primaryTypeCache[id];
+
   final http.Client _client;
   final Map<String, dynamic> _cache = {};
   List<PokemonSummary>? _allSpecies;
@@ -109,7 +114,15 @@ class PokeApiService {
                   (e as Map<String, dynamic>)['pokemon']
                       as Map<String, dynamic>,
             )
-            .map(PokemonSummary.fromJson)
+            .map((item) {
+              final summary = PokemonSummary.fromJson(item);
+              _primaryTypeCache.putIfAbsent(summary.id, () => type);
+              return PokemonSummary(
+                id: summary.id,
+                name: summary.name,
+                primaryType: type,
+              );
+            })
             // Buang varian/form (id di atas 10000) agar sama dengan list utama.
             .where((p) => p.id > 0 && p.id <= maxId)
             .toList()
@@ -131,9 +144,23 @@ class PokeApiService {
     return TypeMatchup.fromTypes(entries);
   }
 
+  /// Mengambil tipe utama Pokémon untuk pewarnaan latar kartu.
+  Future<String?> fetchPrimaryType(int id) async {
+    final cached = _primaryTypeCache[id];
+    if (cached != null) return cached;
+
+    final detail = await fetchDetail(id);
+    if (detail.types.isEmpty) return null;
+    return _primaryTypeCache[id] = detail.types.first;
+  }
+
   Future<PokemonDetail> fetchDetail(int id) async {
     final json = await _getJson('${ApiConstants.baseUrl}/pokemon/$id');
-    return PokemonDetail.fromJson(json as Map<String, dynamic>);
+    final detail = PokemonDetail.fromJson(json as Map<String, dynamic>);
+    if (detail.types.isNotEmpty) {
+      _primaryTypeCache[id] = detail.types.first;
+    }
+    return detail;
   }
 
   Future<PokemonSpecies> fetchSpecies(int id) async {
