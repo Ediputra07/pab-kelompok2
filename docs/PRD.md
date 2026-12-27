@@ -1,99 +1,58 @@
-# PRD — MonDex
+# Spesifikasi produk MonDex
 
-_Versi 2.1 · 23 Desember 2026 · Kelompok 2 PAB_
+**PRD 2.1** · Android · [Desain Figma](https://www.figma.com/design/e2HM4VpDNIsOEoYsdKGNh3/Project-Pokemon)
 
-Versi 2.0 mengikuti desain Figma tim ([Project Pokemon](https://www.figma.com/design/e2HM4VpDNIsOEoYsdKGNh3/Project-Pokemon)). Perubahan dari 1.0: navigasi 4 tab, Tim Saya (maks 6) diganti Koleksi (Favorit + Dimiliki), tambah Beranda, Quiz, dan gestur kartu. Tenggat pengumpulan 30 Desember 2026.
+Pelajar dan penggemar Pokémon dapat menemukan spesies, memeriksa detail, dan menyimpan koleksi pribadi di HP. Tugas kuliah mewajibkan daftar, pencarian, dan detail dari API publik. MonDex menggunakan [PokeAPI](API.md).
 
-Perubahan 2.1: filter tipe di F3 cukup satu tipe (multi-tipe dipindah ke O2), tambah O5 dua bahasa, label tab berbahasa Indonesia.
+## Kriteria fitur
 
-## Ringkasan
+| ID | Fitur | Pengguna dapat | PIC |
+| --- | --- | --- | --- |
+| F1 | Daftar | Menggulir spesies menurut nomor, 20 per halaman, tanpa duplikat. | Faisol |
+| F2 | Pencarian | Menemukan Pikachu lewat `pika`, `25`, atau `#025` dan menghapus pencarian. | Faisol |
+| F3 | Tipe | Memilih satu tipe dan mengembalikan pilihan ke Semua. | Faisol |
+| F4 | Detail | Melihat ukuran, kemampuan, statistik dasar, dan evolusi dari kartu spesies. | Yoga |
+| F5 | Suara | Memutar suara yang tersedia dari Detail. | Yoga |
+| F6 | Koleksi | Mengubah Favorit dan Dimiliki secara terpisah, melihat progres Dimiliki, dan membuka koleksi setelah aplikasi ditutup tanpa jaringan. | Revan |
+| F7 | Beranda | Membuka pencarian, favorit, dan rekomendasi serta melihat jumlah yang sesuai dengan Koleksi. | Faisol |
+| F8 | Kuis | Menebak 10 siluet dengan empat pilihan per soal, melihat hasil, dan mengulang kuis. | Dhani |
+| F9 | Gestur | Mengetuk kartu untuk Detail, mengetuk dua kali untuk Favorit, atau menekan lama untuk Dimiliki. | Faisol |
+| F10 | Bahasa | Menavigasi Beranda, Mondéx, Koleksi, dan Kuis dengan label, tipe, statistik, dan pesan kesalahan dalam bahasa Indonesia. | Tim |
 
-MonDex adalah ensiklopedia Pokémon berbahasa Indonesia untuk Android. Pengguna bisa menjelajahi semua spesies, mencari berdasarkan nama atau nomor, melihat detail lengkap, mendengar suaranya, menyimpan koleksi dan favorit di HP, serta menguji pengetahuan lewat quiz.
+F1–F4 mencakup syarat tugas. Tim menguji seluruh F1–F10 sebelum pengumpulan. Nama Pokémon dan teks deskripsi berbahasa Inggris mengikuti data sumber.
 
-Data diambil dari [PokeAPI](https://pokeapi.co/docs/v2) (API publik, tanpa API key).
+## Batasan
 
-## Tujuan
+- Setiap layar jaringan menampilkan proses muat, hasil kosong, serta cara mencoba lagi saat gagal. Aplikasi menyimpan respons dalam memori dan menggunakan cache gambar.
+- Koleksi tersimpan di perangkat. Lingkup tugas tidak mencakup akun, sinkronisasi, jurus, item, lokasi, varian regional, atau pengujian iOS.
+- Tampilkan atribusi PokeAPI di aplikasi. Gunakan data contoh untuk bukti uji dan demo.
 
-1. Memenuhi syarat tugas: aplikasi mobile yang mengakses API publik, menampilkan data dalam bentuk list, dengan pencarian dan halaman detail.
-2. Menunjukkan materi kuliah (event handling, state, navigasi, penyimpanan lokal) dalam aplikasi nyata.
-3. Teruji di HP Android dan dikumpulkan paling lambat 30 Desember 2026 (target 29 Desember).
+## Fitur opsional
 
-## Pengguna
+| ID | Lingkup |
+| --- | --- |
+| O1 | [Battle Guide dan perbandingan dua Pokémon](https://github.com/Ediputra07/pab-kelompok2/issues/28) |
+| O2 | Filter generasi dan urutan nomor atau nama sudah tersedia. Pemilihan beberapa tipe sekaligus masih opsional. |
+| O3 | Mode kuis tambahan, tingkat kesulitan, dan riwayat skor |
+| O4 | Layar pembuka berlogo MonDex |
+| O5 | Pilihan bahasa Indonesia dan Inggris, prioritas terakhir |
 
-Penggemar Pokémon berbahasa Indonesia, terutama pelajar dan mahasiswa, yang ingin mencari informasi Pokémon dengan cepat dari HP.
-
-## Fitur
-
-### Wajib (syarat tugas)
-
-| ID | Fitur | Keterangan | PIC |
-|---|---|---|---|
-| F1 | List Pokémon (tab Mondéx) | Grid semua spesies, urut nomor, pagination otomatis (infinite scroll) 20 per halaman | Faisol |
-| F2 | Pencarian | Sebagian nama (`pika`) atau nomor (`25`, `#025`) | Faisol |
-| F3 | Filter tipe | Satu tipe lewat chip, misalnya Api | Faisol |
-| F4 | Detail | Tab About (deskripsi, tinggi, berat, kemampuan), Stats, Evolution | Yoga |
-
-### Pembeda
-
-| ID | Fitur | Keterangan | PIC |
-|---|---|---|---|
-| F5 | Suara Pokémon | Tombol putar suara (cry) di layar Detail | Yoga |
-| F6 | Koleksi Saya | Dua status: **Dimiliki** (tombol "Tambahkan ke Koleksi") dan **Favorit** (ikon hati). Tab Semua/Favorit/Dimiliki, kartu progres (jumlah dimiliki dari total spesies). Tanpa batas jumlah, disimpan offline | Revan |
-| F7 | Beranda | Sapaan, pintasan pencarian, statistik (total dimiliki, jumlah favorit), daftar favorit, rekomendasi Pokémon | Faisol |
-| F8 | Quiz Tebak Siluet | 10 soal: siluet artwork, 4 pilihan nama, skor dan layar hasil | Dhani |
-| F9 | Gestur kartu | Ketuk: buka Detail. Ketuk dua kali: tandai/hapus Favorit. Tekan lama: tambah/hapus dari Koleksi | Faisol |
-| F10 | Bahasa Indonesia | Semua label, nama tipe, nama stats, dan pesan error | Semua |
-
-### Opsional (hanya setelah F1–F10 selesai dan lolos QA)
-
-| ID | Fitur | Keterangan |
-|---|---|---|
-| O1 | Battle Guide | Kecocokan tipe (kuat/lemah/tahan) dan Bandingkan dua Pokémon |
-| O2 | Filter lanjutan | Bottom sheet: beberapa tipe sekaligus, generasi (rentang nomor), dan urutan (Radio: nomor naik/turun, nama A–Z) |
-| O3 | Quiz tambahan | Mode Tebak Tipe/Statistik, tingkat kesulitan, riwayat skor |
-| O4 | Splash screen | Logo MonDex saat aplikasi dibuka |
-| O5 | Dua bahasa | Pilihan bahasa Indonesia/Inggris untuk label aplikasi. Dikerjakan paling belakang |
-
-## Di luar cakupan
-
-- Login, akun pengguna, dan sinkronisasi antarperangkat.
-- Data jurus (moves), item, lokasi, dan game.
-- Varian/form (Mega, Alola, Gigantamax). Yang ditampilkan hanya bentuk standar tiap spesies.
-- Versi iOS (tidak diuji, walau kode Flutter mendukungnya).
-- Deskripsi Pokémon dalam bahasa Indonesia. PokeAPI tidak menyediakannya, jadi deskripsi tetap berbahasa Inggris.
-
-## Layar
-
-Navigasi: bottom navigation 4 tab berlabel bahasa Indonesia (Beranda, Mondéx, Koleksi, Kuis). Detail dibuka dari kartu di Beranda, Mondéx, Koleksi, dan Evolusi.
-
-1. **Beranda:** F7.
-2. **Mondéx:** search bar, chip tipe, tombol filter (bottom sheet), grid kartu.
-3. **Detail:** gambar besar, nomor, nama, chip tipe, ikon hati, tombol suara, tab About/Stats/Evolution, tombol "Tambahkan ke Koleksi".
-4. **Koleksi (Koleksi Saya):** kartu progres, tab Semua/Favorit/Dimiliki, grid kartu, state kosong.
-5. **Kuis:** layar mulai, layar soal, layar hasil.
-
-## Kebutuhan non-fungsional
-
-- Setiap layar yang memanggil API menampilkan loading, error (dengan tombol Coba lagi), dan data kosong.
-- Gambar disimpan di cache agar scroll tetap lancar.
-- Respons API disimpan di memori selama aplikasi berjalan, sesuai permintaan fair use PokeAPI.
-- Atribusi: "Data dari PokeAPI" dicantumkan di aplikasi. Pokémon adalah merek dagang Nintendo, Game Freak, dan The Pokémon Company; MonDex adalah proyek kuliah tanpa tujuan komersial.
+Utamakan pengujian F1–F10 sebelum melanjutkan fitur opsional.
 
 ## Kriteria selesai
 
-- [ ] F1–F10 berjalan di minimal dua HP Android berbeda.
-- [ ] Tidak ada tab atau tombol yang belum berfungsi di versi yang direkam.
-- [ ] CI hijau di `main` dan APK terbentuk otomatis.
-- [ ] Checklist uji di `docs/QA.md` lulus.
-- [ ] Video demo ≤ 5 menit menunjukkan F1–F9.
-- [ ] Semua issue fitur ditutup lewat PR yang lolos CI.
+- [ ] Satu APK lulus [uji dua HP Android](QA.md) untuk F1–F10, termasuk akses Koleksi saat luring.
+- [ ] Semua tombol dan tab pada versi demo bekerja. Tim sudah menguji ulang perbaikan bug.
+- [ ] PR fitur sudah digabung, issue terkait ditutup, dan CI berhasil membuat APK dari commit yang diuji.
+- [ ] [Video demo](DEMO.md) berdurasi maksimal lima menit memperlihatkan F1–F9.
+- [ ] Tautan repositori dan video YouTube tidak publik dapat diakses dari Google Classroom.
 
-## Jadwal
+## Jadwal Desember 2026
 
 | Tanggal | Target |
-|---|---|
-| 14–22 Des | Lapisan data, navigasi 4 tab, list + pencarian + filter |
-| 23–26 Des | F4–F10 selesai |
-| 27–28 Des | Polish, QA di HP, opsional jika sempat, APK |
-| 29 Des | Video demo, README final, pengumpulan |
-| 30 Des | Cadangan (batas akhir Google Classroom) |
+| --- | --- |
+| 14–22 | Data, navigasi, daftar, pencarian, dan filter |
+| 23–26 | Integrasi F4–F10 |
+| 27–28 | Uji perangkat dan perbaikan APK |
+| 29 | Rekam demo, lengkapi README, dan kumpulkan |
+| 30 | Tenggat Google Classroom |
