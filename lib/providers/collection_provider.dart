@@ -44,10 +44,10 @@ class CollectionProvider extends ChangeNotifier {
 
     _owned
       ..clear()
-      ..addAll(_decodeList(prefs.getString(_ownedKey)));
+      ..addAll(PokemonSummary.decodeLocalList(prefs.get(_ownedKey)));
     _favorites
       ..clear()
-      ..addAll(_decodeList(prefs.getString(_favoritesKey)));
+      ..addAll(PokemonSummary.decodeLocalList(prefs.get(_favoritesKey)));
 
     _isLoaded = true;
     notifyListeners();
@@ -77,24 +77,6 @@ class CollectionProvider extends ChangeNotifier {
     notifyListeners();
     await _saveList(key, list);
     return added;
-  }
-
-  List<PokemonSummary> _decodeList(String? raw) {
-    if (raw == null || raw.isEmpty) {
-      return const [];
-    }
-    try {
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      return decoded
-          .map(
-            (item) =>
-                PokemonSummary.fromLocalJson(item as Map<String, dynamic>),
-          )
-          .toList();
-    } on FormatException {
-      // Abaikan data lokal yang rusak agar aplikasi tetap bisa berjalan.
-      return const [];
-    }
   }
 
   Future<void> _saveList(String key, List<PokemonSummary> list) async {

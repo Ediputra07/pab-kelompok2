@@ -3,6 +3,10 @@ description: Laporkan error atau perilaku yang salah
 title: "[Bug] "
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Laporan ini terbuka untuk umum. Untuk kerentanan, gunakan [laporan privat](https://github.com/Ediputra07/pab-kelompok2/security/advisories/new).
   - type: textarea
     id: kejadian
     attributes:

@@ -23,6 +23,18 @@ void main() {
   });
 
   group('TeamProvider', () {
+    test('memulihkan anggota valid ketika format tim lama berubah', () async {
+      SharedPreferences.setMockInitialValues({
+        'my_team': '[{"name":25},{"id":25,"name":"pokemon-25"},false]',
+      });
+
+      final provider = TeamProvider();
+      await provider.loadTeam();
+
+      expect(provider.isLoaded, isTrue);
+      expect(provider.members, [sample(25)]);
+    });
+
     test('mulai kosong saat belum ada data tersimpan', () async {
       final provider = TeamProvider();
       await provider.loadTeam();
