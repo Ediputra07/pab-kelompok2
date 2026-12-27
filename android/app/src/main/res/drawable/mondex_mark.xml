@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 membatasi logo ke lingkaran di tengah kanvas 288 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+    <path android:fillColor="#172554"
+        android:pathData="M144,58 A86,86 0,1 1,144,230 A86,86 0,1 1,144,58 Z" />
+    <path android:fillColor="#B91A24"
+        android:pathData="M66,136 A78.4,78.4 0,0 1,222,136 L66,136 Z" />
+    <path android:fillColor="#F8FAFC"
+        android:pathData="M66,152 H222 A78.4,78.4 0,0 1,66,152 Z" />
+    <path android:fillColor="#172554"
+        android:pathData="M144,99 A45,45 0,1 1,144,189 A45,45 0,1 1,144,99 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M116,166 V122 H128 L144,142 L160,122 H172 V166 H160 V141 L144,160 L128,141 V166 Z" />
+</vector>
