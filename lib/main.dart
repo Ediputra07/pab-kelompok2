@@ -9,6 +9,8 @@ import 'screens/detail/pokemon_detail_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/pokemon_list_screen.dart';
 import 'screens/quiz_screen.dart';
+import 'screens/splash_screen.dart';
+import 'services/bgm_service.dart';
 import 'services/poke_api_service.dart';
 import 'theme/app_theme.dart';
 
@@ -79,7 +81,7 @@ class _MyAppState extends State<MyApp> {
         title: 'MonDex',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        home: MainNavigation(apiService: _apiService),
+        home: SplashScreen(apiService: _apiService),
       ),
     );
   }
@@ -97,23 +99,79 @@ class MainNavigation extends StatefulWidget {
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation> {
+class _MainNavigationState extends State<MainNavigation>
+    with WidgetsBindingObserver {
   static const Color _navBorderColor = Color(0xFFE2E8F0);
   static const int _mondexTabIndex = 1;
 
+  final BgmService _bgmService = BgmService();
   late int _currentIndex;
+  bool _isQuizPlaying = false;
+  int _quizResetToken = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _currentIndex = widget.initialIndex;
+    _syncBgm();
   }
 
-  void _selectTab(int index) {
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _bgmService.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _bgmService.pause();
+    } else if (state == AppLifecycleState.resumed) {
+      _bgmService.resume();
+    }
+  }
+
+  void _syncBgm() {
+    if (_isQuizPlaying) {
+      _bgmService.playQuiz();
+    } else {
+      _bgmService.playMondex();
+    }
+  }
+
+  Future<void> _selectTab(int index) async {
     if (_currentIndex == index) return;
+    if (_currentIndex == 3 && index != 3 && _isQuizPlaying) {
+      final shouldLeave = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Tinggalkan Kuis?'),
+          content: const Text(
+            'Progres kuis saat ini akan hilang. Yakin mau meninggalkan kuis?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Ya, Tinggalkan'),
+            ),
+          ],
+        ),
+      );
+      if (shouldLeave != true || !mounted) return;
+      _isQuizPlaying = false;
+      _quizResetToken++;
+    }
     setState(() {
       _currentIndex = index;
     });
+    _syncBgm();
   }
 
   void _openDetail(PokemonSummary pokemon) {
@@ -150,8 +208,13 @@ class _MainNavigationState extends State<MainNavigation> {
             onPokemonTap: _openDetail,
           ),
           QuizScreen(
+            key: ValueKey(_quizResetToken),
             apiService: widget.apiService,
             onOpenMondex: () => _selectTab(_mondexTabIndex),
+            onPlayingChanged: (playing) {
+              _isQuizPlaying = playing;
+              _syncBgm();
+            },
           ),
         ],
       ),

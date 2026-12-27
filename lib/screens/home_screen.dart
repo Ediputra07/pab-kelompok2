@@ -331,7 +331,7 @@ class _PokemonGrid extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.85,
+        childAspectRatio: 0.74,
       ),
       itemBuilder: (context, index) {
         final pokemon = items[index];
