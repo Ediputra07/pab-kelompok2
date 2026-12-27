@@ -81,8 +81,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
                         SegmentedButton<_CollectionFilter>(
                           showSelectedIcon: false,
                           style: SegmentedButton.styleFrom(
-                            selectedBackgroundColor:
-                                Theme.of(context).colorScheme.primary,
+                            selectedBackgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
                             selectedForegroundColor: Colors.white,
                             backgroundColor: Colors.white,
                             foregroundColor: const Color(0xFF1E293B),
