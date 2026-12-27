@@ -14,6 +14,22 @@
 
 Untuk menerima pemberitahuan di GitHub, pilih **Watch → Custom → Releases** di halaman repositori. Buka pemberitahuan dan pasang APK baru saat tersedia. Jika tanda tangan berbeda, periksa apakah instalasi lama berasal dari artefak pengujian.
 
+### Verifikasi sertifikat
+
+Jika Android menolak pembaruan, periksa APK dengan [apksigner](https://developer.android.com/tools/apksigner) dari Android SDK Build Tools di PATH. Jalankan di folder unduhan.
+
+```bash
+apksigner verify --print-certs MonDex-v1.0.0-beta.2.apk
+```
+
+Cocokkan nilai `Signer #1 certificate SHA-256 digest` dengan sidik jari sertifikat rilis beta 2 berikut.
+
+```text
+e556d5122764837d07f5408b7e564e2cd7cf676029ab2ad27fd7475762f747b8
+```
+
+SHA-256 berkas berubah setiap kali APK dibangun. Sidik jari sertifikat mengidentifikasi penandatangan APK dan tetap sama selama tim menggunakan kunci rilis yang sama.
+
 ## Patch aplikasi
 
 Status Shorebird masih dalam evaluasi. APK beta 2 dibuat dengan Flutter CI. Untuk menerima patch Dart, pengguna perlu memasang satu rilis awal yang dibangun dengan Shorebird dan ditandatangani dengan kunci MonDex. Perubahan kode Android native atau versi Flutter memerlukan APK baru.
