@@ -14,6 +14,7 @@ import '../../services/poke_api_service.dart';
 import '../../utils/pokemon_labels.dart';
 import '../../utils/type_colors.dart';
 import '../../widgets/type_chip.dart';
+import 'battle_guide_screen.dart';
 import 'detail_tabs.dart';
 
 enum _ToastTone { added, removed, warning }
@@ -338,6 +339,20 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                 PokemonAboutTab(detail: detail, species: _species),
                 const SizedBox(height: 14),
                 PokemonStatsTab(detail: detail),
+                const SizedBox(height: 14),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.compare_arrows),
+                  label: const Text('Panduan Tipe & Perbandingan'),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => BattleGuideScreen(
+                        pokemon: detail,
+                        apiService: _apiService,
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 14),
                 PokemonEvolutionTab(
                   currentPokemonId: detail.id,
