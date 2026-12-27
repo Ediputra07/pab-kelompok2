@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_language.dart';
@@ -25,16 +28,29 @@ class BattleGuideScreen extends StatefulWidget {
 
 class _BattleGuideScreenState extends State<BattleGuideScreen> {
   final _query = TextEditingController();
+  Timer? _debounce;
   String? _searchTerm;
   PokemonSummary? _opponent;
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _query.dispose();
     super.dispose();
   }
 
+  void _onQueryChanged(String value) {
+    _debounce?.cancel();
+    setState(() => _searchTerm = null);
+    final term = value.trim();
+    if (term.isEmpty) return;
+    _debounce = Timer(const Duration(milliseconds: 250), () {
+      setState(() => _searchTerm = term);
+    });
+  }
+
   void _search() {
+    _debounce?.cancel();
     final text = _query.text.trim();
     if (text.isEmpty) return;
     FocusScope.of(context).unfocus();
@@ -80,9 +96,17 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
                   children: [
                     _Defense(chart: chart),
                     const SizedBox(height: 20),
-                    Text(
-                      context.tr('Bandingkan Pokémon', 'Compare Pokémon'),
-                      style: Theme.of(context).textTheme.titleLarge,
+                    Row(
+                      children: [
+                        const Icon(Icons.compare_arrows_rounded),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            context.tr('Bandingkan Pokémon', 'Compare Pokémon'),
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     if (_opponent == null) ...[
@@ -90,11 +114,7 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
                         controller: _query,
                         textInputAction: TextInputAction.search,
                         onSubmitted: (_) => _search(),
-                        onChanged: (_) {
-                          if (_searchTerm != null) {
-                            setState(() => _searchTerm = null);
-                          }
-                        },
+                        onChanged: _onQueryChanged,
                         decoration: InputDecoration(
                           labelText: context.tr(
                             'Nama atau nomor lawan',
@@ -156,9 +176,13 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
             for (final p in options)
               ListTile(
                 title: Text(PokemonLabels.formatName(p.name)),
-                leading: Text(PokemonLabels.number(p.id)),
+                leading: _Artwork(url: p.imageUrl, size: 46),
+                subtitle: Text(PokemonLabels.number(p.id)),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => setState(() => _opponent = p),
+                onTap: () {
+                  FocusScope.of(context).unfocus();
+                  setState(() => _opponent = p);
+                },
               ),
           ],
         );
@@ -184,9 +208,25 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '$firstName vs $secondName',
-                style: Theme.of(context).textTheme.titleMedium,
+              Row(
+                children: [
+                  Expanded(child: _Artwork(url: first.imageUrl, size: 104)),
+                  const Icon(Icons.compare_arrows_rounded, size: 32),
+                  Expanded(child: _Artwork(url: second.imageUrl, size: 104)),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  for (final name in [firstName, secondName])
+                    Expanded(
+                      child: Text(
+                        name,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 12),
               for (final type in first.types)
@@ -238,6 +278,28 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
 
 String _factor(double value) =>
     '${value.toString().replaceFirst(RegExp(r'\.0$'), '').replaceAll('.', ',')}×';
+
+class _Artwork extends StatelessWidget {
+  const _Artwork({required this.url, required this.size});
+  final String url;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    const fallback = Icon(Icons.catching_pokemon, size: 36);
+    return SizedBox.square(
+      dimension: size,
+      child: url.isEmpty
+          ? fallback
+          : CachedNetworkImage(
+              imageUrl: url,
+              fit: BoxFit.contain,
+              placeholder: (_, _) => fallback,
+              errorWidget: (_, _, _) => fallback,
+            ),
+    );
+  }
+}
 
 class _Defense extends StatelessWidget {
   const _Defense({required this.chart});
