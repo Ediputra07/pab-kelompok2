@@ -24,22 +24,10 @@ class TeamProvider extends ChangeNotifier {
   /// Memuat daftar tim dari `SharedPreferences` saat aplikasi dibuka.
   Future<void> loadTeam() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_storageKey);
-
-    _members.clear();
-    if (raw != null && raw.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(raw) as List<dynamic>;
-        for (final item in decoded) {
-          _members.add(
-            PokemonSummary.fromLocalJson(item as Map<String, dynamic>),
-          );
-        }
-      } on FormatException {
-        // Abaikan data lokal yang rusak agar aplikasi tetap bisa berjalan.
-        _members.clear();
-      }
-    }
+    final saved = PokemonSummary.decodeLocalList(prefs.get(_storageKey));
+    _members
+      ..clear()
+      ..addAll(saved.take(maxTeamSize));
 
     _isLoaded = true;
     notifyListeners();
