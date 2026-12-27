@@ -127,6 +127,7 @@ void main() {
       addTearDown(api.dispose);
 
       await tester.pumpWidget(MyApp(apiService: api));
+      await tester.pump(const Duration(milliseconds: 1800));
       await tester.pumpAndSettle();
 
       // Tab awal: Beranda.
