@@ -1,135 +1,64 @@
-# Panduan Kontribusi
+# Kontribusi
 
-Panduan kerja untuk anggota Kelompok 2. Cara menjalankan aplikasi ada di [README](README.md).
+Semua anggota bekerja di branch repositori utama. Ikuti [petunjuk instalasi](README.md#menjalankan-aplikasi) dan pastikan `git remote get-url origin` mengarah ke `Ediputra07/pab-kelompok2`. Jika masih memakai fork, jalankan `git remote set-url origin https://github.com/Ediputra07/pab-kelompok2.git`.
 
-## Persiapan Awal (sekali saja)
+## Alur kerja
 
-**Jangan fork.** Semua anggota adalah collaborator, jadi kerja langsung di repo utama. PR dari fork tidak memicu CI dan tidak mendapat label/assignee otomatis.
+1. Pilih atau buat [issue](https://github.com/Ediputra07/pab-kelompok2/issues/new/choose). Isi PIC, area, dan kriteria selesai. Koordinasikan perubahan lintas pemilik sebelum mengedit.
+2. Buat branch untuk satu tugas dari `main` terbaru.
 
-```bash
-git clone https://github.com/Ediputra07/pab-kelompok2.git
-cd pab-kelompok2
-flutter pub get
-```
+   ```bash
+   git fetch origin main
+   git switch --no-track -c feature/pencarian origin/main
+   ```
 
-Sudah terlanjur clone dari fork? Cukup ganti alamat `origin`, tidak perlu clone ulang:
-```bash
-git remote set-url origin https://github.com/Ediputra07/pab-kelompok2.git
-git fetch origin
-git switch main
-git pull
-```
-Untuk branch kerja yang belum di-PR: `git switch <branch>`, `git merge origin/main`, `git push -u origin <branch>`.
+3. Uji perubahan dan periksa perbedaan file.
 
-Cek di halaman PR: arahnya harus `Ediputra07:main <- Ediputra07:<branch>`. Kalau tertulis `namamu:<branch>`, berarti masih dari fork.
+   ```bash
+   dart format --output=none --set-exit-if-changed lib test
+   flutter analyze
+   flutter test
+   git diff --check
+   git status --short
+   ```
 
----
+4. Tambahkan hanya file terkait. Contoh untuk perubahan pencarian di layar daftar.
 
-## Alur Kerja Harian
+   ```bash
+   git add lib/screens/pokemon_list_screen.dart
+   git diff --cached
+   git commit -m "feat: cari Pokémon berdasarkan nomor"
+   git push -u origin feature/pencarian
+   ```
 
-> Branch `main` **dikunci**. Semua perubahan wajib lewat **Pull Request (PR)** dan lolos CI.
+5. Buka PR ke `main`. Cantumkan issue, perubahan dependensi, cara uji, dan gambar untuk perubahan UI. Gunakan `Closes #nomor` jika PR menyelesaikan seluruh issue.
+6. Minta satu anggota lain meninjau PR. Gunakan **Update branch** jika tertinggal, tunggu `analyze-test` hijau, lalu **Squash and merge** setelah mendapat satu persetujuan.
 
-**1. Ambil kode terbaru dari `main`**
-```bash
-git switch main
-git pull --prune
-```
+Gunakan awalan `feat`, `fix`, `ui`, `docs`, `ci`, atau `chore` sesuai perubahan. Simpan kredensial dan data pribadi di luar repo.
 
-**2. Buat branch baru untuk tugasmu**
-```bash
-git switch -c feature/nama-fitur
-```
-Contoh nama branch: `feature/search-bar`, `feature/team`, `fix/detail-crash`, `docs/readme`.
+## Kepemilikan file
 
-**3. Kerjakan, rapikan format, lalu simpan perubahan**
-```bash
-dart format lib test && flutter analyze
-git add .
-git commit -m "feat: tambah search bar dengan debounce"
-```
+| PIC | Area |
+| --- | --- |
+| Edi | `lib/models/`, `lib/services/`, `lib/utils/`, `pubspec.yaml`, `pubspec.lock`, CI, PRD, API, dan konteks proyek |
+| Dhani | `lib/theme/`, `quiz_screen.dart`, komponen tipe, statistik, serta tampilan muat, kosong, dan gagal |
+| Yoga | `lib/main.dart`, navigasi, `lib/screens/detail/` dan pemutaran suara |
+| Faisol | `home_screen.dart`, `pokemon_list_screen.dart`, kartu, pencarian, dan filter di `lib/widgets/` |
+| Revan | `lib/providers/`, `collection_screen.dart`, README, QA, dan demo |
 
-**4. Kirim ke GitHub**
-```bash
-git push -u origin feature/nama-fitur
-```
+Pemilik kode juga menangani tes terkait. Diskusikan paket baru dengan Edi dan perubahan navigasi dengan Yoga.
 
-**5. Buka Pull Request**
-- Buka repo di GitHub → klik **Compare & pull request**.
-- Pastikan arahnya **`base: main` ← `compare: feature/nama-fitur`**.
-- Isi template PR, pilih 1 reviewer.
-- Setelah CI hijau (dan di-approve, kalau diwajibkan) → **Squash and merge**. Branch di GitHub terhapus otomatis.
+## Otomatisasi
 
-**6. Kembali ke `main` dan bersihkan branch lama di laptop**
-```bash
-git switch main
-git pull --prune
-git for-each-ref --format '%(refname:short) %(upstream:track)' refs/heads | awk '$2=="[gone]"{print $1}' | xargs -r git branch -D
-```
-Perintah terakhir menghapus branch lokal yang branch GitHub-nya sudah dihapus (sudah di-merge).
+- [Triase issue](.github/workflows/issue-triage.yml) membaca PIC dan area dari formulir. [Otomatisasi PR](.github/workflows/pr-automation.yml) memasang label dan menugaskan penulis saat PR anggota dibuka.
+- [Dependabot](.github/dependabot.yml) memeriksa paket Dart setiap Senin pukul 08.00 WIB dan GitHub Actions pukul 08.30 WIB. Job `assign-author` hanya menugaskan anggota yang membuka PR. Pemeriksaan label dan Flutter CI tetap berjalan untuk PR bot. Periksa perubahan versi mayor dan hasil tes sebelum menyetujui PR.
+- [Flutter CI](.github/workflows/flutter-ci.yml) memeriksa format, analisis, dan tes pada PR. Lihat [panduan rilis](docs/RELEASE.md) untuk build APK dan tag.
 
----
+## Jika ada kendala
 
-## Otomatisasi GitHub
-
-| Kejadian | Yang terjadi otomatis |
-|---|---|
-| Buat issue lewat template **Tugas** | Label sesuai Area, di-assign ke PIC, masuk board Projects |
-| Buka PR | Label sesuai folder yang diubah, di-assign ke pembuat PR |
-| PR ke `main` | CI menjalankan format check, `flutter analyze`, `flutter test`. PR tidak bisa di-merge kalau gagal |
-| Push/merge ke `main` | APK dibuat otomatis, unduh di tab **Actions** > run terakhir > **Artifacts** |
-| Issue ditutup / PR di-merge | Kartu di board pindah ke **Done** |
-
-Kalau CI gagal: buka tab **Actions**, klik run yang merah, baca step yang gagal, perbaiki di branch yang sama lalu push lagi.
-
----
-
-## Format Pesan Commit
-
-| Awalan | Dipakai untuk | Contoh |
-|---|---|---|
-| `feat:` | fitur baru | `feat: tambah layar detail` |
-| `fix:` | perbaikan bug | `fix: crash saat data kosong` |
-| `ui:` | ubah tampilan | `ui: perbaiki warna tombol` |
-| `docs:` | dokumentasi | `docs: update cara run` |
-| `chore:` | setup/konfigurasi | `chore: tambah package http` |
-
----
-
-## Kepemilikan File
-
-Setiap file punya satu pemilik agar PR jarang konflik. Perlu mengubah file milik orang lain? Minta lewat komentar issue atau kabari pemiliknya dulu. File tes (`test/`) mengikuti pemilik file yang dites.
-
-| File / folder | Pemilik | Aturan |
-|---|---|---|
-| `lib/main.dart` (termasuk `MainNavigation`, 4 tab) | Yoga | Mendaftarkan provider atau rute baru? Minta ke Yoga |
-| `lib/screens/detail/pokemon_detail_screen.dart` | Yoga | |
-| `lib/screens/home_screen.dart` | Faisol | |
-| `lib/screens/pokemon_list_screen.dart` (tab Mondéx) | Faisol | |
-| `lib/widgets/pokemon_card.dart`, `lib/widgets/pokemon_search_bar.dart`, `lib/widgets/pokemon_type_filter.dart` | Faisol | |
-| `lib/screens/collection_screen.dart` | Revan | |
-| `lib/providers/team_provider.dart`, `lib/providers/collection_provider.dart` (akan dibuat) | Revan | Provider koleksi (Favorit + Dimiliki) menggantikan `TeamProvider` |
-| `lib/screens/quiz_screen.dart` | Dhani | |
-| `lib/theme/app_theme.dart` (akan dibuat) | Dhani | Tema saat ini masih tertulis di `main.dart`; pindahkan ke sini bersama Yoga |
-| `lib/widgets/type_chip.dart`, `lib/widgets/stat_bar.dart` (akan dibuat) | Dhani | |
-| `lib/models/`, `lib/services/`, `lib/utils/` | Edi | Perlu field atau method baru? Buka issue |
-| `pubspec.yaml`, `pubspec.lock` | Edi | Butuh package baru? Minta lewat komentar issue, jangan tambah sendiri |
-| `docs/PRD.md`, `docs/API.md`, `docs/CONTEXT.md` | Edi | |
-| `docs/QA.md` (akan dibuat) | Revan | |
-
----
-
-## Masalah yang Sering Terjadi
-
-| Masalah | Solusi |
-|---|---|
-| `flutter: command not found` | Tambahkan `C:\src\flutter\bin` ke PATH, lalu buka ulang terminal |
-| HP tidak muncul di `flutter devices` | Ganti kabel/port, aktifkan USB debugging, klik *Allow* di HP |
-| Build gagal `UnknownHostException dl.google.com` | Masalah DNS/jaringan → pindah ke hotspot HP |
-| `git push` ditolak ke `main` | Normal, branch dikunci. Push ke branch `feature/...` lalu buat PR |
-| CI gagal di step format | Jalankan `dart format lib test`, commit, push lagi |
-| CI gagal di `flutter test` | Biasanya `test/widget_test.dart` masih mengetes counter bawaan. Sesuaikan atau hapus tes itu |
-| Konflik saat merge | Jangan panik, kabari di grup sebelum menyelesaikan |
-| PR menunjukkan `namamu:branch`, Checks 0, tidak ada label otomatis | PR dari fork. Ikuti **Persiapan Awal**, push branch ke repo utama, buka PR baru, tutup yang lama |
-| `git switch <branch>` error `invalid reference` | Branch belum di-fetch: `git fetch origin`. Kalau PR dari fork: `gh pr checkout <nomor-PR>` |
-| PR minta **Update branch** sebelum merge | `main` sudah maju. Klik **Update branch**, tunggu CI hijau. Kalau ada konflik: `git merge origin/main` di laptop, selesaikan, push |
-| `git push` ditolak setelah Update branch | Remote punya commit baru. Jalankan `git pull` dulu, lalu push |
+| Gejala | Tindakan |
+| --- | --- |
+| HP belum muncul | Cek `flutter doctor`, izin USB debugging, kabel data, dan `flutter devices`. |
+| Format gagal | Jalankan `dart format lib test`, periksa diff, lalu kirim file terkait. |
+| Tes gagal | Buka langkah yang gagal di Actions, lalu jalankan `flutter test test/nama_test.dart` sesuai log. |
+| Branch tertinggal atau konflik | Ambil `origin/main` terbaru, gabungkan ke branch kerja, lalu selesaikan konflik bersama pemilik file dan ulangi tes. |
