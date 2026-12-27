@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../models/evolution_stage.dart';
+import '../models/type_matchup.dart';
 import '../models/pokemon_detail.dart';
 import '../models/pokemon_species.dart';
 import '../models/pokemon_summary.dart';
@@ -114,6 +115,20 @@ class PokeApiService {
             .toList()
           ..sort((a, b) => a.id.compareTo(b.id));
     return result;
+  }
+
+  /// Relasi defensif modern. Gunakan cache yang juga dipakai filter tipe.
+  Future<TypeMatchup> fetchMatchup(List<String> types) async {
+    if (types.isEmpty) {
+      throw const PokeApiException('Tipe tidak tersedia.');
+    }
+    final entries = await Future.wait(
+      types.toSet().map((type) async {
+        final data = await _getJson('${ApiConstants.baseUrl}/type/$type');
+        return data as Map<String, dynamic>;
+      }),
+    );
+    return TypeMatchup.fromTypes(entries);
   }
 
   Future<PokemonDetail> fetchDetail(int id) async {
