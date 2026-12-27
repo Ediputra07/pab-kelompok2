@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -79,7 +80,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
   List<PokemonSummary> _displayedPokemon = [];
 
   String _searchQuery = '';
-  String? _selectedType;
+  List<String> _types = const [];
   PokemonGeneration? _selectedGeneration;
   PokemonSortOption _sortOption = PokemonSortOption.numberAsc;
 
@@ -96,12 +97,14 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
 
   bool get _isDefaultBrowseMode =>
       _searchQuery.isEmpty &&
-      _selectedType == null &&
+      _types.isEmpty &&
       _selectedGeneration == null &&
       _sortOption == PokemonSortOption.numberAsc;
 
   bool get _hasAdvancedFilter =>
-      _selectedGeneration != null || _sortOption != PokemonSortOption.numberAsc;
+      _types.length > 1 ||
+      _selectedGeneration != null ||
+      _sortOption != PokemonSortOption.numberAsc;
 
   @override
   void initState() {
@@ -185,10 +188,14 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
   void _onTypeSelected(String? type) {
     _searchDebounce?.cancel();
     final pendingQuery = _searchController.text.trim();
-    if (type == _selectedType && pendingQuery == _searchQuery) return;
+    if (_types.length <= 1 &&
+        type == _types.firstOrNull &&
+        pendingQuery == _searchQuery) {
+      return;
+    }
 
     setState(() {
-      _selectedType = type;
+      _types = [?type];
       _searchQuery = pendingQuery;
     });
     _scrollToTop();
@@ -206,16 +213,19 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
 
     final result = await showPokemonFilterSheet(
       context,
+      initialTypes: _types,
       initialGeneration: _selectedGeneration,
       initialSortOption: _sortOption,
     );
     if (!mounted || result == null) return;
-    if (result.generation == _selectedGeneration &&
+    if (listEquals(_types, result.types) &&
+        result.generation == _selectedGeneration &&
         result.sortOption == _sortOption) {
       return;
     }
 
     setState(() {
+      _types = result.types;
       _selectedGeneration = result.generation;
       _sortOption = result.sortOption;
     });
@@ -228,7 +238,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     _searchController.clear();
     setState(() {
       _searchQuery = '';
-      _selectedType = null;
+      _types = const [];
       _selectedGeneration = null;
       _sortOption = PokemonSortOption.numberAsc;
     });
@@ -295,8 +305,16 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
       }
 
       final List<PokemonSummary> pool;
-      if (_selectedType != null) {
-        pool = await _apiService.fetchByType(_selectedType!);
+      if (_types.isNotEmpty) {
+        final lists = await Future.wait(_types.map(_apiService.fetchByType));
+        if (lists.length == 1) {
+          pool = lists.first;
+        } else {
+          final matchingIds = lists.last.map((item) => item.id).toSet();
+          pool = lists.first
+              .where((item) => matchingIds.contains(item.id))
+              .toList();
+        }
       } else if (_searchQuery.isNotEmpty &&
           _selectedGeneration == null &&
           _sortOption == PokemonSortOption.numberAsc) {
@@ -525,7 +543,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
               ),
             ),
             PokemonTypeFilter(
-              selectedType: _selectedType,
+              selectedType: _types.firstOrNull,
               onSelected: _onTypeSelected,
             ),
             if (!_isDefaultBrowseMode) _buildActiveStatusBar(),
@@ -580,8 +598,8 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     final colorScheme = theme.colorScheme;
 
     final parts = <String>[];
-    if (_selectedType != null) {
-      parts.add('Tipe: ${PokemonLabels.type(_selectedType!)}');
+    if (_types.isNotEmpty) {
+      parts.add('Tipe: ${_types.map(PokemonLabels.type).join(' + ')}');
     }
     if (_selectedGeneration != null) {
       parts.add(_selectedGeneration!.label);

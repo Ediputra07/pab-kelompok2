@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../utils/pokemon_labels.dart';
+
 /// Rentang nomor Pokédex untuk setiap generasi (Gen I – Gen IX).
 enum PokemonGeneration {
   gen1(label: 'Gen I · Kanto', startId: 1, endId: 151),
@@ -44,10 +46,12 @@ enum PokemonSortOption {
 /// Nilai filter lanjutan yang dipilih pengguna melalui [PokemonFilterSheet].
 class PokemonFilterResult {
   const PokemonFilterResult({
+    this.types = const [],
     required this.generation,
     required this.sortOption,
   });
 
+  final List<String> types;
   final PokemonGeneration? generation;
   final PokemonSortOption sortOption;
 }
@@ -55,6 +59,7 @@ class PokemonFilterResult {
 /// Membuka Bottom Sheet Filter Pokémon (Generasi & Pengurutan) sesuai desain Figma.
 Future<PokemonFilterResult?> showPokemonFilterSheet(
   BuildContext context, {
+  List<String> initialTypes = const [],
   required PokemonGeneration? initialGeneration,
   required PokemonSortOption initialSortOption,
 }) {
@@ -63,6 +68,7 @@ Future<PokemonFilterResult?> showPokemonFilterSheet(
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (context) => PokemonFilterSheet(
+      initialTypes: initialTypes,
       initialGeneration: initialGeneration,
       initialSortOption: initialSortOption,
     ),
@@ -73,10 +79,12 @@ Future<PokemonFilterResult?> showPokemonFilterSheet(
 class PokemonFilterSheet extends StatefulWidget {
   const PokemonFilterSheet({
     super.key,
+    this.initialTypes = const [],
     required this.initialGeneration,
     required this.initialSortOption,
   });
 
+  final List<String> initialTypes;
   final PokemonGeneration? initialGeneration;
   final PokemonSortOption initialSortOption;
 
@@ -93,6 +101,7 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
   static const Color _selectedRadioBorder = Color(0xFFDCE1FF);
   static const Color _applyRed = Color(0xFFB91A24);
 
+  late final _types = List<String>.of(widget.initialTypes);
   late PokemonGeneration? _selectedGeneration;
   late PokemonSortOption _selectedSortOption;
 
@@ -105,6 +114,7 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
 
   void _handleReset() {
     setState(() {
+      _types.clear();
       _selectedGeneration = null;
       _selectedSortOption = PokemonSortOption.numberAsc;
     });
@@ -113,6 +123,7 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
   void _handleApply() {
     Navigator.of(context).pop(
       PokemonFilterResult(
+        types: List.unmodifiable(_types),
         generation: _selectedGeneration,
         sortOption: _selectedSortOption,
       ),
@@ -148,6 +159,45 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
                     _buildSectionTitle('Urutkan Berdasarkan'),
                     const SizedBox(height: 12),
                     _buildSortOptions(),
+                    const SizedBox(height: 16),
+                    Material(
+                      color: Colors.transparent,
+                      child: ExpansionTile(
+                        title: const Text('Kombinasi tipe'),
+                        subtitle: Text(
+                          _types.isEmpty
+                              ? 'Pilih hingga dua tipe'
+                              : _types.map(PokemonLabels.type).join(' + '),
+                        ),
+                        tilePadding: EdgeInsets.zero,
+                        children: [
+                          const Text(
+                            'Dengan dua tipe, Pokémon harus memiliki keduanya.',
+                          ),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final type in PokemonLabels.types.keys)
+                                FilterChip(
+                                  label: Text(PokemonLabels.type(type)),
+                                  selected: _types.contains(type),
+                                  onSelected:
+                                      _types.length == 2 &&
+                                          !_types.contains(type)
+                                      ? null
+                                      : (selected) => setState(() {
+                                          if (selected) {
+                                            _types.add(type);
+                                          } else {
+                                            _types.remove(type);
+                                          }
+                                        }),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),

@@ -40,6 +40,76 @@ void main() {
   });
 
   group('PokemonListScreen', () {
+    testWidgets('dua tipe mengambil irisan dan Reset menghapus keduanya', (
+      tester,
+    ) async {
+      final client = MockClient((request) async {
+        final endpoint = request.url.pathSegments.last;
+        if (endpoint == 'pokemon-species') {
+          return _jsonResponse({
+            'count': 151,
+            'results': _generateSpecies(1, 20),
+          });
+        }
+        final ids = endpoint == 'fire' ? [4, 5, 6] : [6, 12, 16];
+        return _jsonResponse({
+          'pokemon': [
+            for (final id in ids) {'pokemon': _speciesEntry(id, 'pokemon-$id')},
+          ],
+        });
+      });
+      final api = PokeApiService(client: client);
+      addTearDown(api.dispose);
+      await tester.pumpWidget(
+        MaterialApp(home: PokemonListScreen(apiService: api)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Api'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.tune));
+      await tester.pumpAndSettle();
+      final panel = find.text('Kombinasi tipe');
+      await tester.ensureVisible(panel);
+      await tester.tap(panel);
+      await tester.pumpAndSettle();
+      final flying = find.widgetWithText(FilterChip, 'Terbang');
+      await tester.ensureVisible(flying);
+      await tester.pumpAndSettle();
+      await tester.tap(flying);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'Air'))
+            .onSelected,
+        isNull,
+      );
+      await tester.tap(find.text('Terapkan Filter'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Api + Terbang'), findsOneWidget);
+      final cards = tester.widgetList<PokemonCard>(find.byType(PokemonCard));
+      expect(cards.map((c) => c.pokemon.id), [6]);
+      await tester.tap(find.byIcon(Icons.tune));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(PokemonFilterSheet),
+          matching: find.text('Reset'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Terapkan Filter'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Api + Terbang'), findsNothing);
+      expect(
+        tester
+            .widgetList<PokemonCard>(find.byType(PokemonCard))
+            .first
+            .pokemon
+            .id,
+        1,
+      );
+    });
+
     testWidgets('menampilkan halaman awal dan infinite scroll tanpa duplikat', (
       tester,
     ) async {
