@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/pokemon_summary.dart';
 import '../services/poke_api_service.dart';
@@ -35,6 +36,36 @@ class QuizScreen extends StatefulWidget {
 }
 
 class _QuizScreenState extends State<QuizScreen> {
+  static const _historyKey = 'quiz_scores_v1';
+  bool _numberMode = false;
+  int _optionCount = 4;
+  List<String> _history = [];
+  bool _saveFailed = false;
+
+  Future<void> _loadScores() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_historyKey) ?? [];
+      if (mounted && _history.isEmpty) {
+        setState(() => _history = saved.take(5).toList());
+      }
+    } on Exception {
+      // Kuis tetap bisa dimainkan saat penyimpanan tidak tersedia.
+    }
+  }
+
+  Future<void> _saveScores() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = await prefs.setStringList(_historyKey, _history);
+      if (mounted && !saved) setState(() => _saveFailed = true);
+    } on Exception {
+      if (mounted) setState(() => _saveFailed = true);
+    }
+  }
+
+  String get _mode => _numberMode ? 'Tebak Nomor' : 'Tebak Siluet';
+
   static const int _totalQuestions = 10;
 
   late final PokeApiService _apiService;
@@ -52,6 +83,7 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   void initState() {
     super.initState();
+    _loadScores();
     _ownsApiService = widget.apiService == null;
     _apiService = widget.apiService ?? PokeApiService();
   }
@@ -108,7 +140,8 @@ class _QuizScreenState extends State<QuizScreen> {
     return selectedAnswers.map((answer) {
       final distractors = species.where((item) => item.id != answer.id).toList()
         ..shuffle(_random);
-      final options = [answer, ...distractors.take(3)]..shuffle(_random);
+      final options = [answer, ...distractors.take(_optionCount - 1)]
+        ..shuffle(_random);
       return _QuizQuestion(answer: answer, options: options);
     }).toList();
   }
@@ -133,7 +166,12 @@ class _QuizScreenState extends State<QuizScreen> {
     } else {
       setState(() {
         _stage = _QuizStage.result;
+        _saveFailed = false;
+        final score =
+            '$_correctCount/${_questions.length} · $_mode · $_optionCount pilihan';
+        _history = [score, ..._history.take(4)];
       });
+      _saveScores();
       widget.onPlayingChanged?.call(false);
     }
   }
@@ -141,7 +179,7 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tebak Siluet')),
+      appBar: AppBar(title: Text(_mode)),
       body: SafeArea(
         child: switch (_stage) {
           _QuizStage.start => _buildStartView(),
@@ -193,36 +231,38 @@ class _QuizScreenState extends State<QuizScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 84,
-                height: 84,
-                padding: const EdgeInsets.all(14),
-                decoration: const BoxDecoration(
-                  color: AppTheme.selectedSurface,
-                  shape: BoxShape.circle,
-                ),
-                child: ColorFiltered(
-                  colorFilter: const ColorFilter.mode(
-                    AppTheme.primary,
-                    BlendMode.srcIn,
+              if (MediaQuery.sizeOf(context).height >= 700) ...[
+                Container(
+                  width: 84,
+                  height: 84,
+                  padding: const EdgeInsets.all(14),
+                  decoration: const BoxDecoration(
+                    color: AppTheme.selectedSurface,
+                    shape: BoxShape.circle,
                   ),
-                  child: CachedNetworkImage(
-                    imageUrl: ApiConstants.artworkUrl(25),
-                    fit: BoxFit.contain,
-                    placeholder: (context, url) => const Icon(
-                      Icons.catching_pokemon,
-                      size: 40,
-                      color: AppTheme.primary,
+                  child: ColorFiltered(
+                    colorFilter: const ColorFilter.mode(
+                      AppTheme.primary,
+                      BlendMode.srcIn,
                     ),
-                    errorWidget: (context, url, error) => const Icon(
-                      Icons.catching_pokemon,
-                      size: 40,
-                      color: AppTheme.primary,
+                    child: CachedNetworkImage(
+                      imageUrl: ApiConstants.artworkUrl(25),
+                      fit: BoxFit.contain,
+                      placeholder: (context, url) => const Icon(
+                        Icons.catching_pokemon,
+                        size: 40,
+                        color: AppTheme.primary,
+                      ),
+                      errorWidget: (context, url, error) => const Icon(
+                        Icons.catching_pokemon,
+                        size: 40,
+                        color: AppTheme.primary,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
+              ],
               const Text(
                 'Siapa Pokémon Ini?',
                 textAlign: TextAlign.center,
@@ -234,12 +274,42 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Tebak 10 siluet Pokémon secara acak. Pilih satu nama yang benar dari 4 pilihan.',
+              Text(
+                _numberMode
+                    ? 'Lihat nama dan gambar Pokémon, lalu pilih nomor yang tepat.'
+                    : 'Kenali Pokémon dari siluetnya dan pilih nama yang tepat.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('Siluet')),
+                  ButtonSegment(value: true, label: Text('Nomor')),
+                ],
+                selected: {_numberMode},
+                onSelectionChanged: (value) =>
+                    setState(() => _numberMode = value.single),
+              ),
+              const SizedBox(height: 16),
+              Text('10 soal · $_optionCount pilihan per soal'),
+              Wrap(
+                spacing: 6,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final level in const {
+                    2: 'Mudah',
+                    4: 'Normal',
+                    6: 'Sulit',
+                  }.entries)
+                    ChoiceChip(
+                      label: Text(level.value),
+                      selected: _optionCount == level.key,
+                      onSelected: (_) =>
+                          setState(() => _optionCount = level.key),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 height: 48,
@@ -248,6 +318,16 @@ class _QuizScreenState extends State<QuizScreen> {
                   child: const Text('Mulai Kuis'),
                 ),
               ),
+              if (_history.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                ExpansionTile(
+                  title: const Text('Riwayat skor'),
+                  subtitle: const Text('Lima permainan terakhir di HP ini'),
+                  children: [
+                    for (final score in _history) ListTile(title: Text(score)),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -298,6 +378,12 @@ class _QuizScreenState extends State<QuizScreen> {
             ],
           ),
           const SizedBox(height: 16),
+          if (_numberMode)
+            Text(
+              PokemonLabels.formatName(question.answer.name),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
           Container(
             height: 220,
             padding: const EdgeInsets.all(16),
@@ -308,7 +394,7 @@ class _QuizScreenState extends State<QuizScreen> {
             ),
             child: Center(
               child: ColorFiltered(
-                colorFilter: isAnswered
+                colorFilter: isAnswered || _numberMode
                     ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
                     : const ColorFilter.mode(Colors.black, BlendMode.srcIn),
                 child: CachedNetworkImage(
@@ -362,7 +448,9 @@ class _QuizScreenState extends State<QuizScreen> {
                     border: Border.all(color: border, width: 1.5),
                   ),
                   child: Text(
-                    PokemonLabels.formatName(option.name),
+                    _numberMode
+                        ? PokemonLabels.number(option.id)
+                        : PokemonLabels.formatName(option.name),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -413,6 +501,7 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (_saveFailed) const Text('Riwayat gagal disimpan di HP.'),
                 const Text(
                   'Kuis Selesai!',
                   style: TextStyle(
@@ -460,6 +549,10 @@ class _QuizScreenState extends State<QuizScreen> {
                     onPressed: _startQuiz,
                     child: const Text('Main Lagi'),
                   ),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => _stage = _QuizStage.start),
+                  child: const Text('Pengaturan kuis'),
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
