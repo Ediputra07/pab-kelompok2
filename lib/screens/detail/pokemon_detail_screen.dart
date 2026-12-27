@@ -14,6 +14,7 @@ import '../../models/pokemon_species.dart';
 import '../../models/pokemon_summary.dart';
 import '../../providers/collection_provider.dart';
 import '../../services/poke_api_service.dart';
+import '../../services/bgm_service.dart';
 import '../../utils/pokemon_labels.dart';
 import '../../utils/type_colors.dart';
 import '../../widgets/type_chip.dart';
@@ -60,6 +61,15 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
   bool _isLoading = true;
   String? _errorMessage;
   bool _isPlayingCry = false;
+  BgmService? _music;
+
+  void _finishCry() {
+    if (!_isPlayingCry) return;
+    _isPlayingCry = false;
+    _music?.endCry();
+    _music = null;
+    if (mounted) setState(() {});
+  }
 
   @override
   void initState() {
@@ -73,6 +83,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
   void dispose() {
     _removeToast();
     _audioCompleteSubscription?.cancel();
+    if (_isPlayingCry) _music?.endCry();
     _audioPlayer?.dispose();
     if (_ownsApiService) {
       _apiService.dispose();
@@ -142,32 +153,28 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
     });
 
     try {
+      _music = context.read<BgmService?>();
+      await _music?.beginCry();
+      if (!mounted) return;
       final customPlayer = widget.onPlayCry;
       if (customPlayer != null) {
         await customPlayer(cryUrl);
-        if (mounted) {
-          setState(() {
-            _isPlayingCry = false;
-          });
-        }
+        if (mounted) _finishCry();
         return;
       }
 
       _audioPlayer ??= AudioPlayer();
-      _audioCompleteSubscription ??= _audioPlayer!.onPlayerComplete.listen((_) {
-        if (!mounted) return;
-        setState(() {
-          _isPlayingCry = false;
-        });
-      });
+      _audioCompleteSubscription ??= _audioPlayer!.onPlayerComplete.listen(
+        (_) => _finishCry(),
+        onError: (_) => _finishCry(),
+      );
 
       await _audioPlayer!.stop();
+      if (!mounted) return;
       await _audioPlayer!.play(UrlSource(cryUrl));
     } catch (_) {
       if (!mounted) return;
-      setState(() {
-        _isPlayingCry = false;
-      });
+      _finishCry();
       _showFloatingToast(
         title: context.label('Suara gagal diputar'),
         subtitle: context.label('Periksa koneksi internet lalu coba lagi.'),
