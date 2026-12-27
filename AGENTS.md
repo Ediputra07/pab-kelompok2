@@ -1,13 +1,15 @@
-# AGENTS.md — aturan untuk AI coding agent
+# Panduan agen pemrograman
 
-Berlaku untuk Copilot, Claude Code, Cursor, dan agent lain di repo ini.
+Berlaku untuk semua agen pemrograman di repositori ini.
 
 ## Konteks
+
 - Tugas kuliah: app mobile yang memakai API publik. Wajib ada **list, search, dan detail**.
 - Proyek Flutter ada di root repo (tim sepakat hanya Flutter).
 - Tim berisi mahasiswa yang baru belajar Flutter: tulis kode **sederhana dan mudah dijelaskan saat demo**.
 
-## Stack Flutter
+## Teknologi
+
 - Flutter stable + Dart, lint `flutter_lints`.
 - HTTP: package `http`. Jangan pakai `dio` tanpa diskusi.
 - State: `setState` / `FutureBuilder` dulu, `provider` untuk state yang dipakai lintas layar. Jangan pakai Riverpod/Bloc/GetX.
@@ -17,10 +19,11 @@ Berlaku untuk Copilot, Claude Code, Cursor, dan agent lain di repo ini.
 - Audio: `audioplayers` (suara Pokémon / cry).
 
 ## Struktur `lib/`
-```
+
+```text
 main.dart
 models/     # class data + fromJson/toJson
-services/   # semua panggilan API (satu-satunya tempat ada URL)
+services/   # semua panggilan API
 providers/  # ChangeNotifier
 screens/    # satu file per layar, akhiran _screen.dart
   home_screen.dart, pokemon_list_screen.dart, collection_screen.dart, quiz_screen.dart
@@ -29,9 +32,11 @@ theme/      # tema aplikasi (app_theme.dart)
 widgets/    # komponen reusable
 utils/      # konstanta, helper
 ```
-Pemilik tiap file ada di `CONTRIBUTING.md` > Kepemilikan File.
 
-## Aturan
+Lihat [kepemilikan file](CONTRIBUTING.md#kepemilikan-file) sebelum mengedit.
+
+## Aturan perubahan
+
 - Jangan fork; kerja di branch repo utama.
 - Nama file `snake_case.dart`, class `PascalCase`, variabel `camelCase`.
 - URL API hanya di `services/` atau `utils/constants.dart`.
