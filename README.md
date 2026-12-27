@@ -1,8 +1,19 @@
 # MonDex
 
+[![Flutter CI](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/flutter-ci.yml/badge.svg?branch=main)](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/flutter-ci.yml) [![Lisensi MIT](https://img.shields.io/badge/Lisensi-MIT-1565C0)](LICENSE)
+
 Ensiklopedia Pokémon untuk Android dengan antarmuka berbahasa Indonesia. Cari spesies berdasarkan nama atau nomor, lihat evolusinya, lalu simpan ke koleksi di HP.
 
-[Unduh APK Android · beta 2](https://github.com/Ediputra07/pab-kelompok2/releases/download/v1.0.0-beta.2/MonDex-v1.0.0-beta.2.apk) · [Semua rilis](https://github.com/Ediputra07/pab-kelompok2/releases) · [Panduan instalasi](docs/RELEASE.md) · [Uji perangkat](docs/QA.md) · [Panduan demo](docs/DEMO.md)
+**[Unduh APK Android](https://github.com/Ediputra07/pab-kelompok2/releases/download/v1.0.0-beta.2/MonDex-v1.0.0-beta.2.apk)** · [Semua rilis](https://github.com/Ediputra07/pab-kelompok2/releases) · [Panduan instalasi](docs/RELEASE.md) · [Laporkan bug](https://github.com/Ediputra07/pab-kelompok2/issues/new?template=bug.yml)
+
+## Android beta 2
+
+[Versi 1.0.0-beta.2](https://github.com/Ediputra07/pab-kelompok2/releases/tag/v1.0.0-beta.2) · Build 3 · [SHA-256](https://github.com/Ediputra07/pab-kelompok2/releases/download/v1.0.0-beta.2/MonDex-v1.0.0-beta.2.apk.sha256)
+
+Sebelum menerbitkan APK, GitHub Actions kini memeriksa sertifikat penandatanganan, versi aplikasi, dan izin internet. [Lihat perubahan sejak beta 1](https://github.com/Ediputra07/pab-kelompok2/compare/v1.0.0-beta.1...v1.0.0-beta.2).
+
+> [!NOTE]
+> Jika memakai APK beta 1 dari GitHub Releases, pasang beta 2 langsung di atas versi lama. Jika Android menolak pembaruan, [periksa sertifikat](docs/RELEASE.md#verifikasi-sertifikat). Menghapus aplikasi akan menghapus koleksi lokal.
 
 ## Tampilan aplikasi
 
@@ -41,8 +52,13 @@ flutter run
 | --- | --- |
 | Fitur dan kriteria penerimaan | [PRD](docs/PRD.md) |
 | Arsitektur dan sumber data | [Konteks proyek](docs/CONTEXT.md) · [PokeAPI](docs/API.md) |
-| Pengembangan | [Kontribusi](CONTRIBUTING.md) · [Aturan agen](AGENTS.md) |
+| Pengembangan | [Cara berkontribusi](CONTRIBUTING.md) · [Aturan agen](AGENTS.md) |
+| Pengujian dan presentasi | [Checklist dua HP](docs/QA.md) · [Naskah demo](docs/DEMO.md) |
 | Distribusi Android | [Build, tanda tangan, dan pembaruan](docs/RELEASE.md) |
+
+## Komunitas
+
+Baca [panduan kontribusi](CONTRIBUTING.md) dan [kode etik](CODE_OF_CONDUCT.md) sebelum membuka PR. Untuk melaporkan kerentanan, gunakan [laporan privat](SECURITY.md). Kode asli tim tersedia dengan [lisensi MIT](LICENSE).
 
 ## Tim
 
@@ -56,6 +72,8 @@ Tugas akhir mata kuliah Pemrograman Aplikasi Bergerak, Kelompok 2, Sistem Inform
 | Ach Faisol | Beranda, daftar, pencarian, filter, dan gestur |
 | Revan Novanda Anandita Yahya | Koleksi, pengujian, dokumentasi, dan video |
 
-## Atribusi
+## Lisensi dan atribusi
+
+Lisensi MIT mencakup kode asli tim. Dependensi dan aset pihak ketiga mengikuti lisensi masing-masing. Font Wix Madefor Display menggunakan [SIL Open Font License 1.1](assets/fonts/Wix_Madefor_Display/OFL.txt).
 
 Data, gambar, dan suara berasal dari [PokeAPI](https://pokeapi.co/) dan [PokeAPI Sprites](https://github.com/PokeAPI/sprites). Pokémon dan nama terkait adalah merek dagang Nintendo, Game Freak, dan The Pokémon Company. MonDex merupakan proyek kuliah nonkomersial.

@@ -2,6 +2,8 @@
 
 Semua anggota bekerja di branch repositori utama. Ikuti [petunjuk instalasi](README.md#menjalankan-aplikasi) dan pastikan `git remote get-url origin` mengarah ke `Ediputra07/pab-kelompok2`. Jika masih memakai fork, jalankan `git remote set-url origin https://github.com/Ediputra07/pab-kelompok2.git`.
 
+Dengan mengirim kontribusi, ikuti [kode etik](CODE_OF_CONDUCT.md). Kirim hanya kode yang berhak kamu bagikan dengan [lisensi MIT](LICENSE). Catat sumber dan lisensi aset pihak ketiga di PR. Laporkan kerentanan lewat [jalur privat](SECURITY.md).
+
 ## Alur kerja
 
 1. Pilih atau buat [issue](https://github.com/Ediputra07/pab-kelompok2/issues/new/choose). Isi PIC, area, dan kriteria selesai. Koordinasikan perubahan lintas pemilik sebelum mengedit.
