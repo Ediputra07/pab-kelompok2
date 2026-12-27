@@ -203,4 +203,12 @@ const _english = <String, String>{
   'Tutup notifikasi': 'Dismiss notification',
   'Urutkan Berdasarkan': 'Sort by',
   'Ya, Tinggalkan': 'Leave quiz',
+  'Siluet': 'Silhouette',
+  'Tebak Nomor': 'Guess the Number',
+  'Nomor': 'Number',
+  'Mudah': 'Easy',
+  'Sulit': 'Hard',
+  'Riwayat skor': 'Score history',
+  'Pengaturan kuis': 'Quiz settings',
+  'Lima permainan terakhir di HP ini': 'Last five games on this device',
 };

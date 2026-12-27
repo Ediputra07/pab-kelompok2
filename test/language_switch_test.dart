@@ -38,6 +38,16 @@ void main() {
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
     expect(find.text('Start Quiz'), findsOneWidget);
+    expect(find.text('Silhouette'), findsOneWidget);
+    expect(find.text('Number'), findsOneWidget);
+    expect(find.text('Easy'), findsOneWidget);
+    expect(find.text('Hard'), findsOneWidget);
+    await tester.tap(find.text('Number'));
+    await tester.pumpAndSettle();
+    expect(find.text('Guess the Number'), findsOneWidget);
+    await tester.tap(find.text('Silhouette'));
+    await tester.pumpAndSettle();
+    expect(find.text('Guess the Silhouette'), findsOneWidget);
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
