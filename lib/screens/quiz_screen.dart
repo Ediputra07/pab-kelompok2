@@ -222,20 +222,6 @@ class _QuizScreenState extends State<QuizScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 84,
-                height: 84,
-                decoration: const BoxDecoration(
-                  color: AppTheme.selectedSurface,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.quiz_outlined,
-                  size: 40,
-                  color: AppTheme.primary,
-                ),
-              ),
-              const SizedBox(height: 20),
               const Text(
                 'Siapa Pokémon Ini?',
                 textAlign: TextAlign.center,
