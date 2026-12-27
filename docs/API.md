@@ -10,6 +10,7 @@
 | `fetchSpeciesCount` | `/pokemon-species?limit=1` | Total spesies saat aplikasi belum menyimpan `count` |
 | `fetchAllSpecies` | `/pokemon-species?limit={count}` | Indeks nama dan nomor untuk pencarian, filter, dan kuis |
 | `fetchByType` | `/type/{type}` | Daftar berdasarkan nama tipe API, misalnya `fire` |
+| `fetchMatchup` | `/type/{type}` | Pengali serangan yang diterima dari `damage_relations` untuk setiap tipe target. |
 | `fetchDetail` | `/pokemon/{id}` | Ukuran, kemampuan, tipe, statistik, gambar, dan suara |
 | `fetchSpecies` | `/pokemon-species/{id}` | Deskripsi, kategori, dan tautan evolusi |
 | `fetchEvolution` | `/evolution-chain/{id}` | Rantai evolusi dari ID pada `evolution_chain.url` |
