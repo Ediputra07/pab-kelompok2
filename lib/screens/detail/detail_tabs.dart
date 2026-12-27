@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../app_language.dart';
+
 import '../../models/evolution_stage.dart';
 import '../../models/pokemon_detail.dart';
 import '../../models/pokemon_species.dart';
@@ -47,8 +49,8 @@ class PokemonAboutTab extends StatelessWidget {
     final genus = (species?.genus ?? '').trim();
 
     final extraBadges = <String>[
-      if (species?.isLegendary == true) 'Legendaris',
-      if (species?.isMythical == true) 'Mitos',
+      if (species?.isLegendary == true) context.label('Legendaris'),
+      if (species?.isMythical == true) context.label('Mitos'),
       if (species?.habitat != null)
         'Habitat: ${PokemonLabels.formatName(species!.habitat!)}',
       if (species?.generation != null)
@@ -60,7 +62,7 @@ class PokemonAboutTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Tentang Pokémon',
+            context.label('Tentang Pokémon'),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
               color: const Color(0xFF0F172A),
@@ -80,7 +82,7 @@ class PokemonAboutTab extends StatelessWidget {
           Text(
             description.isNotEmpty
                 ? description
-                : 'Deskripsi untuk Pokémon ini belum tersedia.',
+                : context.label('Deskripsi untuk Pokémon ini belum tersedia.'),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: const Color(0xFF334155),
               height: 1.55,
@@ -92,7 +94,7 @@ class PokemonAboutTab extends StatelessWidget {
               Expanded(
                 child: _MetricTile(
                   icon: Icons.straighten_rounded,
-                  label: 'Tinggi',
+                  label: context.label('Tinggi'),
                   value: '${detail.heightM.toStringAsFixed(1)} m',
                 ),
               ),
@@ -100,7 +102,7 @@ class PokemonAboutTab extends StatelessWidget {
               Expanded(
                 child: _MetricTile(
                   icon: Icons.scale_outlined,
-                  label: 'Berat',
+                  label: context.label('Berat'),
                   value: '${detail.weightKg.toStringAsFixed(1)} kg',
                 ),
               ),
@@ -108,7 +110,7 @@ class PokemonAboutTab extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Kemampuan',
+            context.label('Kemampuan'),
             style: theme.textTheme.labelMedium?.copyWith(
               color: const Color(0xFF475569),
               fontWeight: FontWeight.w600,
@@ -129,7 +131,9 @@ class PokemonAboutTab extends StatelessWidget {
               runSpacing: 8,
               children: detail.abilities.map((ability) {
                 final name = PokemonLabels.formatName(ability.name);
-                final label = ability.isHidden ? '$name (Tersembunyi)' : name;
+                final label = ability.isHidden
+                    ? context.tr('$name (Tersembunyi)', '$name (Hidden)')
+                    : name;
                 return Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -256,7 +260,7 @@ class PokemonStatsTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Statistik Dasar',
+                context.label('Statistik Dasar'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFF0F172A),
@@ -284,7 +288,7 @@ class PokemonStatsTab extends StatelessWidget {
           const SizedBox(height: 16),
           if (detail.stats.isEmpty)
             Text(
-              'Data statistik tidak tersedia.',
+              context.label('Data statistik tidak tersedia.'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: const Color(0xFF475569),
               ),
@@ -321,7 +325,7 @@ class PokemonEvolutionTab extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Evolusi',
+              context.label('Evolusi'),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: const Color(0xFF0F172A),
@@ -329,7 +333,9 @@ class PokemonEvolutionTab extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              'Data rantai evolusi tidak tersedia untuk Pokémon ini.',
+              context.label(
+                'Data rantai evolusi tidak tersedia untuk Pokémon ini.',
+              ),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: const Color(0xFF475569),
               ),
@@ -353,7 +359,7 @@ class PokemonEvolutionTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Evolusi',
+            context.label('Evolusi'),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
               color: const Color(0xFF0F172A),
@@ -372,7 +378,7 @@ class PokemonEvolutionTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Pokémon ini tidak memiliki evolusi.',
+                    context.label('Pokémon ini tidak memiliki evolusi.'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: const Color(0xFF475569),
                     ),

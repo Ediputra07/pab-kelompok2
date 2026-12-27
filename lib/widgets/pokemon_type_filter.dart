@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app_language.dart';
+
 import '../utils/pokemon_labels.dart';
 import '../utils/type_colors.dart';
 
@@ -32,7 +34,7 @@ class PokemonTypeFilter extends StatelessWidget {
         itemBuilder: (context, index) {
           if (index == 0) {
             return _FilterPill(
-              label: 'Semua',
+              label: context.label('Semua'),
               isSelected: selectedType == null,
               onTap: () => onSelected(null),
             );
@@ -41,7 +43,7 @@ class PokemonTypeFilter extends StatelessWidget {
           final typeSlug = types[index - 1];
           final isSelected = selectedType == typeSlug;
           return _FilterPill(
-            label: PokemonLabels.type(typeSlug),
+            label: context.label(PokemonLabels.type(typeSlug)),
             dotColor: TypeColors.of(typeSlug),
             isSelected: isSelected,
             onTap: () => onSelected(isSelected ? null : typeSlug),

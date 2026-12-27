@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app_language.dart';
 import '../../models/pokemon_detail.dart';
 import '../../models/pokemon_summary.dart';
 import '../../models/type_matchup.dart';
@@ -52,7 +53,7 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
   Widget build(BuildContext context) {
     final first = widget.pokemon;
     return Scaffold(
-      appBar: AppBar(title: const Text('Panduan Tipe')),
+      appBar: AppBar(title: Text(context.tr('Panduan Tipe', 'Type Guide'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -61,11 +62,18 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
               PokemonLabels.formatName(first.name),
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            Text(first.types.map(PokemonLabels.type).join(' · ')),
+            Text(
+              first.types
+                  .map((type) => context.label(PokemonLabels.type(type)))
+                  .join(' · '),
+            ),
             const SizedBox(height: 12),
             _GuideData<TypeMatchup>(
               load: () => widget.apiService.fetchMatchup(first.types),
-              message: 'Panduan tipe gagal dimuat.',
+              message: context.tr(
+                'Panduan tipe gagal dimuat.',
+                'Could not load the type chart.',
+              ),
               content: (chart) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,7 +81,7 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
                     _Defense(chart: chart),
                     const SizedBox(height: 20),
                     Text(
-                      'Bandingkan Pokémon',
+                      context.tr('Bandingkan Pokémon', 'Compare Pokémon'),
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 12),
@@ -88,10 +96,13 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
                           }
                         },
                         decoration: InputDecoration(
-                          labelText: 'Nama atau nomor lawan',
+                          labelText: context.tr(
+                            'Nama atau nomor lawan',
+                            'Opponent name or number',
+                          ),
                           border: const OutlineInputBorder(),
                           suffixIcon: IconButton(
-                            tooltip: 'Cari lawan',
+                            tooltip: context.tr('Cari lawan', 'Find opponent'),
                             onPressed: _search,
                             icon: const Icon(Icons.search),
                           ),
@@ -106,7 +117,9 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
                           _query.clear();
                         }),
                         icon: const Icon(Icons.swap_horiz),
-                        label: const Text('Ganti lawan'),
+                        label: Text(
+                          context.tr('Ganti lawan', 'Change opponent'),
+                        ),
                       ),
                       _buildComparison(chart, _opponent!),
                     ],
@@ -124,15 +137,18 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
     return _GuideData<List<PokemonSummary>>(
       key: ValueKey(term),
       load: () => widget.apiService.search(term),
-      message: 'Pencarian gagal.',
+      message: context.tr('Pencarian gagal.', 'Search failed.'),
       content: (items) {
         final options = items
             .where((p) => p.id != widget.pokemon.id)
             .take(10)
             .toList();
         if (options.isEmpty) {
-          return const Text(
-            'Lawan tidak ditemukan. Coba nama atau nomor lain.',
+          return Text(
+            context.tr(
+              'Lawan tidak ditemukan. Coba nama atau nomor lain.',
+              'No match. Try another name or number.',
+            ),
           );
         }
         return Column(
@@ -154,7 +170,10 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
     return _GuideData<(PokemonDetail, TypeMatchup)>(
       key: ValueKey(opponent.id),
       load: () => _loadOpponent(opponent.id),
-      message: 'Perbandingan gagal dimuat.',
+      message: context.tr(
+        'Perbandingan gagal dimuat.',
+        'Could not load the comparison.',
+      ),
       content: (data) {
         final (second, otherChart) = data;
         final first = widget.pokemon;
@@ -172,25 +191,28 @@ class _BattleGuideScreenState extends State<BattleGuideScreen> {
               const SizedBox(height: 12),
               for (final type in first.types)
                 Text(
-                  '$firstName → $secondName · ${PokemonLabels.type(type)} ${_factor(otherChart.against(type))}',
+                  '$firstName → $secondName · ${context.label(PokemonLabels.type(type))} ${_factor(otherChart.against(type))}',
                 ),
               for (final type in second.types)
                 Text(
-                  '$secondName → $firstName · ${PokemonLabels.type(type)} ${_factor(chart.against(type))}',
+                  '$secondName → $firstName · ${context.label(PokemonLabels.type(type))} ${_factor(chart.against(type))}',
                 ),
               const SizedBox(height: 8),
-              const Text(
-                'Pengali berdasarkan tipe serangan dan tipe target. Kemampuan serta item bisa mengubah hasil.',
+              Text(
+                context.tr(
+                  'Pengali berdasarkan tipe serangan dan tipe target. Kemampuan serta item bisa mengubah hasil.',
+                  'Multipliers depend on the attack and target types. Abilities and items can change the result.',
+                ),
               ),
               const Divider(height: 28),
               Table(
                 columnWidths: const {1: FlexColumnWidth(1.6)},
                 children: [
-                  _row(firstName, 'Statistik', secondName),
+                  _row(firstName, context.tr('Statistik', 'Stats'), secondName),
                   for (final stat in first.stats)
                     _row(
                       '${stat.value}',
-                      PokemonLabels.stat(stat.name),
+                      context.label(PokemonLabels.stat(stat.name)),
                       stats[stat.name]?.toString() ?? '—',
                     ),
                   _row('${first.totalStats}', 'Total', '${second.totalStats}'),
@@ -227,28 +249,35 @@ class _Defense extends StatelessWidget {
     for (final type in PokemonLabels.types.keys) {
       final factor = chart.against(type);
       if (factor == 1) continue;
-      groups.putIfAbsent(factor, () => []).add(PokemonLabels.type(type));
+      groups
+          .putIfAbsent(factor, () => [])
+          .add(context.label(PokemonLabels.type(type)));
     }
     return DetailSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Saat menerima serangan',
+            context.tr('Saat menerima serangan', 'When defending'),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           if (groups.isEmpty)
-            const Text('Semua tipe memberi efek normal (1×).'),
+            Text(
+              context.tr(
+                'Semua tipe memberi efek normal (1×).',
+                'All types deal normal damage (1×).',
+              ),
+            ),
           for (final factor in [4.0, 2.0, 0.5, 0.25, 0.0])
             if (groups.containsKey(factor))
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   '${factor == 0
-                      ? "Kebal"
+                      ? context.tr('Kebal', 'Immune')
                       : factor > 1
-                      ? "Lemah"
-                      : "Tahan"} ${_factor(factor)} · ${groups[factor]!.join(", ")}',
+                      ? context.tr('Lemah', 'Weak')
+                      : context.tr('Tahan', 'Resistant')} ${_factor(factor)} · ${groups[factor]!.join(", ")}',
                 ),
               ),
         ],

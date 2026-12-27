@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/pokemon_labels.dart';
+import '../app_language.dart';
 
 /// Rentang nomor Pokédex untuk setiap generasi (Gen I – Gen IX).
 enum PokemonGeneration {
@@ -163,23 +164,39 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
                     Material(
                       color: Colors.transparent,
                       child: ExpansionTile(
-                        title: const Text('Kombinasi tipe'),
+                        title: Text(
+                          context.tr('Kombinasi tipe', 'Type combination'),
+                        ),
                         subtitle: Text(
                           _types.isEmpty
-                              ? 'Pilih hingga dua tipe'
-                              : _types.map(PokemonLabels.type).join(' + '),
+                              ? context.tr(
+                                  'Pilih hingga dua tipe',
+                                  'Select up to two types',
+                                )
+                              : _types
+                                    .map(
+                                      (type) => context.label(
+                                        PokemonLabels.type(type),
+                                      ),
+                                    )
+                                    .join(' + '),
                         ),
                         tilePadding: EdgeInsets.zero,
                         children: [
-                          const Text(
-                            'Dengan dua tipe, Pokémon harus memiliki keduanya.',
+                          Text(
+                            context.tr(
+                              'Dengan dua tipe, Pokémon harus memiliki keduanya.',
+                              'Choose two types to show Pokémon that have both.',
+                            ),
                           ),
                           Wrap(
                             spacing: 8,
                             children: [
                               for (final type in PokemonLabels.types.keys)
                                 FilterChip(
-                                  label: Text(PokemonLabels.type(type)),
+                                  label: Text(
+                                    context.label(PokemonLabels.type(type)),
+                                  ),
                                   selected: _types.contains(type),
                                   onSelected:
                                       _types.length == 2 &&
@@ -283,7 +300,7 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
           runSpacing: spacing,
           children: options.map((generation) {
             final isSelected = _selectedGeneration == generation;
-            final label = generation?.label ?? 'Semua Gen';
+            final label = generation?.label ?? context.label('Semua Gen');
 
             return SizedBox(
               width: itemWidth,
@@ -374,7 +391,7 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
             children: [
               Expanded(
                 child: Text(
-                  option.label,
+                  context.label(option.label),
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.3,
@@ -443,8 +460,8 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
-              child: const Text(
-                'Terapkan Filter',
+              child: Text(
+                context.label('Terapkan Filter'),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,

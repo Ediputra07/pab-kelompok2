@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app_language.dart';
+
 class LoadingView extends StatelessWidget {
   final String message;
 
@@ -13,7 +15,7 @@ class LoadingView extends StatelessWidget {
         children: [
           const CircularProgressIndicator(),
           const SizedBox(height: 12),
-          Text(message),
+          Text(context.label(message)),
         ],
       ),
     );

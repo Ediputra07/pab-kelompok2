@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../app_language.dart';
+
 import 'package:provider/provider.dart';
 
 import '../models/pokemon_summary.dart';
@@ -94,18 +97,25 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Halo, Pokémon Trainer!',
-                  style: TextStyle(
-                    fontFamily: 'Wix Madefor Display',
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1E293B),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.label('Halo, Pokémon Trainer!'),
+                        style: TextStyle(
+                          fontFamily: 'Wix Madefor Display',
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF1E293B),
+                        ),
+                      ),
+                    ),
+                    const LanguageButton(),
+                  ],
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Siap menjelajahi dunia Pokémon?',
+                Text(
+                  context.label('Siap menjelajahi dunia Pokémon?'),
                   style: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
                 ),
                 const SizedBox(height: 16),
@@ -120,12 +130,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: const Color(0xFFE2E8F0)),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
                         Icon(Icons.search, color: Color(0xFF64748B)),
                         SizedBox(width: 10),
                         Text(
-                          'Cari Pokémon...',
+                          context.label('Cari Pokémon...'),
                           style: TextStyle(
                             fontSize: 14,
                             color: Color(0xFF64748B),
@@ -143,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.catching_pokemon,
                         iconColor: const Color(0xFFB91A24),
                         value: collection.ownedCount.toString(),
-                        label: 'Dimiliki',
+                        label: context.label('Dimiliki'),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -152,14 +162,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Icons.favorite,
                         iconColor: const Color(0xFFEF4444),
                         value: '${favorites.length}',
-                        label: 'Favorit',
+                        label: context.label('Favorit'),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 24),
                 _SectionHeader(
-                  title: 'Favorit Saya',
+                  title: context.label('Favorit Saya'),
                   onSeeAll: widget.onOpenCollection,
                 ),
                 const SizedBox(height: 12),
@@ -172,8 +182,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: const Color(0xFFE2E8F0)),
                     ),
-                    child: const Text(
-                      'Belum ada Pokémon favorit. Tambahkan dari halaman detail!',
+                    child: Text(
+                      context.label(
+                        'Belum ada Pokémon favorit. Tambahkan dari halaman detail!',
+                      ),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
                     ),
@@ -185,25 +197,25 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 const SizedBox(height: 24),
                 _SectionHeader(
-                  title: 'Rekomendasi',
+                  title: context.label('Rekomendasi'),
                   onSeeAll: widget.onOpenMondex,
                 ),
                 const SizedBox(height: 12),
                 if (_isLoading)
-                  const LoadingView(message: 'Memuat rekomendasi...')
+                  LoadingView(message: context.label('Memuat rekomendasi...'))
                 else if (_errorMessage != null)
                   ErrorView(message: _errorMessage!, onRetry: _loadFeatured)
                 else if (_featured.isEmpty)
-                  const EmptyView(message: 'Belum ada rekomendasi.')
+                  EmptyView(message: context.label('Belum ada rekomendasi.'))
                 else
                   _PokemonGrid(items: _featured, onTap: _openDetail),
                 const SizedBox(height: 32),
-                const Center(
+                Center(
                   child: Text(
-                    'Data dari PokeAPI\n'
-                    'Pokémon dan nama terkait adalah merek dagang Nintendo, '
-                    'Game Freak, dan The Pokémon Company. '
-                    'MonDex adalah proyek kuliah tanpa tujuan komersial.',
+                    context.tr(
+                      'Data dari PokeAPI\nPokémon dan nama terkait adalah merek dagang Nintendo, Game Freak, dan The Pokémon Company. MonDex adalah proyek kuliah tanpa tujuan komersial.',
+                      'Data from PokeAPI\nPokémon and related names are trademarks of Nintendo, Game Freak, and The Pokémon Company. MonDex is a noncommercial student project.',
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
@@ -300,8 +312,8 @@ class _SectionHeader extends StatelessWidget {
         ),
         GestureDetector(
           onTap: onSeeAll,
-          child: const Text(
-            'Lihat semua',
+          child: Text(
+            context.label('Lihat semua'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,

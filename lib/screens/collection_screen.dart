@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../app_language.dart';
+
 import 'package:provider/provider.dart';
 
 import '../models/pokemon_summary.dart';
@@ -58,10 +61,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Koleksi Saya')),
+      appBar: AppBar(title: Text(context.label('Koleksi Saya'))),
       body: SafeArea(
         child: !collection.isLoaded
-            ? const LoadingView(message: 'Memuat koleksi...')
+            ? LoadingView(message: context.label('Memuat koleksi...'))
             : CustomScrollView(
                 key: PageStorageKey(_filter),
                 slivers: [
@@ -93,7 +96,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                             for (final filter in _CollectionFilter.values)
                               ButtonSegment(
                                 value: filter,
-                                label: Text(filter.label),
+                                label: Text(context.label(filter.label)),
                               ),
                           ],
                           selected: {_filter},
@@ -113,15 +116,23 @@ class _CollectionScreenState extends State<CollectionScreen> {
                           children: [
                             EmptyView(
                               message: switch (_filter) {
-                                _CollectionFilter.all => 'Koleksi masih kosong.\nKetuk dua kali kartu untuk menandai favorit atau tekan lama untuk menandai Pokémon yang dimiliki.',
-                                _CollectionFilter.favorites => 'Belum ada favorit. Ketuk dua kali kartu untuk menambahkan favorit.',
-                                _CollectionFilter.owned => 'Belum ada Pokémon yang dimiliki. Tekan lama kartu untuk menambahkannya.',
+                                _CollectionFilter.all => context.label(
+                                  'Koleksi masih kosong.\nKetuk dua kali kartu untuk menandai favorit atau tekan lama untuk menandai Pokémon yang dimiliki.',
+                                ),
+                                _CollectionFilter.favorites => context.label(
+                                  'Belum ada favorit. Ketuk dua kali kartu untuk menambahkan favorit.',
+                                ),
+                                _CollectionFilter.owned => context.label(
+                                  'Belum ada Pokémon yang dimiliki. Tekan lama kartu untuk menambahkannya.',
+                                ),
                               },
                             ),
                             FilledButton.icon(
                               onPressed: widget.onOpenMondex,
                               icon: const Icon(Icons.search),
-                              label: const Text('Cari Pokémon di Mondex'),
+                              label: Text(
+                                context.label('Cari Pokémon di Mondex'),
+                              ),
                             ),
                           ],
                         ),
@@ -189,7 +200,7 @@ class _ProgressCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Progres koleksi',
+                  context.label('Progres koleksi'),
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: Colors.white,
                   ),
@@ -197,8 +208,14 @@ class _ProgressCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   count > 0
-                      ? '$owned dari $count spesies dimiliki'
-                      : '$owned spesies dimiliki',
+                      ? context.tr(
+                          '$owned dari $count spesies dimiliki',
+                          '$owned of $count species owned',
+                        )
+                      : context.tr(
+                          '$owned spesies dimiliki',
+                          '$owned species owned',
+                        ),
                   style: theme.textTheme.titleLarge?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -214,15 +231,17 @@ class _ProgressCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   )
                 else ...[
-                  const Text(
-                    'Total spesies belum tersedia. Koleksi tersimpan di HP.',
+                  Text(
+                    context.label(
+                      'Total spesies belum tersedia. Koleksi tersimpan di HP.',
+                    ),
                     style: TextStyle(color: Colors.white),
                   ),
                   TextButton.icon(
                     style: TextButton.styleFrom(foregroundColor: Colors.white),
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Coba lagi'),
+                    label: Text(context.label('Coba lagi')),
                   ),
                 ],
               ],

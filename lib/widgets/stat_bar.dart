@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app_language.dart';
+
 import '../utils/pokemon_labels.dart';
 
 class StatBar extends StatelessWidget {
@@ -32,7 +34,7 @@ class StatBar extends StatelessWidget {
           SizedBox(
             width: 120,
             child: Text(
-              PokemonLabels.stat(statName),
+              context.label(PokemonLabels.stat(statName)),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
