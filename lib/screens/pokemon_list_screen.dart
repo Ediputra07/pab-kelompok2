@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../app_language.dart';
+
 import 'package:provider/provider.dart';
 
 import '../models/pokemon_summary.dart';
@@ -333,7 +336,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     } catch (_) {
       if (!mounted || token != _requestToken) return;
       _handleLoadError(
-        'Terjadi kesalahan saat memuat data Pokémon. Coba lagi.',
+        context.label('Terjadi kesalahan saat memuat data Pokémon. Coba lagi.'),
         showLoading: showLoading,
       );
     }
@@ -454,11 +457,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
       callback(pokemon);
       return;
     }
-
-    _showMessage(
-      'Membuka ${PokemonLabels.formatName(pokemon.name)} '
-      '(${PokemonLabels.number(pokemon.id)}) — hubungkan ke layar detail.',
-    );
+    _showMessage(PokemonLabels.formatName(pokemon.name));
   }
 
   Future<void> _handleFavoriteToggle(PokemonSummary pokemon) async {
@@ -466,7 +465,15 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     if (!mounted) return;
     final name = PokemonLabels.formatName(pokemon.name);
     _showMessage(
-      added ? '$name ditambahkan ke Favorit.' : '$name dihapus dari Favorit.',
+      added
+          ? context.tr(
+              '$name ditambahkan ke Favorit.',
+              '$name added to Favorites.',
+            )
+          : context.tr(
+              '$name dihapus dari Favorit.',
+              '$name removed from Favorites.',
+            ),
     );
   }
 
@@ -475,7 +482,15 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     if (!mounted) return;
     final name = PokemonLabels.formatName(pokemon.name);
     _showMessage(
-      added ? '$name ditambahkan ke Koleksi.' : '$name dihapus dari Koleksi.',
+      added
+          ? context.tr(
+              '$name ditambahkan ke Koleksi.',
+              '$name added to Collection.',
+            )
+          : context.tr(
+              '$name dihapus dari Koleksi.',
+              '$name removed from Collection.',
+            ),
     );
   }
 
@@ -484,7 +499,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     if (messenger == null) return;
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: Text(context.label(message))));
   }
 
   int _gridColumnCount(double width) {
@@ -539,7 +554,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
 
   Widget _buildFilterButton() {
     return Tooltip(
-      message: 'Filter & Urutkan',
+      message: context.label('Filter & Urutkan'),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -581,22 +596,29 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
 
     final parts = <String>[];
     if (_selectedType != null) {
-      parts.add('Tipe: ${PokemonLabels.type(_selectedType!)}');
+      parts.add(
+        context.tr('Tipe: ', 'Type: ') +
+            context.label(PokemonLabels.type(_selectedType!)),
+      );
     }
     if (_selectedGeneration != null) {
       parts.add(_selectedGeneration!.label);
     }
     if (_sortOption != PokemonSortOption.numberAsc) {
-      parts.add('Urut: ${_sortOption.shortLabel}');
+      parts.add(
+        context.tr('Urut: ', 'Sort: ') + context.label(_sortOption.shortLabel),
+      );
     }
     if (_searchQuery.isNotEmpty) {
-      parts.add('Cari: "$_searchQuery"');
+      parts.add('${context.tr('Cari: ', 'Search: ')}"$_searchQuery"');
     }
 
     final totalCount = _isDefaultBrowseMode
         ? _displayedPokemon.length
         : _filteredAllItems.length;
-    final countLabel = _isLoading ? '' : ' • $totalCount hasil';
+    final countLabel = _isLoading
+        ? ''
+        : context.tr(' • $totalCount hasil', ' • $totalCount results');
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
@@ -628,13 +650,13 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
 
   Widget _buildContent() {
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 12),
-            Text('Memuat daftar Pokémon...'),
+            Text(context.label('Memuat daftar Pokémon...')),
           ],
         ),
       );
@@ -643,9 +665,9 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     if (_errorMessage != null) {
       return _buildMessageState(
         icon: Icons.wifi_off_rounded,
-        title: 'Gagal Memuat Data',
-        subtitle: _errorMessage!,
-        actionLabel: 'Coba Lagi',
+        title: context.label('Gagal Memuat Data'),
+        subtitle: context.label(_errorMessage!),
+        actionLabel: context.label('Coba Lagi'),
         onAction: () =>
             _loadForCurrentMode(forceReloadBrowse: _isDefaultBrowseMode),
       );
@@ -655,13 +677,15 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
       final hasFilterOrSearch = !_isDefaultBrowseMode;
       return _buildMessageState(
         icon: Icons.search_off_rounded,
-        title: 'Pokémon tidak ditemukan',
+        title: context.label('Pokémon tidak ditemukan'),
         subtitle: hasFilterOrSearch
-            ? 'Coba kata kunci lain atau ubah filter yang dipilih.'
-            : 'Belum ada data Pokémon yang tersedia saat ini.',
+            ? context.label(
+                'Coba kata kunci lain atau ubah filter yang dipilih.',
+              )
+            : context.label('Belum ada data Pokémon yang tersedia saat ini.'),
         actionLabel: hasFilterOrSearch
-            ? 'Reset Pencarian & Filter'
-            : 'Coba Lagi',
+            ? context.label('Reset Pencarian & Filter')
+            : context.label('Coba Lagi'),
         onAction: hasFilterOrSearch
             ? _resetFilters
             : () => _loadForCurrentMode(forceReloadBrowse: true),
@@ -736,7 +760,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
         child: Column(
           children: [
             Text(
-              _loadMoreErrorMessage!,
+              context.label(_loadMoreErrorMessage!),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: Theme.of(context).colorScheme.error),
@@ -745,7 +769,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
             OutlinedButton.icon(
               onPressed: _loadMore,
               icon: const Icon(Icons.refresh),
-              label: const Text('Coba Lagi'),
+              label: Text(context.label('Coba Lagi')),
             ),
           ],
         ),
@@ -759,7 +783,10 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         child: Text(
-          'Semua Pokémon sudah ditampilkan (${_displayedPokemon.length})',
+          context.tr(
+            'Semua Pokémon sudah ditampilkan (${_displayedPokemon.length})',
+            'All Pokémon shown (${_displayedPokemon.length})',
+          ),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),

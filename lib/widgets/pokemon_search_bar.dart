@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app_language.dart';
+
 /// Kolom pencarian Pokémon berdasarkan nama atau nomor Pokédex.
 class PokemonSearchBar extends StatelessWidget {
   const PokemonSearchBar({
@@ -24,14 +26,14 @@ class PokemonSearchBar extends StatelessWidget {
 
         return SearchBar(
           controller: controller,
-          hintText: hintText,
+          hintText: context.label(hintText),
           leading: const Icon(Icons.search),
           trailing: [
             if (hasText)
               IconButton(
                 onPressed: onClear,
                 icon: const Icon(Icons.close),
-                tooltip: 'Hapus pencarian',
+                tooltip: context.label('Hapus pencarian'),
               ),
           ],
           onChanged: onChanged,

@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../app_language.dart';
+
 import '../models/pokemon_summary.dart';
 import '../services/poke_api_service.dart';
 import '../theme/app_theme.dart';
@@ -77,8 +79,10 @@ class _QuizScreenState extends State<QuizScreen> {
       if (!mounted) return;
       if (_allSpecies.length < _totalQuestions) {
         setState(() {
-          _errorMessage =
-              "Data belum cukup untuk membuat $_totalQuestions soal.";
+          _errorMessage = context.tr(
+            "Data belum cukup untuk membuat $_totalQuestions soal.",
+            'Not enough data for $_totalQuestions questions.',
+          );
           _stage = _QuizStage.error;
         });
         return;
@@ -141,17 +145,17 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tebak Siluet')),
+      appBar: AppBar(title: Text(context.label('Tebak Siluet'))),
       body: SafeArea(
         child: switch (_stage) {
           _QuizStage.start => _buildStartView(),
-          _QuizStage.loading => const Center(
+          _QuizStage.loading => Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 CircularProgressIndicator(),
                 SizedBox(height: 12),
-                Text('Menyiapkan 10 soal kuis...'),
+                Text(context.label('Menyiapkan 10 soal kuis...')),
               ],
             ),
           ),
@@ -164,14 +168,14 @@ class _QuizScreenState extends State<QuizScreen> {
                   const Icon(Icons.error_outline, size: 48, color: Colors.red),
                   const SizedBox(height: 12),
                   Text(
-                    _errorMessage ?? 'Terjadi kesalahan.',
+                    context.label(_errorMessage ?? 'Terjadi kesalahan.'),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
                     onPressed: _startQuiz,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Coba lagi'),
+                    label: Text(context.label('Coba lagi')),
                   ),
                 ],
               ),
@@ -223,8 +227,8 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Siapa Pokémon Ini?',
+              Text(
+                context.label('Siapa Pokémon Ini?'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppTheme.displayFont,
@@ -234,8 +238,10 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Tebak 10 siluet Pokémon secara acak. Pilih satu nama yang benar dari 4 pilihan.',
+              Text(
+                context.label(
+                  'Tebak 10 siluet Pokémon secara acak. Pilih satu nama yang benar dari 4 pilihan.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
               ),
@@ -245,7 +251,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 height: 48,
                 child: ElevatedButton(
                   onPressed: _startQuiz,
-                  child: const Text('Mulai Kuis'),
+                  child: Text(context.label('Mulai Kuis')),
                 ),
               ),
             ],
@@ -268,7 +274,10 @@ class _QuizScreenState extends State<QuizScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Soal ${_currentIndex + 1} / ${_questions.length}',
+                context.tr(
+                  'Soal ${_currentIndex + 1} / ${_questions.length}',
+                  'Question ${_currentIndex + 1} / ${_questions.length}',
+                ),
                 style: const TextStyle(
                   fontFamily: AppTheme.monoFont,
                   fontSize: 13,
@@ -286,7 +295,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  'Skor: $_correctCount',
+                  context.tr('Skor: $_correctCount', 'Score: $_correctCount'),
                   style: const TextStyle(
                     fontFamily: AppTheme.monoFont,
                     fontSize: 13,
@@ -381,8 +390,8 @@ class _QuizScreenState extends State<QuizScreen> {
                 onPressed: _nextQuestion,
                 child: Text(
                   _currentIndex + 1 < _questions.length
-                      ? 'Soal Berikutnya'
-                      : 'Lihat Hasil',
+                      ? context.label('Soal Berikutnya')
+                      : context.label('Lihat Hasil'),
                 ),
               ),
             ),
@@ -413,8 +422,8 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Kuis Selesai!',
+                Text(
+                  context.label('Kuis Selesai!'),
                   style: TextStyle(
                     fontFamily: AppTheme.displayFont,
                     fontSize: 24,
@@ -432,8 +441,8 @@ class _QuizScreenState extends State<QuizScreen> {
                     color: AppTheme.primary,
                   ),
                 ),
-                const Text(
-                  'Akurasi',
+                Text(
+                  context.label('Akurasi'),
                   style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 20),
@@ -441,12 +450,12 @@ class _QuizScreenState extends State<QuizScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _ResultStat(
-                      label: 'Benar',
+                      label: context.label('Benar'),
                       value: '$_correctCount',
                       color: AppQuizColors.correctBorder,
                     ),
                     _ResultStat(
-                      label: 'Salah',
+                      label: context.label('Salah'),
                       value: '$wrongCount',
                       color: AppQuizColors.wrongBorder,
                     ),
@@ -458,7 +467,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   height: 48,
                   child: ElevatedButton(
                     onPressed: _startQuiz,
-                    child: const Text('Main Lagi'),
+                    child: Text(context.label('Main Lagi')),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -467,7 +476,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   height: 48,
                   child: OutlinedButton(
                     onPressed: widget.onOpenMondex,
-                    child: const Text('Kembali ke Mondéx'),
+                    child: Text(context.label('Kembali ke Mondéx')),
                   ),
                 ),
               ],

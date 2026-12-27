@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app_language.dart';
+
 /// Rentang nomor Pokédex untuk setiap generasi (Gen I – Gen IX).
 enum PokemonGeneration {
   gen1(label: 'Gen I · Kanto', startId: 1, endId: 151),
@@ -233,7 +235,7 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
           runSpacing: spacing,
           children: options.map((generation) {
             final isSelected = _selectedGeneration == generation;
-            final label = generation?.label ?? 'Semua Gen';
+            final label = generation?.label ?? context.label('Semua Gen');
 
             return SizedBox(
               width: itemWidth,
@@ -324,7 +326,7 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
             children: [
               Expanded(
                 child: Text(
-                  option.label,
+                  context.label(option.label),
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.3,
@@ -393,8 +395,8 @@ class _PokemonFilterSheetState extends State<PokemonFilterSheet> {
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
-              child: const Text(
-                'Terapkan Filter',
+              child: Text(
+                context.label('Terapkan Filter'),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,

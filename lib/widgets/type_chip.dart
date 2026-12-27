@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app_language.dart';
+
 import '../utils/pokemon_labels.dart';
 import '../utils/type_colors.dart';
 
@@ -17,7 +19,7 @@ class TypeChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: ShapeDecoration(color: bgColor, shape: const StadiumBorder()),
       child: Text(
-        PokemonLabels.type(type),
+        context.label(PokemonLabels.type(type)),
         style: Theme.of(context).textTheme.labelMedium
             ?.copyWith(fontWeight: FontWeight.w700, color: textColor),
       ),

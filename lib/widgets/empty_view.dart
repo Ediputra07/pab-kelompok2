@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app_language.dart';
+
 class EmptyView extends StatelessWidget {
   final String message;
 
@@ -15,7 +17,7 @@ class EmptyView extends StatelessWidget {
           children: [
             const Icon(Icons.inbox_outlined, size: 48, color: Colors.grey),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
+            Text(context.label(message), textAlign: TextAlign.center),
           ],
         ),
       ),

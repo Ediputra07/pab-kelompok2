@@ -1,4 +1,9 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+
+import 'app_language.dart';
+
 import 'package:provider/provider.dart';
 
 import 'models/pokemon_summary.dart';
@@ -42,9 +47,37 @@ class _MyAppState extends State<MyApp> {
   late final CollectionProvider _collectionProvider;
   late final bool _ownsCollectionProvider;
 
+  String _languageCode = 'id';
+  static const _languageKey = 'mondex_language';
+
+  Future<void> _restoreLanguage() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_languageKey);
+      if (mounted && saved == 'en') setState(() => _languageCode = 'en');
+    } on Exception {
+      // Gunakan bahasa Indonesia jika preferensi tidak bisa dibaca.
+    }
+  }
+
+  Future<void> _changeLanguage(String code) async {
+    if (code == _languageCode) return;
+    setState(() => _languageCode = code);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (await prefs.setString(_languageKey, code)) return;
+    } on Exception {
+      // Bahasa tetap aktif untuk sesi ini.
+    }
+    if (mounted) {
+      debugPrint('Gagal menyimpan bahasa aplikasi.');
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _restoreLanguage();
     _ownsApiService = widget.apiService == null;
     _apiService = widget.apiService ?? PokeApiService();
     _ownsTeamProvider = widget.teamProvider == null;
@@ -77,11 +110,18 @@ class _MyAppState extends State<MyApp> {
           value: _collectionProvider,
         ),
       ],
-      child: MaterialApp(
-        title: 'MonDex',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        home: SplashScreen(apiService: _apiService),
+      child: LanguageScope(
+        code: _languageCode,
+        onChange: _changeLanguage,
+        child: MaterialApp(
+          locale: Locale(_languageCode),
+          supportedLocales: const [Locale('id'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          title: 'MonDex',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          home: SplashScreen(apiService: _apiService),
+        ),
       ),
     );
   }
@@ -148,18 +188,20 @@ class _MainNavigationState extends State<MainNavigation>
       final shouldLeave = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Tinggalkan Kuis?'),
-          content: const Text(
-            'Progres kuis saat ini akan hilang. Yakin mau meninggalkan kuis?',
+          title: Text(context.label('Tinggalkan Kuis?')),
+          content: Text(
+            context.label(
+              'Progres kuis saat ini akan hilang. Yakin mau meninggalkan kuis?',
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Batal'),
+              child: Text(context.label('Batal')),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Ya, Tinggalkan'),
+              child: Text(context.label('Ya, Tinggalkan')),
             ),
           ],
         ),
@@ -225,11 +267,11 @@ class _MainNavigationState extends State<MainNavigation>
         child: NavigationBar(
           selectedIndex: _currentIndex,
           onDestinationSelected: _selectTab,
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home),
-              label: 'Beranda',
+              label: context.label('Beranda'),
             ),
             NavigationDestination(
               icon: Icon(Icons.catching_pokemon_outlined),
@@ -239,12 +281,12 @@ class _MainNavigationState extends State<MainNavigation>
             NavigationDestination(
               icon: Icon(Icons.collections_bookmark_outlined),
               selectedIcon: Icon(Icons.collections_bookmark),
-              label: 'Koleksi',
+              label: context.label('Koleksi'),
             ),
             NavigationDestination(
               icon: Icon(Icons.quiz_outlined),
               selectedIcon: Icon(Icons.quiz),
-              label: 'Kuis',
+              label: context.label('Kuis'),
             ),
           ],
         ),

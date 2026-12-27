@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+
+import '../../app_language.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../models/evolution_stage.dart';
@@ -165,8 +168,8 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
         _isPlayingCry = false;
       });
       _showFloatingToast(
-        title: 'Suara gagal diputar',
-        subtitle: 'Periksa koneksi internet lalu coba lagi.',
+        title: context.label('Suara gagal diputar'),
+        subtitle: context.label('Periksa koneksi internet lalu coba lagi.'),
         tone: _ToastTone.warning,
       );
     }
@@ -179,8 +182,13 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
     if (!mounted) return;
 
     _showFloatingToast(
-      title: added ? 'Ditambahkan ke Favorit' : 'Dihapus dari Favorit',
-      subtitle: '$name ($number) · ${collectionProvider.favoriteCount} favorit',
+      title: added
+          ? context.label('Ditambahkan ke Favorit')
+          : context.label('Dihapus dari Favorit'),
+      subtitle: context.tr(
+        '$name ($number) · ${collectionProvider.favoriteCount} favorit',
+        '$name ($number) · ${collectionProvider.favoriteCount} favorites',
+      ),
       tone: added ? _ToastTone.added : _ToastTone.removed,
     );
   }
@@ -192,8 +200,13 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
     if (!mounted) return;
 
     _showFloatingToast(
-      title: added ? 'Ditambahkan ke Koleksi' : 'Dihapus dari Koleksi',
-      subtitle: '$name ($number) · ${collectionProvider.ownedCount} dimiliki',
+      title: added
+          ? context.label('Ditambahkan ke Koleksi')
+          : context.label('Dihapus dari Koleksi'),
+      subtitle: context.tr(
+        '$name ($number) · ${collectionProvider.ownedCount} dimiliki',
+        '$name ($number) · ${collectionProvider.ownedCount} owned',
+      ),
       tone: added ? _ToastTone.added : _ToastTone.removed,
     );
   }
@@ -265,14 +278,14 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
       return Column(
         children: [
           _buildHeader(context, palette, isFavorite, collectionProvider),
-          const Expanded(
+          Expanded(
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   CircularProgressIndicator(),
                   SizedBox(height: 12),
-                  Text('Memuat detail Pokémon...'),
+                  Text(context.label('Memuat detail Pokémon...')),
                 ],
               ),
             ),
@@ -300,7 +313,9 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      _errorMessage ?? 'Data detail Pokémon tidak tersedia.',
+                      context.label(
+                        _errorMessage ?? 'Data detail Pokémon tidak tersedia.',
+                      ),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(color: const Color(0xFF334155)),
@@ -309,7 +324,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                     FilledButton.icon(
                       onPressed: _loadData,
                       icon: const Icon(Icons.refresh),
-                      label: const Text('Coba Lagi'),
+                      label: Text(context.label('Coba Lagi')),
                       style: FilledButton.styleFrom(
                         backgroundColor: _activeRed,
                         minimumSize: const Size(160, 44),
@@ -388,7 +403,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _CircleHeaderButton(
-                  tooltip: 'Kembali',
+                  tooltip: context.label('Kembali'),
                   icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
                   onPressed: () {
                     _removeToast();
@@ -404,8 +419,8 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                 ),
                 _CircleHeaderButton(
                   tooltip: isFavorite
-                      ? 'Hapus dari favorit'
-                      : 'Tambahkan ke favorit',
+                      ? context.label('Hapus dari favorit')
+                      : context.label('Tambahkan ke favorit'),
                   icon: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 220),
                     transitionBuilder: (child, animation) =>
@@ -608,7 +623,7 @@ class _FloatingTopToastState extends State<_FloatingTopToast>
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                widget.subtitle,
+                                context.label(widget.subtitle),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: const Color(0xFF475569),
                                 ),
@@ -617,7 +632,7 @@ class _FloatingTopToastState extends State<_FloatingTopToast>
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Tutup notifikasi',
+                          tooltip: context.label('Tutup notifikasi'),
                           onPressed: widget.onDismiss,
                           icon: const Icon(
                             Icons.close,
@@ -698,7 +713,9 @@ class _CryButton extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  isPlaying ? 'Memutar...' : 'Putar Suara',
+                  isPlaying
+                      ? context.label('Memutar...')
+                      : context.label('Putar Suara'),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: const Color(0xFF0F172A),
                     fontWeight: FontWeight.w600,
@@ -722,7 +739,9 @@ class _BottomCollectionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const activeRed = Color(0xFFB91C1C);
-    final label = isOwned ? 'Hapus dari Koleksi' : 'Tambahkan ke Koleksi';
+    final label = isOwned
+        ? context.label('Hapus dari Koleksi')
+        : context.label('Tambahkan ke Koleksi');
 
     return SafeArea(
       top: false,
