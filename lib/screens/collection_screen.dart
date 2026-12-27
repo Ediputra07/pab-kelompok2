@@ -5,11 +5,14 @@ import '../app_language.dart';
 import 'package:provider/provider.dart';
 
 import '../models/pokemon_summary.dart';
+import '../utils/pokemon_labels.dart';
 import '../providers/collection_provider.dart';
 import '../services/poke_api_service.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/pokemon_card.dart';
+import '../widgets/pokemon_type_filter.dart';
+import '../widgets/error_view.dart';
 
 enum _CollectionFilter {
   all('Semua'),
@@ -40,6 +43,35 @@ class CollectionScreen extends StatefulWidget {
 
 class _CollectionScreenState extends State<CollectionScreen> {
   _CollectionFilter _filter = _CollectionFilter.all;
+  List<String> _types = const [];
+  Set<int>? _matches;
+  bool _loadingTypes = false;
+  bool _typeError = false;
+
+  Future<void> _selectTypes(List<String> types) async {
+    setState(() {
+      _types = types;
+      _matches = null;
+      _typeError = false;
+      _loadingTypes = types.isNotEmpty;
+    });
+    if (types.isEmpty) return;
+    try {
+      final results = await _api.fetchByTypes(types);
+      if (!mounted || types != _types) return;
+      setState(() {
+        _matches = results.map((p) => p.id).toSet();
+        _loadingTypes = false;
+      });
+    } on Exception {
+      if (!mounted || types != _types) return;
+      setState(() {
+        _typeError = true;
+        _loadingTypes = false;
+      });
+    }
+  }
+
   late final _api = widget.apiService ?? PokeApiService();
 
   // IndexedStack membuat semua tab saat aplikasi dibuka. Tunggu sampai tab ini tampil.
@@ -54,11 +86,15 @@ class _CollectionScreenState extends State<CollectionScreen> {
   @override
   Widget build(BuildContext context) {
     final collection = context.watch<CollectionProvider>();
-    final items = switch (_filter) {
+    final saved = switch (_filter) {
       _CollectionFilter.all => collection.all,
       _CollectionFilter.favorites => collection.favorites,
       _CollectionFilter.owned => collection.owned,
     };
+
+    final items = _matches == null
+        ? saved
+        : saved.where((p) => _matches!.contains(p.id)).toList();
 
     return Scaffold(
       appBar: AppBar(title: Text(context.label('Koleksi Saya'))),
@@ -107,7 +143,67 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       ],
                     ),
                   ),
-                  if (items.isEmpty)
+                  if (collection.all.isNotEmpty || _types.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: PokemonTypeFilter(
+                          selectedTypes: _types,
+                          onSelected: _selectTypes,
+                        ),
+                      ),
+                    ),
+                  if (_types.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _types
+                                    .map(
+                                      (type) => context.label(
+                                        PokemonLabels.type(type),
+                                      ),
+                                    )
+                                    .join(' + '),
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () => _selectTypes(const []),
+                              icon: const Icon(Icons.close, size: 18),
+                              label: Text(
+                                context.tr('Hapus filter', 'Clear filters'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (_loadingTypes)
+                    const SliverToBoxAdapter(child: LoadingView())
+                  else if (_typeError)
+                    SliverToBoxAdapter(
+                      child: ErrorView(
+                        message: context.tr(
+                          'Filter gagal dimuat. Periksa koneksi.',
+                          'Could not load filters. Check your connection.',
+                        ),
+                        onRetry: () => _selectTypes(_types),
+                      ),
+                    )
+                  else if (_types.isNotEmpty && items.isEmpty)
+                    SliverToBoxAdapter(
+                      child: EmptyView(
+                        message: context.tr(
+                          'Tidak ada yang cocok dengan tipe ini.',
+                          'No matches for these types.',
+                        ),
+                      ),
+                    )
+                  else if (items.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: Center(

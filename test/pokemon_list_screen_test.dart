@@ -86,6 +86,12 @@ void main() {
       await tester.tap(find.text('Terapkan Filter'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Api + Terbang'), findsOneWidget);
+      await tester.tap(find.text('Api').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Tipe: Terbang'), findsOneWidget);
+      await tester.tap(find.text('Api').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Terbang + Api'), findsOneWidget);
       final cards = tester.widgetList<PokemonCard>(find.byType(PokemonCard));
       expect(cards.map((c) => c.pokemon.id), [6]);
       await tester.tap(find.byIcon(Icons.tune));
@@ -99,7 +105,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Terapkan Filter'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Api + Terbang'), findsNothing);
+      expect(find.textContaining('Terbang + Api'), findsNothing);
       expect(
         tester
             .widgetList<PokemonCard>(find.byType(PokemonCard))
@@ -299,7 +305,9 @@ void main() {
       expect(find.text('Squirtle'), findsNothing);
       expect(find.textContaining('Tipe: Api'), findsOneWidget);
 
-      // Ganti tipe ke "Air" -> memanggil /type/water.
+      // Lepas Api, lalu pilih Air.
+      await tester.tap(find.text('Api').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Air'));
       await tester.pumpAndSettle();
 
@@ -500,6 +508,8 @@ void main() {
 
       // Pilih Api (ditahan lambat), lalu langsung pindah ke Air.
       await tester.tap(find.text('Api'));
+      await tester.pump();
+      await tester.tap(find.text('Api').first);
       await tester.pump();
       await tester.tap(find.text('Air'));
       await tester.pumpAndSettle();

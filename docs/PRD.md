@@ -10,7 +10,7 @@ Pelajar dan penggemar Pokémon dapat menemukan spesies, memeriksa detail, dan me
 | --- | --- | --- | --- |
 | F1 | Daftar | Menggulir spesies menurut nomor, 20 per halaman, tanpa duplikat. | Faisol |
 | F2 | Pencarian | Menemukan Pikachu lewat `pika`, `25`, atau `#025` dan menghapus pencarian. | Faisol |
-| F3 | Tipe | Memilih satu tipe dan mengembalikan pilihan ke Semua. | Faisol |
+| F3 | Tipe | Ketuk hingga dua tipe di Mondéx atau Koleksi. Hasil harus memiliki semua tipe terpilih. Ketuk ulang untuk melepas satu tipe atau pilih Semua untuk mereset. | Faisol |
 | F4 | Detail | Melihat ukuran, kemampuan, statistik dasar, dan evolusi dari kartu spesies. | Yoga |
 | F5 | Suara | Memutar suara yang tersedia dari Detail. | Yoga |
 | F6 | Koleksi | Mengubah Favorit dan Dimiliki secara terpisah, melihat progres Dimiliki, dan membuka koleksi setelah aplikasi ditutup tanpa jaringan. | Revan |
@@ -32,7 +32,7 @@ F1–F4 mencakup syarat tugas. Tim menguji seluruh F1–F10 sebelum pengumpulan.
 | ID | Lingkup |
 | --- | --- |
 | O1 | [Battle Guide dan perbandingan dua Pokémon](https://github.com/Ediputra07/pab-kelompok2/issues/28) |
-| O2 | Filter generasi dan urutan nomor atau nama sudah tersedia. Pemilihan beberapa tipe sekaligus masih opsional. |
+| O2 | Filter generasi dan urutan nomor atau nama di Mondéx. Pilihan tipe ketiga di baris pintasan menggantikan tipe yang dipilih pertama. |
 | O3 | Mode kuis tambahan, tingkat kesulitan, dan riwayat skor |
 | O4 | Layar pembuka berlogo MonDex |
 | O5 | Pilihan bahasa Indonesia dan Inggris, prioritas terakhir |
