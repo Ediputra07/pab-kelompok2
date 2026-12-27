@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_app/app_language.dart';
 import 'package:flutter_app/main.dart';
+import 'package:flutter_app/models/pokemon_summary.dart';
+import 'package:flutter_app/widgets/pokemon_card.dart';
 import 'package:flutter_app/services/poke_api_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -9,6 +11,37 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('label kartu berubah bersama bahasa tanpa memuat data', (
+    tester,
+  ) async {
+    Future<void> showCard(String code) => tester.pumpWidget(
+      LanguageScope(
+        code: code,
+        onChange: (_) {},
+        child: const MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 200,
+              height: 236,
+              child: PokemonCard(
+                pokemon: PokemonSummary(
+                  id: 6,
+                  name: 'charizard',
+                  primaryType: 'fire',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await showCard('id');
+    expect(find.text('Api'), findsOneWidget);
+    await showCard('en');
+    expect(find.text('Fire'), findsOneWidget);
+    expect(find.text('Api'), findsNothing);
+  });
 
   testWidgets('pilihan bahasa berlaku di tab lain dan disimpan', (
     tester,
