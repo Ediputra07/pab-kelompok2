@@ -110,19 +110,22 @@ void main() {
     expect(find.textContaining('Lemah 2×'), findsOneWidget);
     Future<void> search(String name) async {
       await tester.enterText(find.byType(TextField), name);
-      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump(const Duration(milliseconds: 280));
       await tester.pumpAndSettle();
     }
 
     await search('pikachu');
     expect(find.textContaining('Lawan tidak ditemukan'), findsOneWidget);
     await search('mud');
+    await tester.ensureVisible(find.text('Mudkip'));
     await tester.tap(find.text('Mudkip'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Pikachu → Mudkip'), findsOneWidget);
     expect(find.textContaining('Mudkip → Pikachu'), findsOneWidget);
+    expect(find.byIcon(Icons.compare_arrows_rounded), findsNWidgets(2));
+    expect(find.byIcon(Icons.catching_pokemon), findsNWidgets(2));
     expect(find.text('90'), findsWidgets);
     expect(find.text('40'), findsWidgets);
     await tester.tap(find.text('Ganti lawan'));

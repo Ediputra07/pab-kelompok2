@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../app_language.dart';
 import '../models/pokemon_summary.dart';
 import '../services/poke_api_service.dart';
 import '../utils/pokemon_labels.dart';
@@ -204,7 +205,7 @@ class _PokemonCardState extends State<PokemonCard> {
                       shape: const StadiumBorder(),
                     ),
                     child: Text(
-                      PokemonLabels.type(_primaryType!),
+                      context.label(PokemonLabels.type(_primaryType!)),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
