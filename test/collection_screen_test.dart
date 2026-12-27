@@ -35,6 +35,30 @@ void main() {
       client: MockClient((request) async {
         attempts++;
         if (offline) return http.Response('offline', 503);
+        if (request.url.queryParameters['limit'] == '150') {
+          return http.Response(
+            jsonEncode({
+              'results': [
+                {'name': 'pikachu', 'url': '/pokemon-species/25/'},
+              ],
+            }),
+            200,
+          );
+        }
+        if (request.url.path.contains('/type/')) {
+          final ids = request.url.path.endsWith('/water') ? [7, 25] : [25];
+          return http.Response(
+            jsonEncode({
+              'pokemon': [
+                for (final id in ids)
+                  {
+                    'pokemon': {'name': 'test', 'url': '/pokemon/$id/'},
+                  },
+              ],
+            }),
+            200,
+          );
+        }
         return http.Response(jsonEncode({'count': 150, 'results': []}), 200);
       }),
     );
@@ -55,6 +79,25 @@ void main() {
       ),
     );
   }
+
+  testWidgets('dua tipe di koleksi bisa dipilih dan dilepas langsung', (
+    tester,
+  ) async {
+    await collection.toggleOwned(pikachu);
+    await collection.toggleFavorite(squirtle);
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Air').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Listrik').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Air + Listrik'), findsOneWidget);
+    expect(find.text('Pikachu'), findsOneWidget);
+    expect(find.text('Squirtle'), findsNothing);
+    await tester.tap(find.text('Listrik').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Squirtle'), findsOneWidget);
+  });
 
   testWidgets('progres memakai jumlah dari halaman yang sudah dimuat', (
     tester,
