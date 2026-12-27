@@ -4,16 +4,16 @@
 
 Ensiklopedia Pokémon untuk Android dengan antarmuka berbahasa Indonesia. Cari spesies berdasarkan nama atau nomor, lihat evolusinya, lalu simpan ke koleksi di HP.
 
-**[Unduh APK Android](https://github.com/Ediputra07/pab-kelompok2/releases/download/v1.0.0-beta.2/MonDex-v1.0.0-beta.2.apk)** · [Semua rilis](https://github.com/Ediputra07/pab-kelompok2/releases) · [Panduan instalasi](docs/RELEASE.md) · [Laporkan bug](https://github.com/Ediputra07/pab-kelompok2/issues/new?template=bug.yml)
+**[Unduh APK Android](https://github.com/Ediputra07/pab-kelompok2/releases/download/v1.0.0-beta.3/MonDex-v1.0.0-beta.3.apk)** · [Semua rilis](https://github.com/Ediputra07/pab-kelompok2/releases) · [Panduan instalasi](docs/RELEASE.md) · [Laporkan bug](https://github.com/Ediputra07/pab-kelompok2/issues/new?template=bug.yml)
 
-## Android beta 2
+## Android beta 3
 
-[Versi 1.0.0-beta.2](https://github.com/Ediputra07/pab-kelompok2/releases/tag/v1.0.0-beta.2) · Build 3 · [SHA-256](https://github.com/Ediputra07/pab-kelompok2/releases/download/v1.0.0-beta.2/MonDex-v1.0.0-beta.2.apk.sha256)
+[Versi 1.0.0-beta.3](https://github.com/Ediputra07/pab-kelompok2/releases/tag/v1.0.0-beta.3) · Build 4 · [SHA-256](https://github.com/Ediputra07/pab-kelompok2/releases/download/v1.0.0-beta.3/MonDex-v1.0.0-beta.3.apk.sha256)
 
-Sebelum menerbitkan APK, GitHub Actions kini memeriksa sertifikat penandatanganan, versi aplikasi, dan izin internet. [Lihat perubahan sejak beta 1](https://github.com/Ediputra07/pab-kelompok2/compare/v1.0.0-beta.1...v1.0.0-beta.2).
+Beta 3 memulihkan entri Favorit dan Dimiliki yang masih valid saat sebagian data lokal rusak. Entri dengan nomor sama hanya tampil sekali. [Lihat perubahan sejak beta 2](https://github.com/Ediputra07/pab-kelompok2/compare/v1.0.0-beta.2...v1.0.0-beta.3).
 
 > [!NOTE]
-> Jika memakai APK beta 1 dari GitHub Releases, pasang beta 2 langsung di atas versi lama. Jika Android menolak pembaruan, [periksa sertifikat](docs/RELEASE.md#verifikasi-sertifikat). Menghapus aplikasi akan menghapus koleksi lokal.
+> Jika memakai APK beta 1 atau beta 2 dari GitHub Releases, pasang beta 3 langsung di atas versi lama. Jika Android menolak pembaruan, [periksa sertifikat](docs/RELEASE.md#verifikasi-sertifikat). Menghapus aplikasi akan menghapus koleksi lokal.
 
 ## Tampilan aplikasi
 
