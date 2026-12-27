@@ -1,16 +1,14 @@
-## Apa yang diubah
--
+## Ringkasan
 
-## Issue / tugas terkait
--
+<!-- Jelaskan perubahan, alasan, issue terkait, dan dependensi baru jika ada. -->
 
-## Cara mengetes
-1.
+## Verifikasi
 
-## Screenshot (jika ada perubahan UI)
+<!-- Tulis perintah atau langkah uji beserta hasilnya. Lampirkan tangkapan layar untuk perubahan UI. -->
 
 ## Checklist
-- [ ] Jalan di HP/emulator Android
-- [ ] Loading, error, dan data kosong ditangani
-- [ ] Tidak ada API key / data pribadi asli
-- [ ] Dependency baru (jika ada) disebutkan di atas
+
+- [ ] Perubahan hanya mencakup satu tugas dan siap ditinjau.
+- [ ] Format, analisis, dan tes yang relevan lulus.
+- [ ] Perubahan aplikasi sudah diuji di Android, termasuk kondisi memuat, gagal, dan kosong jika relevan.
+- [ ] Dokumentasi terkait sudah sesuai. Kunci API, kredensial, dan data pribadi tetap di luar repo.

@@ -1,53 +1,51 @@
 # Uji penerimaan Android
 
-[Issue #46](../../issues/46) · [Kriteria di PRD](PRD.md#kriteria-selesai)
+[Issue #46](https://github.com/Ediputra07/pab-kelompok2/issues/46) · [Kriteria selesai](PRD.md#kriteria-selesai) · [Panduan instalasi](RELEASE.md)
 
-**Status awal: belum diuji di HP.** Gunakan satu APK dari `main` yang sudah memuat #6 untuk kedua HP. Tes otomatis dan emulator dicatat terpisah dari hasil dua HP fisik.
+**Menunggu hasil dua HP fisik.** Gunakan APK yang sama di kedua HP. Catat hasil tes otomatis dan emulator secara terpisah.
 
 ## Persiapan
 
-1. Buka **Actions → Flutter CI** di GitHub. Pilih run `main` yang hijau, unduh artefak `apk-<SHA>`, lalu ekstrak `app-release.apk`. Salin tautan run dan SHA commit ke tabel.
-2. Pasang APK yang sama di kedua HP. Gunakan data uji, catat jumlah Dimiliki dan Favorit sebelum mulai. Jangan hapus data aplikasi saat menguji penyimpanan.
-3. Aktifkan internet dan volume media untuk uji daring. Jalankan uji mode pesawat terakhir. Hindari nomor seri, akun pribadi dan notifikasi pribadi pada bukti uji.
+1. Unduh APK beserta SHA-256 dari [GitHub Releases](https://github.com/Ediputra07/pab-kelompok2/releases). Cocokkan checksum dan catat sumber APK. Untuk build internal, gunakan tautan run dan artefak yang sama.
+2. Catat jumlah Dimiliki serta Favorit sebelum mulai. Gunakan data uji, aktifkan internet dan volume media, lalu buka Beranda.
+3. Jalankan semua kasus pada kedua HP. Isi setiap kolom dengan **Lulus**, **Gagal #issue**, atau **Terhalang** beserta alasannya. Tanda — berarti belum ada hasil.
 
 | Catatan | HP A | HP B |
-|---|---|---|
+| --- | --- | --- |
 | Model dan versi Android | — | — |
 | Tanggal dan penguji | — | — |
-| Link CI dan SHA commit | — | — |
-| Versi aplikasi + nomor build | — | — |
-| Hasil akhir dan link bukti | — | — |
+| Tautan APK, SHA commit, dan SHA-256 APK | — | — |
+| Versi dan nomor build | — | — |
+| Hasil akhir dan bukti | — | — |
 
-## Checklist fitur
-
-Ganti tanda **—** dengan **Lulus**, **Gagal #nomor-bug**, atau **Terhalang** disertai alasannya. Jalankan setiap baris pada kedua HP. Mulai dari Beranda untuk menguji perubahan angka di akhir.
+## Kasus uji
 
 | ID | Langkah dan hasil yang diharapkan | HP A | HP B |
-|---|---|:---:|:---:|
-| F1 | Buka Mondéx dan gulir sampai melewati #100. Nomor bertambah berurutan, tanpa duplikat atau macet di #040. Kembali ke atas. | — | — |
-| F2 | Cari `pika`, `25`, dan `#025` satu per satu. Pikachu muncul. Cari `zzzzzz` untuk memeriksa pesan kosong, lalu hapus pencarian. Daftar awal kembali. | — | — |
-| F3 | Pilih Api lalu Air. Hasil mengikuti tipe aktif. Pilih Semua untuk kembali ke daftar awal. | — | — |
-| F4 | Buka Detail Pikachu dari daftar. Periksa gambar, nomor, tipe, tinggi, berat, kemampuan, enam statistik, dan evolusi. Ketuk Raichu lalu kembali. | — | — |
-| F5 | Ketuk Putar Suara di Detail. Suara terdengar dan tombol bisa dipakai lagi setelah selesai. Kembali saat suara diputar dan cek suara berhenti. | — | — |
-| F6 | Pilih satu Pokémon baru di Detail lalu tandai Favorit dan Dimiliki. Satu kartu di Semua muncul juga di Favorit dan Dimiliki. Progres bertambah satu. Buka Detail dari Koleksi, hapus Favorit, lalu cek Dimiliki tetap ada. Tambahkan hingga tujuh Pokémon untuk memeriksa batas lama. | — | — |
-| F7 | Periksa sapaan, rekomendasi dan pintasan cari. Bandingkan jumlah Dimiliki dan Favorit dengan Koleksi setelah perubahan. Buka Detail dari kartu rekomendasi dan kartu favorit. | — | — |
-| F8 | Ketuk Mulai Kuis. Jawab 10 soal. Setiap siluet punya 4 pilihan dan terbuka setelah dipilih. Jawaban kedua pada soal yang sama tidak mengubah skor. Jumlah benar + salah = 10, akurasi = jumlah benar × 10%. Main Lagi mereset skor. | — | — |
-| F9 | Di daftar, ketuk sekali untuk Detail. Ketuk dua kali untuk menambah atau menghapus Favorit. Tekan lama untuk mengubah Dimiliki. Periksa ikon setelah menggulir dan berganti tab. | — | — |
-| F10 | Periksa keempat label tab, judul layar, tipe, statistik, dan pesan gagal. Contoh: Listrik, Kecepatan, Koleksi, Coba lagi. Nama Pokémon dan deskripsi spesies mengikuti pengecualian PRD. | — | — |
-| Offline | Catat satu favorit dan satu spesies dimiliki. Tutup aplikasi sepenuhnya, aktifkan mode pesawat dan matikan Wi-Fi, lalu buka lagi. Koleksi lokal tetap terlihat meski total spesies gagal dimuat. Buka data baru, periksa pesan error, sambungkan internet, lalu ketuk Coba lagi. Data tampil tanpa duplikat. | — | — |
+| --- | --- | :---: | :---: |
+| F1 | Gulir Mondéx melewati #100. Nomor berurutan tanpa duplikat. Halaman berikutnya tetap dimuat setelah #040. | — | — |
+| F2 | Cari `pika`, `25`, dan `#025` bergantian. Pikachu muncul. Cari `zzzzzz` untuk melihat hasil kosong, lalu hapus kueri. Daftar awal kembali. | — | — |
+| F3 | Pilih Api, Air, lalu Semua. Hasil mengikuti tipe aktif. Coba Gen I dengan nama A–Z dan periksa urutannya. Hapus filter. | — | — |
+| F4 | Periksa gambar, nomor, tipe, ukuran, kemampuan, enam statistik, dan evolusi Pikachu. Ketuk Raichu lalu kembali. | — | — |
+| F5 | Ketuk Putar Suara. Putar ulang setelah selesai. Kembali saat suara diputar dan pastikan suara berhenti. | — | — |
+| F6 | Tandai satu spesies baru sebagai Favorit dan Dimiliki. Tab Semua menampilkan satu kartu, progres naik satu. Hapus Favorit dan cek Dimiliki tetap aktif. Simpan tujuh spesies untuk menguji batas lama. | — | — |
+| F7 | Buka pencarian dari Beranda, lalu Detail dari rekomendasi dan favorit. Cocokkan angka Beranda dengan Koleksi setelah perubahan. | — | — |
+| F8 | Jawab 10 siluet dengan empat pilihan. Gambar terbuka setelah dijawab. Ketukan kedua tidak mengubah nilai. Benar + salah = 10, akurasi = jumlah benar × 10%. Main Lagi mereset skor. | — | — |
+| F9 | Ketuk kartu untuk Detail, ketuk dua kali untuk Favorit, tekan lama untuk Dimiliki. Periksa ikon setelah menggulir dan berpindah tab. | — | — |
+| F10 | Periksa bahasa pada empat tab, judul, tipe, statistik, dan pesan gagal. Contohnya Listrik, Kecepatan, Koleksi, dan Coba lagi. Lihat pengecualian di [PRD](PRD.md). | — | — |
+| Luring | Catat satu Favorit dan satu Dimiliki. Tutup aplikasi, aktifkan mode pesawat dan matikan Wi-Fi. Buka kembali Koleksi. Keduanya tetap ada. Buka data baru, sambungkan jaringan, lalu ketuk Coba lagi. Data tampil tanpa duplikat. | — | — |
 
-## Jika ada bug
+## Pelaporan dan uji ulang
 
-Buat [issue Bug](../../issues/new?template=bug.yml) untuk setiap masalah yang berbeda. Cantumkan ID fitur, versi APK, perangkat, langkah mengulang, hasil yang diharapkan dan yang terjadi, serta bukti. Tautkan issue di kolom HP yang gagal. Setelah perbaikan masuk, catat SHA baru dan ulangi kasus terkait di kedua HP.
+Buat [laporan bug](https://github.com/Ediputra07/pab-kelompok2/issues/new?template=bug.yml) per masalah. Sertakan ID fitur, versi APK, perangkat, langkah reproduksi, hasil yang diharapkan dan aktual, serta bukti tanpa informasi pribadi. Ulangi kasus terkait di kedua HP setelah perbaikan.
 
-| Fitur / issue | Perangkat | SHA yang diuji ulang | Hasil dan bukti |
-|---|---|---|---|
+| Fitur dan issue | Perangkat | SHA baru | Hasil dan bukti |
+| --- | --- | --- | --- |
 | — | — | — | — |
 
-## Keputusan sebelum merekam
+## Persetujuan demo
 
-- [ ] Kedua kolom lulus untuk F1–F10 dan mode pesawat pada APK kandidat yang sama.
-- [ ] Semua tab, tombol dan navigasi yang akan direkam bekerja. Bug yang menghambat demo sudah diuji ulang.
-- [ ] Format, analisis, tes dan build APK lulus di `main`. Tim sudah mencatat versi APK untuk video #47.
+- [ ] Kedua HP lulus F1–F10 dan uji luring dengan APK kandidat yang sama.
+- [ ] Tim telah menguji ulang bug yang menghambat navigasi, tombol, atau rekaman.
+- [ ] Format, analisis, tes, dan build APK lulus untuk commit yang diuji.
 
-Jika ketiganya terpenuhi, laporkan tautan checklist ke #46 dan lanjutkan rekaman. [Kembali ke README](../README.md).
+Tautkan hasil ke #46 dan catat versi APK di [issue demo #47](https://github.com/Ediputra07/pab-kelompok2/issues/47).

@@ -13,6 +13,42 @@ void main() {
   PokemonSummary sample(int id) => PokemonSummary(id: id, name: 'pokemon-$id');
 
   group('CollectionProvider', () {
+    test('abaikan nilai preferensi lama yang bukan teks JSON', () async {
+      SharedPreferences.setMockInitialValues({
+        'collection_owned': 1,
+        'collection_favorites':
+            '[{"id":0,"name":"kosong"},{"id":7,"name":"  "},'
+            '{"id":25,"name":"pokemon-25"}]',
+      });
+
+      final provider = CollectionProvider();
+      await provider.loadCollection();
+
+      expect(provider.isLoaded, isTrue);
+      expect(provider.owned, isEmpty);
+      expect(provider.favorites, [sample(25)]);
+    });
+
+    test('tetap memuat koleksi saat struktur data lokal keliru', () async {
+      SharedPreferences.setMockInitialValues({
+        'collection_owned': '{"id":25}',
+        'collection_favorites':
+            '[null,{"id":1,"name":"pokemon-1"},{"id":"7"},'
+            '{"id":1,"name":"pokemon-1"},{"id":25,"name":"pokemon-25"}]',
+      });
+
+      final provider = CollectionProvider();
+      await provider.loadCollection();
+
+      expect(provider.isLoaded, isTrue);
+      expect(provider.owned, isEmpty);
+      expect(provider.favorites, [sample(1), sample(25)]);
+      await provider.toggleFavorite(sample(7));
+      final reloaded = CollectionProvider();
+      await reloaded.loadCollection();
+      expect(reloaded.favorites, [sample(1), sample(25), sample(7)]);
+    });
+
     test('mulai kosong saat belum ada data tersimpan', () async {
       final provider = CollectionProvider();
       await provider.loadCollection();

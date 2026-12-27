@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Laporkan kerentanan secara privat
+    url: https://github.com/Ediputra07/pab-kelompok2/security/advisories/new
+    about: Gunakan jalur ini untuk celah keamanan atau kredensial yang terekspos.
