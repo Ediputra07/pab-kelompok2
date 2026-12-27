@@ -5,7 +5,11 @@ import '../utils/id_from_url.dart';
 
 /// Data ringkas untuk satu item di layar list dan hasil pencarian.
 class PokemonSummary {
-  const PokemonSummary({required this.id, required this.name});
+  const PokemonSummary({
+    required this.id,
+    required this.name,
+    this.primaryType,
+  });
 
   /// Dari item `results` endpoint list: `{"name": ..., "url": ...}`.
   factory PokemonSummary.fromJson(Map<String, dynamic> json) {
@@ -17,7 +21,11 @@ class PokemonSummary {
 
   /// Dari penyimpanan lokal (`SharedPreferences`): `{"id": ..., "name": ...}`.
   factory PokemonSummary.fromLocalJson(Map<String, dynamic> json) {
-    return PokemonSummary(id: json['id'] as int, name: json['name'] as String);
+    return PokemonSummary(
+      id: json['id'] as int,
+      name: json['name'] as String,
+      primaryType: json['primaryType'] as String?,
+    );
   }
 
   /// Pulihkan entri valid dari penyimpanan lama tanpa menggandakan ID.
@@ -47,11 +55,16 @@ class PokemonSummary {
 
   final int id;
   final String name;
+  final String? primaryType;
 
   String get imageUrl => ApiConstants.artworkUrl(id);
 
   /// Untuk disimpan ke penyimpanan lokal (`SharedPreferences`).
-  Map<String, dynamic> toLocalJson() => {'id': id, 'name': name};
+  Map<String, dynamic> toLocalJson() => {
+    'id': id,
+    'name': name,
+    if (primaryType != null) 'primaryType': primaryType,
+  };
 
   @override
   bool operator ==(Object other) =>

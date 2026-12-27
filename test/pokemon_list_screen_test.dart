@@ -683,7 +683,7 @@ void main() {
         // Scroll ke bawah untuk memastikan pagination memunculkan #001 di akhir.
         await tester.drag(
           find.byType(CustomScrollView),
-          const Offset(0, -1800),
+          const Offset(0, -2400),
         );
         await tester.pumpAndSettle();
         expect(find.text('#001'), findsOneWidget);
@@ -930,7 +930,7 @@ void main() {
 
         await tester.drag(
           find.byType(CustomScrollView),
-          const Offset(0, -1800),
+          const Offset(0, -2400),
         );
         await tester.pumpAndSettle();
 

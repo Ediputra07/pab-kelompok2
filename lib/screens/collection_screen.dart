@@ -80,6 +80,15 @@ class _CollectionScreenState extends State<CollectionScreen> {
                         const SizedBox(height: 16),
                         SegmentedButton<_CollectionFilter>(
                           showSelectedIcon: false,
+                          style: SegmentedButton.styleFrom(
+                            selectedBackgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
+                            selectedForegroundColor: Colors.white,
+                            backgroundColor: Colors.white,
+                            foregroundColor: const Color(0xFF1E293B),
+                            side: const BorderSide(color: Color(0xFFE2E8F0)),
+                          ),
                           segments: [
                             for (final filter in _CollectionFilter.values)
                               ButtonSegment(
@@ -125,7 +134,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                         gridDelegate:
                             const SliverGridDelegateWithMaxCrossAxisExtent(
                               maxCrossAxisExtent: 240,
-                              mainAxisExtent: 208,
+                              mainAxisExtent: 236,
                               crossAxisSpacing: 12,
                               mainAxisSpacing: 12,
                             ),
