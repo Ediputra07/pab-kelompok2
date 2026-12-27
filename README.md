@@ -1,5 +1,7 @@
 # MonDex
 
+[**Unduh APK Android · beta 1**](https://github.com/Ediputra07/pab-kelompok2/releases/download/v1.0.0-beta.1/MonDex-v1.0.0-beta.1.apk) · [Semua rilis dan SHA-256](https://github.com/Ediputra07/pab-kelompok2/releases) · [Status pengujian](docs/QA.md)
+
 Ensiklopedia Pokémon berbahasa Indonesia untuk Android. Dibuat dengan Flutter, data dari [PokeAPI](https://pokeapi.co).
 
 Tugas akhir mata kuliah Pemrograman Aplikasi Bergerak, Kelompok 2, Sistem Informasi, Fakultas Teknik, Universitas Trunojoyo Madura.
@@ -60,26 +62,28 @@ flutter test
 
 ## Rilis Android
 
+Push ke `main` menghasilkan APK uji di Actions. GitHub Releases hanya diperbarui saat tag versi dikirim. Beta pertama dipakai untuk pengujian sebelum rilis stabil.
+
 Untuk instalasi dan pembaruan, unduh APK bertanda tangan dari [GitHub Releases](https://github.com/Ediputra07/pab-kelompok2/releases). Buka berkas APK di Android dan konfirmasi pemasangan. Pakai versi dengan nomor build lebih tinggi agar aplikasi bisa diperbarui tanpa menghapus data Koleksi.
 
 APK dari **Actions** memakai kunci debug. Jika Android menolak pembaruan dari APK uji lama karena tanda tangan berbeda, simpan dulu catatan Koleksi. Uninstall akan menghapus data lokal.
 
 ### Menerbitkan versi berikutnya
 
-1. Naikkan versi dan nomor build di `pubspec.yaml` melalui PR. Contoh dari `1.0.0-beta.1+2` menjadi `1.0.0-beta.2+3`.
+1. Naikkan versi dan nomor build di `pubspec.yaml` melalui PR. Contoh dari `1.0.0-beta.2+3` menjadi `1.0.0-beta.3+4`.
 2. Sesudah PR masuk ke `main`, jalankan perintah berikut dari working tree yang bersih. Pastikan versi commit yang akan diberi tag sesuai.
 
    ```bash
    git fetch origin main
    git show origin/main:pubspec.yaml | grep '^version:'
-   git tag -a v1.0.0-beta.2 origin/main -m "MonDex v1.0.0-beta.2"
-   git push origin refs/tags/v1.0.0-beta.2
+   git tag -a v1.0.0-beta.3 origin/main -m "MonDex v1.0.0-beta.3"
+   git push origin refs/tags/v1.0.0-beta.3
    ```
 
-3. [Flutter CI](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/flutter-ci.yml) memeriksa versi, menjalankan analisis dan tes, lalu membangun APK. Job rilis menandatangani ulang APK, memeriksa sertifikat, versi, label dan izin internet, lalu mengunggah APK dan SHA-256. Tag beta, alpha, atau rc menghasilkan pre-release. Untuk versi stabil gunakan pola `v1.0.0` dan naikkan nomor build lagi.
+3. [Android Release](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/android-release.yml) memeriksa versi, memanggil Flutter CI untuk analisis, tes, dan build APK. Job rilis menandatangani ulang APK, memeriksa sertifikat, versi, label dan izin internet, lalu mengunggah APK dan SHA-256. Tag beta, alpha, atau rc menghasilkan pre-release. Untuk versi stabil gunakan pola `v1.0.0` dan naikkan nomor build lagi.
 4. Di GitHub, periksa APK dan checksum dari tag yang sama. Simpan ID aplikasi dan sertifikat rilis agar Android mengenali pembaruan. Jika job gagal, periksa log sebelum mencoba ulang. Jangan memindahkan tag yang sudah diterbitkan.
 
-Environment `android-release` berisi secret `ANDROID_KEYSTORE_BASE64` dan `ANDROID_KEYSTORE_PASSWORD` serta variabel sidik jari `ANDROID_CERT_SHA256`. Alias kunci adalah `mondex`. Simpan cadangan kunci dan kata sandi di luar repo.
+Environment `android-release` hanya dapat dipakai tag `v*` dan berisi secret `ANDROID_KEYSTORE_BASE64` dan `ANDROID_KEYSTORE_PASSWORD` serta variabel sidik jari `ANDROID_CERT_SHA256`. Alias kunci adalah `mondex`. Simpan cadangan kunci dan kata sandi di luar repo.
 
 ## Mengunduh APK uji dari Actions
 
