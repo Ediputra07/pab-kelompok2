@@ -1,90 +1,43 @@
-# Catatan API — PokeAPI
+# Integrasi PokeAPI
 
-Dokumentasi resmi: https://pokeapi.co/docs/v2
+[PokeApiService](../lib/services/poke_api_service.dart) mengirim permintaan GET ke `https://pokeapi.co/api/v2` tanpa kunci API. [ApiConstants](../lib/utils/constants.dart) menentukan alamat dasar, batas waktu 15 detik, dan ukuran halaman 20 spesies. [Referensi PokeAPI v2](https://pokeapi.co/docs/v2)
 
-- Base URL: `https://pokeapi.co/api/v2`
-- Tanpa API key, hanya metode GET.
-- **Fair use:** PokeAPI meminta respons disimpan (cache) dan frekuensi request dibatasi. IP yang menyalahgunakan bisa diblokir permanen. Karena itu semua panggilan API wajib lewat `PokeApiService`, yang menyimpan setiap respons di memori.
+## Permintaan
 
-Semua URL hanya boleh ada di `lib/services/poke_api_service.dart` dan `lib/utils/constants.dart`.
+| Metode | Endpoint | Hasil |
+| --- | --- | --- |
+| `fetchPage` | `/pokemon-species?offset={offset}&limit=20` | Daftar ringkas dan jumlah spesies dari `count` |
+| `fetchSpeciesCount` | `/pokemon-species?limit=1` | Total spesies saat aplikasi belum menyimpan `count` |
+| `fetchAllSpecies` | `/pokemon-species?limit={count}` | Indeks nama dan nomor untuk pencarian, filter, dan kuis |
+| `fetchByType` | `/type/{type}` | Daftar berdasarkan nama tipe API, misalnya `fire` |
+| `fetchDetail` | `/pokemon/{id}` | Ukuran, kemampuan, tipe, statistik, gambar, dan suara |
+| `fetchSpecies` | `/pokemon-species/{id}` | Deskripsi, kategori, dan tautan evolusi |
+| `fetchEvolution` | `/evolution-chain/{id}` | Rantai evolusi dari ID pada `evolution_chain.url` |
 
-## Endpoint yang dipakai
+## Dari daftar ke detail
 
-| Kebutuhan | Endpoint | Method di service |
-|---|---|---|
-| List per halaman | `/pokemon-species?offset={o}&limit=20` | `fetchPage(offset:)` |
-| Semua nama (untuk pencarian) | `/pokemon-species?limit={count}` | `fetchAllSpecies()`, `search(query)` |
-| Filter tipe | `/type/{nama}` | `fetchByType(type)` |
-| Detail | `/pokemon/{id}` | `fetchDetail(id)` |
-| Deskripsi & info evolusi | `/pokemon-species/{id}` | `fetchSpecies(id)` |
-| Rantai evolusi | `/evolution-chain/{id}` | `fetchEvolution(url)` |
+1. Daftar memakai satu entri per spesies. `idFromUrl` membaca nomor dari `results[].url`. `ApiConstants.artworkUrl(id)` menghasilkan URL gambar tanpa permintaan detail per kartu.
+2. Pencarian mencocokkan bagian nama atau awalan nomor. `#025` dan `25` dapat menampilkan Pikachu serta nomor lain yang diawali 25. Layar daftar menunggu 450 milidetik setelah ketikan terakhir, lalu menggabungkan hasil dengan tipe, rentang nomor generasi, dan urutan yang dipilih.
+3. Untuk Pikachu, `/pokemon/25` memberikan `height = 4` desimeter dan `weight = 60` hektogram. Model menampilkan 0,4 m dan 6 kg. Suara memakai `cries.latest` dengan cadangan `cries.legacy`.
+4. `/pokemon-species/25` menyediakan deskripsi bahasa Inggris dan tautan evolusi. `EvolutionStage.fromChainJson` menelusuri `chain.evolves_to` dan mempertahankan tahap yang sama untuk cabang setingkat.
 
-### Kenapa list memakai `/pokemon-species`, bukan `/pokemon`
+## Cache dan kegagalan
 
-`/pokemon` juga berisi varian/form (Mega, Alola, dan lainnya) dengan id di atas 10000. `/pokemon-species` hanya berisi satu entri per spesies, urut nomor Pokédex, sehingga cocok untuk list utama. Id spesies sama dengan id bentuk standarnya di `/pokemon/{id}`.
+Layanan menyimpan JSON per URL selama instans aktif. Aplikasi menyimpan koleksi secara terpisah di perangkat sehingga pengguna dapat membukanya kembali saat luring.
 
-### Pencarian
+| Kondisi | Penanganan |
+| --- | --- |
+| Koneksi terputus atau waktu habis | Tampilkan pesan jaringan dan tombol coba lagi. |
+| HTTP 404 | Beri tahu pengguna bahwa data Pokémon tidak ditemukan. |
+| HTTP 429 | Minta pengguna menunggu sebelum mencoba lagi. |
+| Status HTTP lain selain 200 | Tampilkan kode kesalahan melalui `PokeApiException`. |
+| Jumlah spesies tidak valid | Hapus respons hitungan dari cache dan pertahankan koleksi lokal. |
 
-PokeAPI tidak mendukung pencarian sebagian nama (`/pokemon/pika` menghasilkan 404). Solusinya: ambil semua nama spesies sekali (sekitar 1.000 item, kecil), simpan, lalu saring di aplikasi. Jumlah spesies diambil dinamis dari field `count`, bukan ditulis tetap.
-
-## Format respons
-
-### List (`/pokemon-species?limit=2`)
-
-```json
-{
-  "count": 1025,
-  "next": "https://pokeapi.co/api/v2/pokemon-species?offset=2&limit=2",
-  "previous": null,
-  "results": [
-    { "name": "bulbasaur", "url": "https://pokeapi.co/api/v2/pokemon-species/1/" },
-    { "name": "ivysaur", "url": "https://pokeapi.co/api/v2/pokemon-species/2/" }
-  ]
-}
-```
-
-Id diambil dari ujung URL (`idFromUrl`). Gambar list dibentuk langsung dari id (`ApiConstants.artworkUrl(id)`), jadi layar list tidak perlu memanggil detail per item.
-
-### Detail (`/pokemon/25`, field yang dipakai)
-
-| Field | Isi | Catatan |
-|---|---|---|
-| `id`, `name` | 25, `pikachu` | Nama ditampilkan lewat `PokemonLabels.formatName` |
-| `height` | 4 | Desimeter → `heightM` = 0,4 m |
-| `weight` | 60 | Hektogram → `weightKg` = 6,0 kg |
-| `types[].type.name` | `electric` | Diurutkan per `slot`, label lewat `PokemonLabels.type` |
-| `stats[].base_stat`, `stats[].stat.name` | 35, `hp` | Label lewat `PokemonLabels.stat` |
-| `abilities[].ability.name`, `is_hidden` | `static`, false | |
-| `sprites.other["official-artwork"].front_default` | URL .png | Cadangan: `artworkUrl(id)` |
-| `cries.latest` / `cries.legacy` | URL .ogg | Bisa null; tombol suara disembunyikan jika null |
-
-### Spesies (`/pokemon-species/25`, field yang dipakai)
-
-| Field | Isi |
-|---|---|
-| `flavor_text_entries` (bahasa `en`) | Deskripsi; karakter `\n` dan `\f` dibersihkan |
-| `genera` (bahasa `en`) | Kategori, misalnya "Mouse Pokémon" |
-| `evolution_chain.url` | URL rantai evolusi |
-| `is_legendary`, `is_mythical`, `habitat`, `generation` | Info tambahan |
-
-### Evolusi (`/evolution-chain/10`)
-
-Bentuknya pohon: `chain.species` lalu `chain.evolves_to[]` yang bersarang. `EvolutionStage.fromChainJson` meratakannya menjadi list berurutan dengan nomor tahap (`stage`), syarat level (`minLevel`), pemicu (`trigger`), dan item. Cabang seperti Eevee tetap masuk dengan nomor tahap yang sama.
-
-## Penanganan error
-
-| Kondisi | Pesan ke pengguna (`PokeApiException.message`) |
-|---|---|
-| Tidak ada internet | Tidak ada koneksi internet. Periksa jaringanmu lalu coba lagi. |
-| Timeout 15 detik | Server terlalu lama merespons. Coba lagi. |
-| 404 | Data Pokémon tidak ditemukan. |
-| 429 | Terlalu banyak permintaan. Tunggu sebentar. |
-| Status lain | Server error (kode). Coba lagi. |
-
-## Tes cepat dari terminal
+## Verifikasi
 
 ```bash
-curl -s "https://pokeapi.co/api/v2/pokemon-species?limit=2"
-curl -s "https://pokeapi.co/api/v2/pokemon/25" | head -c 500
-curl -s "https://pokeapi.co/api/v2/evolution-chain/10" | head -c 500
+flutter test test/poke_api_test.dart
+curl -fsS 'https://pokeapi.co/api/v2/pokemon-species?limit=2'
 ```
+
+Periksa bahwa `results` memuat Bulbasaur dan Ivysaur serta `count` bernilai positif.
