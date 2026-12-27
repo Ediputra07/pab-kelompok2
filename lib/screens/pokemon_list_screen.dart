@@ -703,7 +703,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
                     crossAxisCount: columns,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    childAspectRatio: 0.85,
+                    childAspectRatio: 0.74,
                   ),
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final pokemon = _displayedPokemon[index];
