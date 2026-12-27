@@ -29,9 +29,9 @@ class PokeApiService {
   PokeApiService({http.Client? client}) : _client = client ?? http.Client();
 
   static final PokeApiService shared = PokeApiService();
-  static final Map<int, String> _primaryTypeCache = {};
+  final Map<int, String> _primaryTypeCache = {};
 
-  static String? cachedPrimaryType(int id) => _primaryTypeCache[id];
+  String? cachedPrimaryType(int id) => _primaryTypeCache[id];
 
   final http.Client _client;
   final Map<String, dynamic> _cache = {};

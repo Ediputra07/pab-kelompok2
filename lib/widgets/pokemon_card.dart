@@ -59,7 +59,7 @@ class _PokemonCardState extends State<PokemonCard> {
   void _resolvePrimaryType() {
     final known =
         widget.pokemon.primaryType ??
-        PokeApiService.cachedPrimaryType(widget.pokemon.id);
+        PokeApiService.shared.cachedPrimaryType(widget.pokemon.id);
     _primaryType = known;
     if (known == null) {
       _loadPrimaryType(widget.pokemon.id);
