@@ -5,6 +5,7 @@ import 'package:flutter_app/models/pokemon_summary.dart';
 import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_app/screens/detail/pokemon_detail_screen.dart';
 import 'package:flutter_app/services/poke_api_service.dart';
+import 'package:flutter_app/services/bgm_service.dart';
 import 'package:flutter_app/widgets/stat_bar.dart';
 import 'package:flutter_app/widgets/type_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,6 +138,16 @@ Map<String, dynamic> _evolutionChainJson() => {
   },
 };
 
+class _TestMusic implements BgmService {
+  final changes = <bool>[];
+  @override
+  Future<void> beginCry() async => changes.add(true);
+  @override
+  Future<void> endCry() async => changes.add(false);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -146,6 +157,7 @@ void main() {
     'PokemonDetailScreen menampilkan Info, Stats, Evolusi, dan suara',
     (WidgetTester tester) async {
       String? playedCryUrl;
+      final music = _TestMusic();
 
       final client = MockClient((request) async {
         final path = request.url.path;
@@ -180,13 +192,17 @@ void main() {
       await tester.pumpWidget(
         ChangeNotifierProvider<CollectionProvider>.value(
           value: collectionProvider,
-          child: MaterialApp(
-            home: PokemonDetailScreen(
-              pokemon: const PokemonSummary(id: 25, name: 'pikachu'),
-              apiService: api,
-              onPlayCry: (url) async {
-                playedCryUrl = url;
-              },
+          child: Provider<BgmService>.value(
+            value: music,
+            child: MaterialApp(
+              home: PokemonDetailScreen(
+                pokemon: const PokemonSummary(id: 25, name: 'pikachu'),
+                apiService: api,
+                onPlayCry: (url) async {
+                  expect(music.changes, [true]);
+                  playedCryUrl = url;
+                },
+              ),
             ),
           ),
         ),
@@ -219,6 +235,7 @@ void main() {
       // Putar suara.
       await tester.tap(find.text('Putar Suara'));
       await tester.pumpAndSettle();
+      expect(music.changes, [true, false]);
       expect(playedCryUrl, 'https://example.com/pikachu.ogg');
 
       // Tambah & hapus favorit lewat tombol hati (muncul floating top toast).

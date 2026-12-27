@@ -27,11 +27,13 @@ class QuizScreen extends StatefulWidget {
     required this.onOpenMondex,
     this.apiService,
     this.onPlayingChanged,
+    this.questionImage,
   });
 
   final VoidCallback onOpenMondex;
   final PokeApiService? apiService;
   final ValueChanged<bool>? onPlayingChanged;
+  final ImageProvider Function(String url)? questionImage;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -81,6 +83,8 @@ class _QuizScreenState extends State<QuizScreen> {
   int _currentIndex = 0;
   int _correctCount = 0;
   int? _selectedOptionId;
+  bool _imageReady = false;
+  int _attempt = 0;
 
   @override
   void initState() {
@@ -125,6 +129,7 @@ class _QuizScreenState extends State<QuizScreen> {
         _currentIndex = 0;
         _correctCount = 0;
         _selectedOptionId = null;
+        _imageReady = false;
         _stage = _QuizStage.playing;
       });
       widget.onPlayingChanged?.call(true);
@@ -151,7 +156,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _selectAnswer(PokemonSummary option) {
-    if (_selectedOptionId != null) return;
+    if (!_imageReady || _selectedOptionId != null) return;
     final current = _questions[_currentIndex];
     setState(() {
       _selectedOptionId = option.id;
@@ -166,6 +171,7 @@ class _QuizScreenState extends State<QuizScreen> {
       setState(() {
         _currentIndex++;
         _selectedOptionId = null;
+        _imageReady = false;
       });
     } else {
       setState(() {
@@ -374,6 +380,42 @@ class _QuizScreenState extends State<QuizScreen> {
     );
   }
 
+  Widget _questionImage(_QuizQuestion question, bool answered) {
+    final url = question.answer.imageUrl;
+    final attempt = _attempt;
+    return Image(
+      key: ValueKey((_currentIndex, attempt)),
+      image: widget.questionImage?.call(url) ?? CachedNetworkImageProvider(url),
+      fit: BoxFit.contain,
+      frameBuilder: (context, child, frame, _) {
+        if (frame == null) return const CircularProgressIndicator();
+        if (!_imageReady) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted &&
+                _stage == _QuizStage.playing &&
+                _questions[_currentIndex] == question &&
+                attempt == _attempt) {
+              setState(() => _imageReady = true);
+            }
+          });
+        }
+        if (answered || _numberMode) return child;
+        return ColorFiltered(
+          colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+          child: child,
+        );
+      },
+      errorBuilder: (context, error, stack) => TextButton.icon(
+        onPressed: () => setState(() {
+          _imageReady = false;
+          _attempt++;
+        }),
+        icon: const Icon(Icons.refresh),
+        label: Text(context.tr('Muat ulang gambar', 'Retry image')),
+      ),
+    );
+  }
+
   Widget _buildGameplayView() {
     final question = _questions[_currentIndex];
     final isAnswered = _selectedOptionId != null;
@@ -434,24 +476,7 @@ class _QuizScreenState extends State<QuizScreen> {
               borderRadius: BorderRadius.circular(AppTheme.radiusBanner),
               border: Border.all(color: AppTheme.outline),
             ),
-            child: Center(
-              child: ColorFiltered(
-                colorFilter: isAnswered || _numberMode
-                    ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
-                    : const ColorFilter.mode(Colors.black, BlendMode.srcIn),
-                child: CachedNetworkImage(
-                  imageUrl: question.answer.imageUrl,
-                  fit: BoxFit.contain,
-                  placeholder: (context, url) =>
-                      const CircularProgressIndicator(),
-                  errorWidget: (context, url, error) => const Icon(
-                    Icons.catching_pokemon,
-                    size: 64,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ),
-            ),
+            child: Center(child: _questionImage(question, isAnswered)),
           ),
           const SizedBox(height: 20),
           ...question.options.map((option) {
@@ -477,7 +502,9 @@ class _QuizScreenState extends State<QuizScreen> {
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: InkWell(
-                onTap: isAnswered ? null : () => _selectAnswer(option),
+                onTap: !_imageReady || isAnswered
+                    ? null
+                    : () => _selectAnswer(option),
                 borderRadius: BorderRadius.circular(AppTheme.radiusCard),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -496,7 +523,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: text,
+                      color: _imageReady ? text : AppTheme.textSecondary,
                     ),
                   ),
                 ),

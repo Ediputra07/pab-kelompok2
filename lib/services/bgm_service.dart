@@ -10,6 +10,27 @@ class BgmService {
   final AudioPlayer _player;
   String? _currentAsset;
   bool _isPausedByLifecycle = false;
+  int _activeCries = 0;
+  double get _volume => _activeCries > 0 ? 0.08 : 0.4;
+
+  Future<void> beginCry() async {
+    _activeCries++;
+    if (_activeCries == 1) await _updateVolume();
+  }
+
+  Future<void> endCry() async {
+    if (_activeCries == 0) return;
+    _activeCries--;
+    if (_activeCries == 0) await _updateVolume();
+  }
+
+  Future<void> _updateVolume() async {
+    try {
+      await _player.setVolume(_volume);
+    } catch (_) {
+      // Suara Pokémon tetap bisa diputar jika volume musik gagal diubah.
+    }
+  }
 
   Future<void> playMondex() => _playLoop(_mondexAsset);
 
@@ -22,7 +43,7 @@ class BgmService {
 
     try {
       await _player.setReleaseMode(ReleaseMode.loop);
-      await _player.setVolume(0.4);
+      await _player.setVolume(_volume);
       await _player.play(AssetSource(assetPath));
     } catch (_) {
       // Abaikan error platform channel saat pengujian (widget test) atau perangkat tanpa audio.

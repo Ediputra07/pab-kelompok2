@@ -106,6 +106,10 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<BgmService>(
+          create: (_) => BgmService(),
+          dispose: (_, music) => music.dispose(),
+        ),
         ChangeNotifierProvider<TeamProvider>.value(value: _teamProvider),
         ChangeNotifierProvider<CollectionProvider>.value(
           value: _collectionProvider,
@@ -146,7 +150,7 @@ class _MainNavigationState extends State<MainNavigation>
   static const Color _navBorderColor = Color(0xFFE2E8F0);
   static const int _mondexTabIndex = 1;
 
-  final BgmService _bgmService = BgmService();
+  late final BgmService _bgmService = context.read<BgmService>();
   late int _currentIndex;
   bool _isQuizPlaying = false;
   int _quizResetToken = 0;
@@ -162,7 +166,6 @@ class _MainNavigationState extends State<MainNavigation>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _bgmService.dispose();
     super.dispose();
   }
 

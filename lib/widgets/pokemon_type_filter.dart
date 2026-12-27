@@ -7,18 +7,25 @@ import '../utils/type_colors.dart';
 
 /// Deretan chip horizontal untuk menyaring daftar berdasarkan tipe Pokémon.
 ///
-/// Nilai `null` menandakan opsi "Semua". Nilai selain `null` adalah slug
-/// tipe berbahasa Inggris (misalnya `fire`, `water`, `electric`) sesuai
-/// parameter `PokeApiService.fetchByType`.
+/// Ketuk lagi untuk melepas satu tipe. Pilihan ketiga mengganti yang terlama.
 class PokemonTypeFilter extends StatelessWidget {
   const PokemonTypeFilter({
     super.key,
-    required this.selectedType,
+    required this.selectedTypes,
     required this.onSelected,
   });
 
-  final String? selectedType;
-  final ValueChanged<String?> onSelected;
+  final List<String> selectedTypes;
+  final ValueChanged<List<String>> onSelected;
+
+  void _toggle(String type) {
+    final next = [...selectedTypes];
+    if (!next.remove(type)) {
+      if (next.length == 2) next.removeAt(0);
+      next.add(type);
+    }
+    onSelected(next);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,18 +42,18 @@ class PokemonTypeFilter extends StatelessWidget {
           if (index == 0) {
             return _FilterPill(
               label: context.label('Semua'),
-              isSelected: selectedType == null,
-              onTap: () => onSelected(null),
+              isSelected: selectedTypes.isEmpty,
+              onTap: () => onSelected(const []),
             );
           }
 
           final typeSlug = types[index - 1];
-          final isSelected = selectedType == typeSlug;
+          final isSelected = selectedTypes.contains(typeSlug);
           return _FilterPill(
             label: context.label(PokemonLabels.type(typeSlug)),
             dotColor: TypeColors.of(typeSlug),
             isSelected: isSelected,
-            onTap: () => onSelected(isSelected ? null : typeSlug),
+            onTap: () => _toggle(typeSlug),
           );
         },
       ),
@@ -69,44 +76,47 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: ShapeDecoration(
-          color: isSelected ? const Color(0xFF172554) : Colors.white,
-          shape: StadiumBorder(
-            side: BorderSide(
-              color: isSelected
-                  ? const Color(0xFF172554)
-                  : const Color(0xFFE2E8F0),
+    return Semantics(
+      selected: isSelected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: ShapeDecoration(
+            color: isSelected ? const Color(0xFF172554) : Colors.white,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: isSelected
+                    ? const Color(0xFF172554)
+                    : const Color(0xFFE2E8F0),
+              ),
             ),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (dotColor != null) ...[
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: dotColor,
-                  shape: BoxShape.circle,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (dotColor != null) ...[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isSelected ? Colors.white : const Color(0xFF1E293B),
                 ),
               ),
-              const SizedBox(width: 6),
             ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : const Color(0xFF1E293B),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
