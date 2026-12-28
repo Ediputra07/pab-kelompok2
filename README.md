@@ -6,11 +6,11 @@ Ensiklopedia Pokémon untuk Android dalam bahasa Indonesia dan Inggris. Cari spe
 
 **[Unduh APK Android](https://github.com/Ediputra07/pab-kelompok2/releases)** · [Panduan instalasi](docs/RELEASE.md) · [Laporkan bug](https://github.com/Ediputra07/pab-kelompok2/issues/new?template=bug.yml)
 
-## MonDex 1.0.0 untuk Android
+## MonDex untuk Android
 
 Pilih dua tipe untuk menemukan Pokémon seperti Charizard dengan Api + Terbang. Di Detail, ketik nama lawan untuk membandingkan gambar, tipe, dan statistik kedua Pokémon. Ganti bahasa langsung dari Beranda dan mainkan kuis siluet atau nomor.
 
-Build 5 tersedia sebagai `MonDex-v1.0.0.apk` beserta checksum `.apk.sha256` setelah [Android Release](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/android-release.yml) selesai. [Perubahan sejak beta 3](https://github.com/Ediputra07/pab-kelompok2/compare/v1.0.0-beta.3...main) · [Bukti uji Android](https://github.com/Ediputra07/pab-kelompok2/issues/86)
+Versi 1.0.0 memakai satu APK universal. Mulai build 6, pilih satu APK sesuai HP. Gunakan **arm64-v8a** untuk Xiaomi 12T, **armeabi-v7a** untuk ARM 32-bit, atau **x86_64** untuk emulator Intel/AMD. Unduh juga berkas `.sha256` pasangannya. [Perubahan sejak beta 3](https://github.com/Ediputra07/pab-kelompok2/compare/v1.0.0-beta.3...main) · [Bukti uji Android](https://github.com/Ediputra07/pab-kelompok2/issues/86)
 
 > [!NOTE]
 > Untuk memperbarui beta dari GitHub Releases, pasang APK baru di atas versi lama. Jika HP menggunakan APK debug, [periksa sertifikat](docs/RELEASE.md#verifikasi-sertifikat) sebelum mengganti aplikasi. Menghapus aplikasi akan menghapus Koleksi dan riwayat skor lokal.

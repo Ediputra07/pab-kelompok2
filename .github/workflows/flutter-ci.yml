@@ -52,10 +52,18 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build apk --release
+      - run: flutter build apk --release --split-per-abi
+      - name: Pastikan ketiga APK tersedia
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            test -s "build/app/outputs/flutter-apk/app-$abi-release.apk" || exit 1
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: apk-${{ github.sha }}
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: |
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-x86_64-release.apk
           retention-days: 14
           if-no-files-found: error

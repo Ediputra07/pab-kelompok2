@@ -13,6 +13,8 @@ concurrency:
 
 jobs:
   validate-tag:
+    outputs:
+      build-number: ${{ steps.release-version.outputs.build }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -20,6 +22,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Cek tag dan nomor build
+        id: release-version
         run: |
           set -euo pipefail
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main
@@ -29,6 +32,7 @@ jobs:
             echo "::error::Tag harus sesuai versi di pubspec.yaml tanpa nomor build."
             exit 1
           }
+          echo "build=${version##*+}" >> "$GITHUB_OUTPUT"
           previous=$(git describe --tags --match 'v[0-9]*' --abbrev=0 "$GITHUB_SHA^" 2>/dev/null || true)
           if [[ -n "$previous" ]]; then
             old=$(git show "$previous:pubspec.yaml" | awk '/^version: / {print $2}')
@@ -43,7 +47,9 @@ jobs:
     uses: ./.github/workflows/flutter-ci.yml
 
   release-android:
-    needs: build
+    needs: [validate-tag, build]
+    env:
+      VERSION_CODE: ${{ needs.validate-tag.outputs.build-number }}
     runs-on: ubuntu-latest
     environment:
       name: android-release
@@ -80,58 +86,75 @@ jobs:
           : "${KEYSTORE_B64:?Keystore tidak ada}" "${STORE_PASSWORD:?Password tidak ada}"
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$store"
           unset KEYSTORE_B64
-          target="MonDex-$GITHUB_REF_NAME.apk"
-          "$TOOLS/apksigner" sign --ks "$store" --ks-key-alias mondex \
-            --ks-pass env:STORE_PASSWORD --out "$target" apk/app-release.apk
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            target="MonDex-${GITHUB_REF_NAME}-$abi.apk"
+            "$TOOLS/apksigner" sign --ks "$store" --ks-key-alias mondex \
+              --ks-pass env:STORE_PASSWORD --out "$target" "apk/app-$abi-release.apk"
+          done
           unset STORE_PASSWORD
       - name: Verifikasi sertifikat APK
         env:
           CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
         run: |
           set -euo pipefail
-          target="MonDex-$GITHUB_REF_NAME.apk"
-          "$TOOLS/apksigner" verify --verbose --print-certs-pem "$target" > signature.txt
-          grep '^Verified using' signature.txt
-          fingerprint=$(openssl x509 -in signature.txt -outform DER | sha256sum | cut -d' ' -f1)
-          expected=$(printf '%s' "$CERT_SHA256" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')
-          if [[ ! "$expected" =~ ^[a-f0-9]{64}$ || "$fingerprint" != "$expected" ]]; then
-            echo "::error::Sertifikat APK berbeda dari ANDROID_CERT_SHA256. SHA-256 sertifikat APK: $fingerprint"
-            exit 1
-          fi
-          echo "Sertifikat rilis cocok: $fingerprint"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            target="MonDex-${GITHUB_REF_NAME}-$abi.apk"
+            "$TOOLS/apksigner" verify --verbose --print-certs-pem "$target" > signature.txt
+            grep '^Verified using' signature.txt
+            fingerprint=$(openssl x509 -in signature.txt -outform DER | sha256sum | cut -d' ' -f1)
+            expected=$(printf '%s' "$CERT_SHA256" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')
+            if [[ ! "$expected" =~ ^[a-f0-9]{64}$ || "$fingerprint" != "$expected" ]]; then
+              echo "::error::Sertifikat APK berbeda dari ANDROID_CERT_SHA256. SHA-256 sertifikat APK: $fingerprint"
+              exit 1
+            fi
+            echo "Sertifikat rilis cocok: $fingerprint"
+          done
       - name: Verifikasi izin, nama aplikasi, dan versi
         run: |
           set -euo pipefail
-          target="MonDex-$GITHUB_REF_NAME.apk"
-          "$TOOLS/aapt" dump badging "$target" > manifest.txt
-          grep -F "name='android.permission.INTERNET'" manifest.txt || {
-            echo "::error::Izin INTERNET tidak ada di APK"
-            exit 1
-          }
-          grep -Fx "application-label:'MonDex'" manifest.txt || {
-            echo "::error::Label Android harus MonDex"
-            exit 1
-          }
-          version=$(awk -F"'" '/^package:/ {print $6}' manifest.txt)
-          code=$(awk -F"'" '/^package:/ {print $4}' manifest.txt)
-          if [[ "v$version" != "$GITHUB_REF_NAME" || ! "$code" =~ ^[1-9][0-9]*$ ]]; then
-            echo "::error::Versi APK $version+$code tidak sesuai dengan tag $GITHUB_REF_NAME"
-            exit 1
-          fi
-          sha256sum "$target" > "$target.sha256"
-          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            target="MonDex-${GITHUB_REF_NAME}-$abi.apk"
+            "$TOOLS/aapt" dump badging "$target" > manifest.txt
+            grep -F "name='android.permission.INTERNET'" manifest.txt || {
+              echo "::error::Izin INTERNET tidak ada di APK"
+              exit 1
+            }
+            grep -Fx "application-label:'MonDex'" manifest.txt || {
+              echo "::error::Label Android harus MonDex"
+              exit 1
+            }
+            version=$(awk -F"'" '/^package:/ {print $6}' manifest.txt)
+            code=$(awk -F"'" '/^package:/ {print $4}' manifest.txt)
+            if [[ "v$version" != "$GITHUB_REF_NAME" || "$code" != "$VERSION_CODE" ]]; then
+              echo "::error::Versi APK $version+$code tidak sesuai dengan tag $GITHUB_REF_NAME"
+              exit 1
+            fi
+            if ! grep -Ex "native-code:[[:space:]]*'$abi'[[:space:]]*" manifest.txt; then
+              echo "::error::ABI tidak sesuai $abi"
+              exit 1
+            fi
+            sha256sum "$target" > "$target.sha256"
+          done
       - name: Terbitkan APK dan SHA-256 di GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          target="MonDex-$GITHUB_REF_NAME.apk"
+          prefix="MonDex-$GITHUB_REF_NAME"
           flags=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             flags=(--prerelease --latest=false)
           fi
           cat > notes.md <<EOF
-          Unduh **$target** untuk Android (build $VERSION_CODE). File kedua berisi SHA-256 APK.
+          Unduh **satu APK** untuk Android (build $VERSION_CODE) dan checksum .sha256 dengan nama yang sama.
+
+          | Perangkat | APK |
+          | --- | --- |
+          | HP Android 64-bit seperti Xiaomi 12T | **$prefix-arm64-v8a.apk** |
+          | Android ARM 32-bit | $prefix-armeabi-v7a.apk |
+          | Emulator atau perangkat Android Intel/AMD 64-bit | $prefix-x86_64.apk |
+
+          Periksa ABI dengan **adb shell getprop ro.product.cpu.abilist**. Pakai pilihan pertama yang tersedia di tabel.
 
           Cari Pokémon berdasarkan nama atau nomor, saring tipe, dengarkan suara di Detail, simpan Koleksi di HP, dan tebak 10 siluet di Kuis.
 
@@ -139,6 +162,6 @@ jobs:
 
           Commit: $GITHUB_SHA. Data dari [PokeAPI](https://pokeapi.co/).
           EOF
-          gh release create "$GITHUB_REF_NAME" "$target" "$target.sha256" \
+          gh release create "$GITHUB_REF_NAME" "$prefix"-*.apk "$prefix"-*.apk.sha256 \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "MonDex $GITHUB_REF_NAME" \
             --notes-file notes.md "${flags[@]}"
