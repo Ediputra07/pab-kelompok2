@@ -4,7 +4,7 @@
 
 Ensiklopedia Pokémon untuk Android dalam bahasa Indonesia dan Inggris. Cari spesies berdasarkan nama atau nomor, lihat evolusinya, lalu simpan ke koleksi di HP.
 
-**[Unduh APK Android](https://github.com/Ediputra07/pab-kelompok2/releases)** · [Panduan instalasi](docs/RELEASE.md) · [Laporkan bug](https://github.com/Ediputra07/pab-kelompok2/issues/new?template=bug.yml)
+**[Tonton demo di YouTube (4:52)](https://youtu.be/n1xL1RlcM2A)** · **[Unduh APK Android](https://github.com/Ediputra07/pab-kelompok2/releases)** · [Panduan instalasi](docs/RELEASE.md) · [Laporkan bug](https://github.com/Ediputra07/pab-kelompok2/issues/new?template=bug.yml)
 
 ## MonDex untuk Android
 
@@ -53,7 +53,7 @@ flutter run
 | Fitur dan kriteria penerimaan | [PRD](docs/PRD.md) |
 | Arsitektur dan sumber data | [Konteks proyek](docs/CONTEXT.md) · [PokeAPI](docs/API.md) |
 | Pengembangan | [Cara berkontribusi](CONTRIBUTING.md) · [Aturan agen](AGENTS.md) |
-| Pengujian dan presentasi | [Checklist dua HP](docs/QA.md) · [Naskah demo](docs/DEMO.md) |
+| Pengujian dan presentasi | [Checklist dua HP](docs/QA.md) · [Video demo](https://youtu.be/n1xL1RlcM2A) · [Naskah demo](docs/DEMO.md) |
 | Distribusi Android | [Build, tanda tangan, dan pembaruan](docs/RELEASE.md) |
 
 ## Komunitas
@@ -64,13 +64,13 @@ Baca [panduan kontribusi](CONTRIBUTING.md) dan [kode etik](CODE_OF_CONDUCT.md) s
 
 Tugas akhir mata kuliah Pemrograman Aplikasi Bergerak, Kelompok 2, Sistem Informasi, Fakultas Teknik, Universitas Trunojoyo Madura.
 
-| Nama | Peran |
-| --- | --- |
-| Edi Putra | Koordinasi teknis, data, dan CI |
-| Dhani Kusuma Prasetyo | Desain UI/UX, tema, komponen, dan kuis |
-| Mohammad Yoga Saputra | Navigasi, detail, dan suara |
-| Ach Faisol | Beranda, daftar, pencarian, filter, dan gestur |
-| Revan Novanda Anandita Yahya | Koleksi, pengujian, dokumentasi, dan video |
+| Nama | NIM (3 digit akhir) | Peran |
+| --- | --- | --- |
+| Edi Putra | `011` | Koordinasi teknis, data, dan CI |
+| Dhani Kusuma Prasetyo | `079` | Desain UI/UX, tema, komponen, dan kuis |
+| Mohammad Yoga Saputra | `090` | Navigasi, detail, dan suara |
+| Ach Faisol | `091` | Beranda, daftar, pencarian, filter, dan gestur |
+| Revan Novanda Anandita Yahya | `147` | Koleksi, pengujian, dokumentasi, dan video |
 
 ## Lisensi dan atribusi
 
