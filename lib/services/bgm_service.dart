@@ -4,8 +4,8 @@ import 'package:audioplayers/audioplayers.dart';
 class BgmService {
   BgmService({AudioPlayer? player}) : _player = player ?? AudioPlayer();
 
-  static const String _mondexAsset = 'audio/backsound_mondex.mp3';
-  static const String _quizAsset = 'audio/bakcsound_quiz.mp3';
+  static const String _mondexAsset = 'audio/loop_mondex.ogg';
+  static const String _quizAsset = 'audio/loop_quiz.ogg';
 
   final AudioPlayer _player;
   String? _currentAsset;
