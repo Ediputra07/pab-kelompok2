@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../app_language.dart';
 import '../models/pokemon_summary.dart';
@@ -40,6 +41,7 @@ class PokemonCard extends StatefulWidget {
 }
 
 class _PokemonCardState extends State<PokemonCard> {
+  late final _api = context.read<PokeApiService?>() ?? PokeApiService.shared;
   String? _primaryType;
 
   @override
@@ -59,8 +61,7 @@ class _PokemonCardState extends State<PokemonCard> {
 
   void _resolvePrimaryType() {
     final known =
-        widget.pokemon.primaryType ??
-        PokeApiService.shared.cachedPrimaryType(widget.pokemon.id);
+        widget.pokemon.primaryType ?? _api.cachedPrimaryType(widget.pokemon.id);
     _primaryType = known;
     if (known == null) {
       _loadPrimaryType(widget.pokemon.id);
@@ -69,7 +70,7 @@ class _PokemonCardState extends State<PokemonCard> {
 
   Future<void> _loadPrimaryType(int pokemonId) async {
     try {
-      final type = await PokeApiService.shared.fetchPrimaryType(pokemonId);
+      final type = await _api.fetchPrimaryType(pokemonId);
       if (!mounted || widget.pokemon.id != pokemonId || type == null) return;
       setState(() => _primaryType = type);
     } catch (_) {

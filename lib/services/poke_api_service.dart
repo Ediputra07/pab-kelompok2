@@ -24,8 +24,7 @@ class PokeApiException implements Exception {
 
 /// Satu-satunya tempat aplikasi memanggil PokeAPI.
 ///
-/// Setiap respons disimpan di memori (cache) sesuai permintaan PokeAPI
-/// agar data yang sama tidak diminta berulang kali.
+/// Simpan tipe utama secara terpisah agar kartu tetap ringan saat menggulir.
 class PokeApiService {
   PokeApiService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -35,7 +34,10 @@ class PokeApiService {
   String? cachedPrimaryType(int id) => _primaryTypeCache[id];
 
   final http.Client _client;
+  // Batasi respons mentah yang besar. Peta Dart mempertahankan urutan penyisipan.
+  static const _maxResponses = 40;
   final Map<String, dynamic> _cache = {};
+  final Map<String, Future<dynamic>> _pending = {};
   List<PokemonSummary>? _allSpecies;
   int? _speciesCount;
 
@@ -109,18 +111,16 @@ class PokeApiService {
     ) as Map<String, dynamic>;
     final result =
         (json['pokemon'] as List<dynamic>)
-            .map(
-              (e) =>
-                  (e as Map<String, dynamic>)['pokemon']
-                      as Map<String, dynamic>,
-            )
-            .map((item) {
-              final summary = PokemonSummary.fromJson(item);
-              _primaryTypeCache.putIfAbsent(summary.id, () => type);
+            .map((entry) {
+              final summary = PokemonSummary.fromJson(
+                entry['pokemon'] as Map<String, dynamic>,
+              );
+              // Tipe terpilih bisa merupakan tipe kedua. Hanya slot 1 yang utama.
+              if (entry['slot'] == 1) _primaryTypeCache[summary.id] = type;
               return PokemonSummary(
                 id: summary.id,
                 name: summary.name,
-                primaryType: type,
+                primaryType: _primaryTypeCache[summary.id],
               );
             })
             // Buang varian/form (id di atas 10000) agar sama dengan list utama.
@@ -135,7 +135,15 @@ class PokeApiService {
     final lists = await Future.wait(types.map(fetchByType));
     if (lists.length == 1) return lists.first;
     final ids = lists.last.map((item) => item.id).toSet();
-    return lists.first.where((item) => ids.contains(item.id)).toList();
+    return [
+      for (final item in lists.first)
+        if (ids.contains(item.id))
+          PokemonSummary(
+            id: item.id,
+            name: item.name,
+            primaryType: _primaryTypeCache[item.id],
+          ),
+    ];
   }
 
   /// Relasi defensif modern. Gunakan cache yang juga dipakai filter tipe.
@@ -190,8 +198,23 @@ class PokeApiService {
       .toList();
 
   Future<dynamic> _getJson(String url) async {
-    if (_cache.containsKey(url)) return _cache[url];
+    if (_cache.containsKey(url)) {
+      final value = _cache.remove(url);
+      _cache[url] = value;
+      return value;
+    }
+    final running = _pending[url];
+    if (running != null) return running;
+    final request = _downloadJson(url);
+    _pending[url] = request;
+    try {
+      return await request;
+    } finally {
+      _pending.remove(url);
+    }
+  }
 
+  Future<dynamic> _downloadJson(String url) async {
     final http.Response response;
     try {
       response = await _client
@@ -222,6 +245,7 @@ class PokeApiService {
     }
 
     final decoded = jsonDecode(response.body);
+    if (_cache.length >= _maxResponses) _cache.remove(_cache.keys.first);
     _cache[url] = decoded;
     return decoded;
   }

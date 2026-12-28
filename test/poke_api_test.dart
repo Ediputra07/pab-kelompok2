@@ -74,6 +74,86 @@ void main() {
   });
 
   group('PokeApiService', () {
+    test(
+      'tipe kedua tidak mengganti tipe utama ketika urutan filter dibalik',
+      () async {
+        final api = PokeApiService(
+          client: MockClient((request) async {
+            if (request.url.path.contains('/type/')) {
+              final first = request.url.path.endsWith('/fire');
+              return http.Response(
+                jsonEncode({
+                  'pokemon': [
+                    {
+                      'slot': first ? 1 : 2,
+                      'pokemon': {'name': 'charizard', 'url': '/pokemon/6/'},
+                    },
+                  ],
+                }),
+                200,
+              );
+            }
+            return http.Response(
+              jsonEncode({
+                'count': 1,
+                'results': [
+                  {'name': 'charizard', 'url': '/pokemon-species/6/'},
+                ],
+              }),
+              200,
+            );
+          }),
+        );
+        addTearDown(api.dispose);
+        final flying = await api.fetchByType('flying');
+        expect(flying.single.primaryType, isNull);
+        expect(api.cachedPrimaryType(6), isNull);
+        for (final order in [
+          ['flying', 'fire'],
+          ['fire', 'flying'],
+        ]) {
+          final both = await api.fetchByTypes(order);
+          expect(both.single.primaryType, 'fire');
+          expect(api.cachedPrimaryType(6), 'fire');
+        }
+      },
+    );
+
+    test(
+      'permintaan bersamaan berbagi hasil, error bisa diulang, cache dibatasi',
+      () async {
+        final calls = <int, int>{};
+        final api = PokeApiService(
+          client: MockClient((request) async {
+            final id = int.parse(request.url.pathSegments.last);
+            calls[id] = (calls[id] ?? 0) + 1;
+            if (id == 25 && calls[id] == 1) {
+              return http.Response('offline', 503);
+            }
+            return http.Response(
+              _pokemon25,
+              200,
+              headers: {'content-type': 'application/json; charset=utf-8'},
+            );
+          }),
+        );
+        addTearDown(api.dispose);
+        await expectLater(
+          api.fetchDetail(25),
+          throwsA(isA<PokeApiException>()),
+        );
+        await Future.wait([api.fetchPrimaryType(25), api.fetchDetail(25)]);
+        expect(calls[25], 2);
+        for (var id = 30; id < 70; id++) {
+          await api.fetchDetail(id);
+        }
+        await api.fetchDetail(25);
+        expect(calls[25], 3);
+        expect(await api.fetchPrimaryType(25), 'electric');
+        expect(calls[25], 3);
+      },
+    );
+
     test('search memakai list spesies dan cache', () async {
       var calls = 0;
       final client = MockClient((request) async {
