@@ -122,6 +122,8 @@ const _english = <String, String>{
   'Kembali ke Mondéx': 'Back to Mondéx',
   'Koleksi': 'Collection',
   'Koleksi masih kosong.\nKetuk dua kali kartu untuk menandai favorit atau tekan lama untuk menandai Pokémon yang dimiliki.': 'Your collection is empty.\nDouble tap a card to save a favorite or hold it to mark a Pokémon as owned.',
+  'Koleksi di perangkat ini gagal dimuat.':
+      'Could not load the collection on this device.',
   'Koleksi Saya': 'My Collection',
   'Kuis': 'Quiz',
   'Kuis Selesai!': 'Quiz Complete!',

@@ -10,12 +10,17 @@ Future<bool?> saveCollectionChange(
 ) async {
   try {
     return await change;
-  } on CollectionSaveException {
+  } on CollectionSaveException catch (error) {
     if (!context.mounted) return null;
-    final message = context.tr(
-      'Koleksi gagal disimpan. Coba lagi.',
-      'Could not save your collection. Try again.',
-    );
+    final message = error.notReady
+        ? context.tr(
+            'Koleksi belum siap. Buka tab Koleksi untuk memuat ulang.',
+            'Collection is not ready. Open the Collection tab to reload it.',
+          )
+        : context.tr(
+            'Koleksi gagal disimpan. Coba lagi.',
+            'Could not save your collection. Try again.',
+          );
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));

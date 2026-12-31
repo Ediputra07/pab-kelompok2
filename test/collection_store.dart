@@ -7,6 +7,14 @@ class CollectionStore extends InMemorySharedPreferencesStore {
     SharedPreferencesStorePlatform.instance = this;
   }
 
+  bool failReads = false;
+
+  @override
+  Future<Map<String, Object>> getAll() async {
+    if (failReads) throw Exception('Penyimpanan tidak tersedia');
+    return super.getAll();
+  }
+
   bool failNextWrite = false;
   bool throwNextWrite = false;
 

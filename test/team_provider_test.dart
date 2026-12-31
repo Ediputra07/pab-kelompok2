@@ -3,6 +3,8 @@ import 'package:flutter_app/providers/team_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'collection_store.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -23,6 +25,19 @@ void main() {
   });
 
   group('TeamProvider', () {
+    test(
+      'penyimpanan gagal dibaca: tim lama tidak melempar error saat startup',
+      () async {
+        final store = CollectionStore()..failReads = true;
+        final provider = TeamProvider();
+        await provider.loadTeam();
+        expect(provider.isLoaded, isFalse);
+        store.failReads = false;
+        await provider.loadTeam();
+        expect(provider.isLoaded, isTrue);
+      },
+    );
+
     test('memulihkan anggota valid ketika format tim lama berubah', () async {
       SharedPreferences.setMockInitialValues({
         'my_team': '[{"name":25},{"id":25,"name":"pokemon-25"},false]',
