@@ -50,7 +50,11 @@ Pada Xiaomi 12T dengan Android 15, penguji melaporkan tujuh skenario utama dan d
 - [Saran pencarian](screenshots/qa-86/saran.png) · [Perbandingan](screenshots/qa-86/banding.png) · [Putar suara](screenshots/qa-86/suara.png)
 - [Layar pembuka](screenshots/qa-86/mulai.png) · [Kuis nomor](screenshots/qa-86/tebak.png) · [Koleksi setelah reset filter](screenshots/qa-86/koleksi-lokal.png)
 
-Catatan uji manual di [#86](https://github.com/Ediputra07/pab-kelompok2/issues/86) mencakup perubahan volume, status offline, pemulihan jaringan, dan data setelah aplikasi dibuka ulang. Setelah APK bertanda tangan build 5 tersedia, periksa sertifikat, checksum dan pembaruan dari beta 3 dengan [panduan rilis](RELEASE.md).
+Catatan uji manual di [#86](https://github.com/Ediputra07/pab-kelompok2/issues/86) mencakup perubahan volume, status offline, pemulihan jaringan, dan data setelah aplikasi dibuka ulang.
+
+## Rilis stabil 1.0.1 (build 6)
+
+Tim mencatat hasil verifikasi tiga APK, uji pembaruan dari versi 1.0.0, penyimpanan data lokal, transisi musik, dan label tipe pada [issue #97](https://github.com/Ediputra07/pab-kelompok2/issues/97). [Unduh APK beserta checksum](https://github.com/Ediputra07/pab-kelompok2/releases/tag/v1.0.1).
 
 ## Persetujuan demo
 
