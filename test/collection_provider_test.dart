@@ -16,6 +16,37 @@ void main() {
   PokemonSummary sample(int id) => PokemonSummary(id: id, name: 'pokemon-$id');
 
   group('CollectionProvider', () {
+    test(
+      'penyimpanan gagal dibaca: cegah perubahan sebelum kedua daftar siap',
+      () async {
+        final original = CollectionProvider();
+        await original.loadCollection();
+        await original.toggleOwned(sample(7));
+        await original.toggleFavorite(sample(25));
+
+        SharedPreferences.resetStatic();
+        store.failReads = true;
+        final provider = CollectionProvider();
+        await provider.loadCollection();
+        expect(provider.isLoaded, isFalse);
+
+        store.failReads = false;
+        await expectLater(
+          provider.toggleOwned(sample(1)),
+          throwsA(isA<CollectionSaveException>()),
+        );
+        await expectLater(
+          provider.toggleFavorite(sample(1)),
+          throwsA(isA<CollectionSaveException>()),
+        );
+        await provider.loadCollection();
+        expect(provider.isLoaded, isTrue);
+        expect(provider.owned, [sample(7)]);
+        expect(provider.favorites, [sample(25)]);
+        expect(await provider.toggleFavorite(sample(1)), isTrue);
+      },
+    );
+
     test('gagal menambah favorit tidak mengubah kartu atau cache', () async {
       final provider = CollectionProvider();
       await provider.loadCollection();

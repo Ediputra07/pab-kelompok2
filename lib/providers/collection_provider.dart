@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/pokemon_summary.dart';
 
+enum _LoadStatus { loading, ready, failed }
+
 /// Menyimpan dan mengelola koleksi Pokémon pengguna secara lokal
 /// dengan dua status: **Dimiliki** (owned) dan **Favorit** (favorites).
 class CollectionProvider extends ChangeNotifier {
@@ -14,7 +16,7 @@ class CollectionProvider extends ChangeNotifier {
 
   final List<PokemonSummary> _owned = [];
   final List<PokemonSummary> _favorites = [];
-  bool _isLoaded = false;
+  _LoadStatus _status = _LoadStatus.loading;
   bool _disposed = false;
   Completer<void>? _pendingSave;
 
@@ -35,7 +37,8 @@ class CollectionProvider extends ChangeNotifier {
 
   int get ownedCount => _owned.length;
   int get favoriteCount => _favorites.length;
-  bool get isLoaded => _isLoaded;
+  bool get isLoaded => _status == _LoadStatus.ready;
+  bool get loadFailed => _status == _LoadStatus.failed;
   bool get isEmpty => _owned.isEmpty && _favorites.isEmpty;
 
   bool isOwned(int id) => _owned.any((p) => p.id == id);
@@ -43,16 +46,28 @@ class CollectionProvider extends ChangeNotifier {
 
   /// Memuat daftar dimiliki dan favorit dari `SharedPreferences`.
   Future<void> loadCollection() async {
-    final prefs = await SharedPreferences.getInstance();
+    if (loadFailed) {
+      _status = _LoadStatus.loading;
+      notifyListeners();
+    }
 
-    _owned
-      ..clear()
-      ..addAll(PokemonSummary.decodeLocalList(prefs.get(_ownedKey)));
-    _favorites
-      ..clear()
-      ..addAll(PokemonSummary.decodeLocalList(prefs.get(_favoritesKey)));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final owned = PokemonSummary.decodeLocalList(prefs.get(_ownedKey));
+      final favorites = PokemonSummary.decodeLocalList(
+        prefs.get(_favoritesKey),
+      );
 
-    _isLoaded = true;
+      _owned
+        ..clear()
+        ..addAll(owned);
+      _favorites
+        ..clear()
+        ..addAll(favorites);
+      _status = _LoadStatus.ready;
+    } on Exception {
+      _status = _LoadStatus.failed;
+    }
     if (!_disposed) notifyListeners();
   }
 
@@ -69,6 +84,9 @@ class CollectionProvider extends ChangeNotifier {
     String key,
     PokemonSummary pokemon,
   ) async {
+    // Daftar kosong saat pembacaan gagal bisa menimpa data lama.
+    if (!isLoaded) throw const CollectionSaveException(notReady: true);
+
     // Ketukan berikutnya harus memakai hasil terakhir yang berhasil disimpan.
     final previous = _pendingSave;
     final done = Completer<void>();
@@ -122,5 +140,7 @@ class CollectionProvider extends ChangeNotifier {
 }
 
 class CollectionSaveException implements Exception {
-  const CollectionSaveException();
+  const CollectionSaveException({this.notReady = false});
+
+  final bool notReady;
 }

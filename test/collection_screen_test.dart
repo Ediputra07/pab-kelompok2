@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_app/app_language.dart';
 import 'package:flutter_app/models/pokemon_summary.dart';
 import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_app/screens/collection_screen.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'collection_store.dart';
 
@@ -68,9 +70,9 @@ void main() {
     addTearDown(api.dispose);
   });
 
-  Widget screen({bool active = true}) {
+  Widget screen({bool active = true, CollectionProvider? source}) {
     return ChangeNotifierProvider.value(
-      value: collection,
+      value: source ?? collection,
       child: MaterialApp(
         home: CollectionScreen(
           apiService: api,
@@ -81,6 +83,42 @@ void main() {
       ),
     );
   }
+
+  testWidgets('penyimpanan gagal dibaca: coba lagi memulihkan kartu lama', (
+    tester,
+  ) async {
+    await collection.toggleOwned(pikachu);
+    SharedPreferences.resetStatic();
+    store.failReads = true;
+    final provider = CollectionProvider();
+    addTearDown(provider.dispose);
+    await provider.loadCollection();
+    await tester.pumpWidget(screen(source: provider));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Koleksi di perangkat ini gagal dimuat.'), findsOneWidget);
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Coba lagi'), findsOneWidget);
+
+    await tester.pumpWidget(
+      LanguageScope(
+        code: 'en',
+        onChange: (_) {},
+        child: screen(source: provider),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Could not load the collection on this device.'),
+      findsOneWidget,
+    );
+    store.failReads = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pikachu'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+  });
 
   testWidgets(
     'gagal menghapus dari koleksi menampilkan pesan dan bisa dicoba lagi',

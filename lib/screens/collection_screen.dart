@@ -84,6 +84,16 @@ class _CollectionScreenState extends State<CollectionScreen> {
     super.dispose();
   }
 
+  Widget _loadStatus(CollectionProvider collection) {
+    if (collection.loadFailed) {
+      return ErrorView(
+        message: 'Koleksi di perangkat ini gagal dimuat.',
+        onRetry: collection.loadCollection,
+      );
+    }
+    return LoadingView(message: context.label('Memuat koleksi...'));
+  }
+
   @override
   Widget build(BuildContext context) {
     final collection = context.watch<CollectionProvider>();
@@ -101,7 +111,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
       appBar: AppBar(title: Text(context.label('Koleksi Saya'))),
       body: SafeArea(
         child: !collection.isLoaded
-            ? LoadingView(message: context.label('Memuat koleksi...'))
+            ? _loadStatus(collection)
             : CustomScrollView(
                 key: PageStorageKey(_filter),
                 slivers: [

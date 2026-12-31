@@ -23,7 +23,13 @@ class TeamProvider extends ChangeNotifier {
 
   /// Memuat daftar tim dari `SharedPreferences` saat aplikasi dibuka.
   Future<void> loadTeam() async {
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+    } on Exception {
+      // Tim lama ikut dimuat saat startup. Biarkan status belum siap agar bisa dicoba lagi.
+      return;
+    }
     final saved = PokemonSummary.decodeLocalList(prefs.get(_storageKey));
     _members
       ..clear()
