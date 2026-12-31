@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -14,6 +15,8 @@ class CollectionProvider extends ChangeNotifier {
   final List<PokemonSummary> _owned = [];
   final List<PokemonSummary> _favorites = [];
   bool _isLoaded = false;
+  bool _disposed = false;
+  Completer<void>? _pendingSave;
 
   List<PokemonSummary> get owned => List.unmodifiable(_owned);
   List<PokemonSummary> get favorites => List.unmodifiable(_favorites);
@@ -50,7 +53,7 @@ class CollectionProvider extends ChangeNotifier {
       ..addAll(PokemonSummary.decodeLocalList(prefs.get(_favoritesKey)));
 
     _isLoaded = true;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   /// Mengubah status dimiliki. Mengembalikan `true` jika kini dimiliki, `false` jika dihapus.
@@ -66,22 +69,58 @@ class CollectionProvider extends ChangeNotifier {
     String key,
     PokemonSummary pokemon,
   ) async {
-    final index = list.indexWhere((p) => p.id == pokemon.id);
-    final added = index == -1;
-    if (added) {
-      list.add(pokemon);
-    } else {
-      list.removeAt(index);
-    }
+    // Ketukan berikutnya harus memakai hasil terakhir yang berhasil disimpan.
+    final previous = _pendingSave;
+    final done = Completer<void>();
+    _pendingSave = done;
+    try {
+      if (previous != null) await previous.future;
+      final next = List.of(list);
+      final index = next.indexWhere((p) => p.id == pokemon.id);
+      if (index == -1) {
+        next.add(pokemon);
+      } else {
+        next.removeAt(index);
+      }
 
-    notifyListeners();
-    await _saveList(key, list);
-    return added;
+      try {
+        await _saveList(key, next);
+      } on Exception {
+        throw const CollectionSaveException();
+      }
+
+      list
+        ..clear()
+        ..addAll(next);
+      if (!_disposed) notifyListeners();
+      return index == -1;
+    } finally {
+      if (_pendingSave == done) _pendingSave = null;
+      done.complete();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   Future<void> _saveList(String key, List<PokemonSummary> list) async {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(list.map((p) => p.toLocalJson()).toList());
-    await prefs.setString(key, encoded);
+    try {
+      if (!await prefs.setString(key, encoded)) {
+        throw const CollectionSaveException();
+      }
+    } on Exception {
+      // SharedPreferences memperbarui cache sebelum penulisan selesai.
+      await prefs.reload();
+      rethrow;
+    }
   }
+}
+
+class CollectionSaveException implements Exception {
+  const CollectionSaveException();
 }

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../models/pokemon_summary.dart';
 import '../providers/collection_provider.dart';
 import '../services/poke_api_service.dart';
+import '../widgets/collection_feedback.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
@@ -352,8 +353,10 @@ class _PokemonGrid extends StatelessWidget {
           pokemon: pokemon,
           isFavorite: collection.isFavorite(pokemon.id),
           isOwned: collection.isOwned(pokemon.id),
-          onDoubleTap: () => collection.toggleFavorite(pokemon),
-          onLongPress: () => collection.toggleOwned(pokemon),
+          onDoubleTap: () =>
+              saveCollectionChange(context, collection.toggleFavorite(pokemon)),
+          onLongPress: () =>
+              saveCollectionChange(context, collection.toggleOwned(pokemon)),
           onTap: () => onTap(pokemon),
         );
       },

@@ -17,6 +17,7 @@ import '../../services/poke_api_service.dart';
 import '../../services/bgm_service.dart';
 import '../../utils/pokemon_labels.dart';
 import '../../utils/type_colors.dart';
+import '../../widgets/collection_feedback.dart';
 import '../../widgets/type_chip.dart';
 import 'battle_guide_screen.dart';
 import 'detail_tabs.dart';
@@ -186,8 +187,11 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
   Future<void> _toggleFavorite(CollectionProvider collectionProvider) async {
     final name = PokemonLabels.formatName(widget.pokemon.name);
     final number = PokemonLabels.number(widget.pokemon.id);
-    final added = await collectionProvider.toggleFavorite(widget.pokemon);
-    if (!mounted) return;
+    final added = await saveCollectionChange(
+      context,
+      collectionProvider.toggleFavorite(widget.pokemon),
+    );
+    if (!mounted || added == null) return;
 
     _showFloatingToast(
       title: added
@@ -204,8 +208,11 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
   Future<void> _toggleOwned(CollectionProvider collectionProvider) async {
     final name = PokemonLabels.formatName(widget.pokemon.name);
     final number = PokemonLabels.number(widget.pokemon.id);
-    final added = await collectionProvider.toggleOwned(widget.pokemon);
-    if (!mounted) return;
+    final added = await saveCollectionChange(
+      context,
+      collectionProvider.toggleOwned(widget.pokemon),
+    );
+    if (!mounted || added == null) return;
 
     _showFloatingToast(
       title: added

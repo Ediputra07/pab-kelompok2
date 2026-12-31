@@ -3,16 +3,58 @@ import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'collection_store.dart';
+
 void main() {
+  late CollectionStore store;
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    store = CollectionStore();
   });
 
   PokemonSummary sample(int id) => PokemonSummary(id: id, name: 'pokemon-$id');
 
   group('CollectionProvider', () {
+    test('gagal menambah favorit tidak mengubah kartu atau cache', () async {
+      final provider = CollectionProvider();
+      await provider.loadCollection();
+      var changes = 0;
+      provider.addListener(() => changes++);
+      store.failNextWrite = true;
+
+      await expectLater(
+        provider.toggleFavorite(sample(25)),
+        throwsA(isA<CollectionSaveException>()),
+      );
+
+      expect(provider.favorites, isEmpty);
+      expect(changes, 0);
+      final reloaded = CollectionProvider();
+      await reloaded.loadCollection();
+      expect(reloaded.favorites, isEmpty);
+      expect(await provider.toggleFavorite(sample(25)), isTrue);
+    });
+
+    test(
+      'gagal menghapus tidak menghilangkan item saat aksi berikutnya masuk',
+      () async {
+        final provider = CollectionProvider();
+        await provider.loadCollection();
+        await provider.toggleOwned(sample(1));
+        store.throwNextWrite = true;
+
+        final first = provider.toggleOwned(sample(1));
+        final second = provider.toggleOwned(sample(7));
+        await expectLater(first, throwsA(isA<CollectionSaveException>()));
+        expect(await second, isTrue);
+        expect(provider.owned, [sample(1), sample(7)]);
+        final reloaded = CollectionProvider();
+        await reloaded.loadCollection();
+        expect(reloaded.owned, provider.owned);
+      },
+    );
+
     test('abaikan nilai preferensi lama yang bukan teks JSON', () async {
       SharedPreferences.setMockInitialValues({
         'collection_owned': 1,

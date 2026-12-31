@@ -12,6 +12,7 @@ import '../providers/collection_provider.dart';
 import '../services/poke_api_service.dart';
 import '../utils/constants.dart';
 import '../utils/pokemon_labels.dart';
+import '../widgets/collection_feedback.dart';
 import '../widgets/pokemon_card.dart';
 import '../widgets/pokemon_filter_sheet.dart';
 import '../widgets/pokemon_search_bar.dart';
@@ -469,8 +470,11 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
   }
 
   Future<void> _handleFavoriteToggle(PokemonSummary pokemon) async {
-    final added = await _collectionProvider.toggleFavorite(pokemon);
-    if (!mounted) return;
+    final added = await saveCollectionChange(
+      context,
+      _collectionProvider.toggleFavorite(pokemon),
+    );
+    if (!mounted || added == null) return;
     final name = PokemonLabels.formatName(pokemon.name);
     _showMessage(
       added
@@ -486,8 +490,11 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
   }
 
   Future<void> _handleOwnedToggle(PokemonSummary pokemon) async {
-    final added = await _collectionProvider.toggleOwned(pokemon);
-    if (!mounted) return;
+    final added = await saveCollectionChange(
+      context,
+      _collectionProvider.toggleOwned(pokemon),
+    );
+    if (!mounted || added == null) return;
     final name = PokemonLabels.formatName(pokemon.name);
     _showMessage(
       added
