@@ -40,6 +40,121 @@ void main() {
   });
 
   group('PokemonListScreen', () {
+    testWidgets('pencarian memakai cache sampai pengguna menyegarkan hasil', (
+      tester,
+    ) async {
+      var indexRequests = 0;
+      final api = PokeApiService(
+        client: MockClient((request) async {
+          if (request.url.queryParameters.containsKey('offset')) {
+            return _jsonResponse({
+              'count': 151,
+              'results': _generateSpecies(1, 20),
+            });
+          }
+          if (request.url.queryParameters['limit'] == '1') {
+            return _jsonResponse({'count': 151});
+          }
+          indexRequests++;
+          return _jsonResponse({
+            'results': [
+              _speciesEntry(25, indexRequests == 1 ? 'pikachu' : 'pichu'),
+            ],
+          });
+        }),
+      );
+      addTearDown(api.dispose);
+      await tester.pumpWidget(
+        MaterialApp(home: PokemonListScreen(apiService: api)),
+      );
+      await tester.pumpAndSettle();
+      for (final text in ['pika', 'pi']) {
+        await tester.enterText(find.byType(SearchBar), text);
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+      }
+      expect(indexRequests, 1);
+      expect(find.text('Pikachu'), findsOneWidget);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
+      await tester.pumpAndSettle();
+      expect(indexRequests, 2);
+      expect(find.text('Pichu'), findsOneWidget);
+      expect(find.text('Pikachu'), findsNothing);
+    });
+
+    testWidgets(
+      'penyegaran manual meminta halaman baru dan mempertahankan hasil saat gagal',
+      (tester) async {
+        var calls = 0;
+        final api = PokeApiService(
+          client: MockClient((request) async {
+            calls++;
+            if (calls == 3) return _jsonResponse({}, status: 503);
+            return _jsonResponse({
+              'count': 20,
+              'results': _generateSpecies(calls, 20),
+            });
+          }),
+        );
+        addTearDown(api.dispose);
+        await tester.pumpWidget(
+          MaterialApp(home: PokemonListScreen(apiService: api)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Pokemon 1'), findsOneWidget);
+
+        for (final expected in [2, 3]) {
+          await tester.drag(
+            find.byType(CustomScrollView),
+            const Offset(0, 400),
+          );
+          await tester.pumpAndSettle();
+          expect(calls, expected);
+          expect(find.text('Pokemon 1'), findsNothing);
+          expect(find.text('Pokemon 2'), findsOneWidget);
+        }
+      },
+    );
+
+    testWidgets(
+      'penyegaran manual memuat ulang indeks dan filter tipe yang aktif',
+      (tester) async {
+        var pages = 0;
+        var types = 0;
+        final api = PokeApiService(
+          client: MockClient((request) async {
+            if (request.url.path.endsWith('/fire')) {
+              types++;
+              return _jsonResponse({
+                'pokemon': [
+                  {'pokemon': _speciesEntry(types, 'pokemon-$types')},
+                ],
+              });
+            }
+            pages++;
+            return _jsonResponse({
+              'count': 20,
+              'results': _generateSpecies(1, 20),
+            });
+          }),
+        );
+        addTearDown(api.dispose);
+        await tester.pumpWidget(
+          MaterialApp(home: PokemonListScreen(apiService: api)),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Api'));
+        await tester.pumpAndSettle();
+        expect(types, 1);
+        final before = pages;
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
+        await tester.pumpAndSettle();
+        expect(types, 2);
+        expect(pages, greaterThan(before));
+        expect(find.text('Pokemon 2'), findsOneWidget);
+      },
+    );
+
     testWidgets('dua tipe mengambil irisan dan Reset menghapus keduanya', (
       tester,
     ) async {

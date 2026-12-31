@@ -41,6 +41,19 @@ class PokeApiService {
   List<PokemonSummary>? _allSpecies;
   int? _speciesCount;
 
+  /// Buang halaman dan indeks daftar saat pengguna menarik untuk menyegarkan.
+  /// Pertahankan detail, gambar, dan tipe lain yang tidak sedang difilter.
+  void invalidateListCache(Iterable<String> types) {
+    _allSpecies = null;
+    _speciesCount = null;
+    _cache.removeWhere(
+      (url, _) => url.startsWith('${ApiConstants.baseUrl}/pokemon-species?'),
+    );
+    for (final type in types) {
+      _cache.remove('${ApiConstants.baseUrl}/type/$type');
+    }
+  }
+
   /// Satu halaman untuk layar list (urut nomor Pokédex, tanpa varian/form).
   Future<List<PokemonSummary>> fetchPage({
     int offset = 0,
