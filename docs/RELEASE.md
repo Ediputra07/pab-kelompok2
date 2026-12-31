@@ -59,15 +59,23 @@ Ketiga APK dari tag yang sama memakai nomor build yang sama. Pengaturan `force-v
 
 ## Menerbitkan versi
 
-1. Naikkan versi dan nomor build di `pubspec.yaml` melalui PR. Misalnya, setelah `1.0.0+5` gunakan `1.0.1+6`. Pastikan perubahan masuk ke `main` dan CI berhasil.
-2. Cocokkan SHA dengan commit yang akan dirilis. Tag memakai awalan `v` tanpa bagian `+build`. Contoh Git Bash untuk rilis stabil berikutnya.
+1. Periksa [rilis terbaru](https://github.com/Ediputra07/pab-kelompok2/releases/latest) dan naikkan versi serta nomor build di `pubspec.yaml` melalui PR. Contoh setelah `1.0.1+6` adalah `1.0.2+7`. Tunggu PR masuk ke `main` dan Flutter CI lulus untuk commit yang akan dirilis.
+2. Di Git Bash, periksa commit dan versi. Gunakan SHA yang sama saat membuat tag.
 
    ```bash
    git fetch origin main --tags
-   git log -1 --oneline origin/main
-   git show origin/main:pubspec.yaml | grep '^version:'
-   git tag -a v1.0.1 origin/main -m "MonDex v1.0.1"
-   git push origin refs/tags/v1.0.1
+   commit=$(git rev-parse origin/main)
+   git log -1 --oneline "$commit"
+   version=$(git show "$commit:pubspec.yaml" | awk '/^version: / {print $2}')
+   tag="v${version%+*}"
+   echo "Versi $version, tag $tag"
+   git tag --list "$tag"
+   ```
+
+   Jika tag sudah ada, hentikan proses dan naikkan versi lewat PR. Jika versi, nomor build, dan commit sudah sesuai, jalankan di sesi yang sama.
+
+   ```bash
+   git tag -a "$tag" "$commit" -m "MonDex $tag" && git push origin "refs/tags/$tag"
    ```
 
 3. Pantau [Android Release](https://github.com/Ediputra07/pab-kelompok2/actions/workflows/android-release.yml). Tag `alpha`, `beta`, dan `rc` bernomor menghasilkan prarilis. Gunakan bentuk `v1.0.0` untuk versi stabil.

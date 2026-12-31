@@ -14,7 +14,7 @@ Jika menemukan kredensial yang terekspos, cukup beri lokasi file dan SHA commit.
 
 ## Versi yang ditangani
 
-Tim memprioritaskan prarilis Android terbaru di [GitHub Releases](https://github.com/Ediputra07/pab-kelompok2/releases) dan kode pada `main`. Untuk laporan dari versi lama, sertakan nomor build agar tim bisa membandingkannya dengan versi terbaru.
+Laporkan masalah pada rilis stabil, prarilis Android di [GitHub Releases](https://github.com/Ediputra07/pab-kelompok2/releases), atau kode pada `main`. Untuk laporan dari versi lama, sertakan nomor build agar tim bisa membandingkannya dengan versi terbaru.
 
 ## Penanganan laporan
 

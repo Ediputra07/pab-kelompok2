@@ -1,6 +1,6 @@
 # Demo MonDex
 
-**Durasi 4 menit 40 detik** · [Issue #47](https://github.com/Ediputra07/pab-kelompok2/issues/47) · [Checklist sebelum rekaman](QA.md#persetujuan-demo)
+**Target naskah 4:40** · [Rekaman akhir 4:52](https://youtu.be/n1xL1RlcM2A) · [Issue #47](https://github.com/Ediputra07/pab-kelompok2/issues/47) · [Checklist sebelum rekaman](QA.md#persetujuan-demo)
 
 Tunjukkan perjalanan dari pencarian Pikachu hingga membuka koleksi tanpa internet. Gunakan APK yang lulus uji dua HP. Sisakan 20 detik dari batas lima menit.
 
