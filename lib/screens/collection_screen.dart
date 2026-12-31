@@ -8,6 +8,7 @@ import '../models/pokemon_summary.dart';
 import '../utils/pokemon_labels.dart';
 import '../providers/collection_provider.dart';
 import '../services/poke_api_service.dart';
+import '../widgets/collection_feedback.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/pokemon_card.dart';
@@ -254,9 +255,14 @@ class _CollectionScreenState extends State<CollectionScreen> {
                             isFavorite: collection.isFavorite(pokemon.id),
                             isOwned: collection.isOwned(pokemon.id),
                             onTap: () => widget.onPokemonTap(pokemon),
-                            onDoubleTap: () =>
-                                collection.toggleFavorite(pokemon),
-                            onLongPress: () => collection.toggleOwned(pokemon),
+                            onDoubleTap: () => saveCollectionChange(
+                              context,
+                              collection.toggleFavorite(pokemon),
+                            ),
+                            onLongPress: () => saveCollectionChange(
+                              context,
+                              collection.toggleOwned(pokemon),
+                            ),
                           );
                         },
                       ),

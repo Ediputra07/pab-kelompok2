@@ -11,11 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'collection_store.dart';
 
 void main() {
   const pikachu = PokemonSummary(id: 25, name: 'pikachu');
   const squirtle = PokemonSummary(id: 7, name: 'squirtle');
+  late CollectionStore store;
   late CollectionProvider collection;
   late PokeApiService api;
   PokemonSummary? opened;
@@ -24,7 +26,7 @@ void main() {
   var openList = false;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    store = CollectionStore();
     opened = null;
     openList = false;
     offline = false;
@@ -79,6 +81,24 @@ void main() {
       ),
     );
   }
+
+  testWidgets(
+    'gagal menghapus dari koleksi menampilkan pesan dan bisa dicoba lagi',
+    (tester) async {
+      await collection.toggleOwned(pikachu);
+      await tester.pumpWidget(screen());
+      await tester.pumpAndSettle();
+      store.failNextWrite = true;
+      await tester.longPress(find.text('Pikachu'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Koleksi gagal disimpan. Coba lagi.'), findsOneWidget);
+      expect(find.text('Pikachu'), findsOneWidget);
+      await tester.longPress(find.text('Pikachu'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PokemonCard), findsNothing);
+    },
+  );
 
   testWidgets('dua tipe di koleksi bisa dipilih dan dilepas langsung', (
     tester,
