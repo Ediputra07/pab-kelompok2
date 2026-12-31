@@ -24,7 +24,9 @@
 
 ## Cache dan kegagalan
 
-Layanan menyimpan JSON per URL selama instans aktif. Aplikasi menyimpan koleksi secara terpisah di perangkat sehingga pengguna dapat membukanya kembali saat luring.
+Layanan menyimpan maksimal 40 respons JSON per instans. Saat cache penuh, respons yang paling lama tidak diakses dikeluarkan. Indeks spesies, jumlah spesies, dan tipe utama disimpan terpisah.
+
+Tarik daftar ke bawah untuk memuat ulang halaman awal atau hasil pencarian dan filter yang aktif. Aplikasi membuang cache halaman daftar, indeks, jumlah spesies, dan tipe yang dipilih. Detail Pokémon tetap tersimpan. Jika jaringan gagal, hasil yang sedang dilihat tetap tampil. Koleksi disimpan di perangkat dan bisa dibuka saat luring.
 
 | Kondisi | Penanganan |
 | --- | --- |

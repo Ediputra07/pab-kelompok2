@@ -248,12 +248,9 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     _loadForCurrentMode();
   }
 
-  Future<void> _onRefresh() async {
-    if (_isDefaultBrowseMode) {
-      await _loadForCurrentMode(forceReloadBrowse: true, showLoading: false);
-    } else {
-      await _loadForCurrentMode(showLoading: false);
-    }
+  Future<void> _onRefresh() {
+    _apiService.invalidateListCache(_types);
+    return _loadForCurrentMode(forceReloadBrowse: true, showLoading: false);
   }
 
   Future<void> _loadForCurrentMode({
@@ -334,6 +331,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
       final sorted = _deduplicateAndSort(filtered);
       final initialPage = sorted.take(ApiConstants.pageSize).toList();
       setState(() {
+        if (forceReloadBrowse) _browseItems = [];
         _filteredAllItems = sorted;
         _displayedPokemon = initialPage;
         _hasMore = initialPage.length < sorted.length;
