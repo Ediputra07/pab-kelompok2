@@ -11,6 +11,7 @@ import '../models/pokemon_species.dart';
 import '../models/pokemon_summary.dart';
 import '../utils/constants.dart';
 import '../utils/id_from_url.dart';
+import '../utils/pokemon_list.dart';
 
 /// Error yang pesannya siap ditampilkan ke pengguna.
 class PokeApiException implements Exception {
@@ -101,17 +102,10 @@ class PokeApiService {
 
   /// Cari berdasarkan sebagian nama (`pika`) atau nomor (`25`, `#025`).
   Future<List<PokemonSummary>> search(String query) async {
-    final q = query.trim().toLowerCase().replaceFirst('#', '');
-    if (q.isEmpty) return const [];
-
+    final search = PokemonSearch(query);
+    if (search.isEmpty) return const [];
     final all = await fetchAllSpecies();
-    final number = int.tryParse(q);
-    if (number != null) {
-      return all
-          .where((p) => p.id.toString().startsWith(number.toString()))
-          .toList();
-    }
-    return all.where((p) => p.name.contains(q)).toList();
+    return all.where(search.matches).toList();
   }
 
   /// Daftar Pokémon dengan tipe tertentu, misalnya `fire`.

@@ -3,15 +3,16 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../app_language.dart';
-
 import 'package:provider/provider.dart';
 
+import '../app_language.dart';
+import '../models/pokemon_filter.dart';
 import '../models/pokemon_summary.dart';
 import '../providers/collection_provider.dart';
 import '../services/poke_api_service.dart';
 import '../utils/constants.dart';
 import '../utils/pokemon_labels.dart';
+import '../utils/pokemon_list.dart';
 import '../widgets/collection_feedback.dart';
 import '../widgets/pokemon_card.dart';
 import '../widgets/pokemon_filter_sheet.dart';
@@ -289,7 +290,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
         );
         if (!mounted || token != _requestToken) return;
 
-        final sorted = _deduplicateAndSort(page);
+        final sorted = filterPokemon(page);
         final hasMore = page.length >= ApiConstants.pageSize;
         setState(() {
           _browseItems = sorted;
@@ -303,32 +304,15 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
         return;
       }
 
-      final List<PokemonSummary> pool;
-      if (_types.isNotEmpty) {
-        pool = await _apiService.fetchByTypes(_types);
-      } else if (_searchQuery.isNotEmpty &&
-          _selectedGeneration == null &&
-          _sortOption == PokemonSortOption.numberAsc) {
-        pool = await _apiService.search(_searchQuery);
-      } else {
-        pool = await _apiService.fetchAllSpecies();
-      }
-
+      final pool = await _apiService.fetchByTypes(_types);
       if (!mounted || token != _requestToken) return;
 
-      final filtered = pool.where((pokemon) {
-        if (_searchQuery.isNotEmpty &&
-            !_matchesSearchQuery(pokemon, _searchQuery)) {
-          return false;
-        }
-        if (_selectedGeneration != null &&
-            !_selectedGeneration!.contains(pokemon.id)) {
-          return false;
-        }
-        return true;
-      }).toList();
-
-      final sorted = _deduplicateAndSort(filtered);
+      final sorted = filterPokemon(
+        pool,
+        query: _searchQuery,
+        generation: _selectedGeneration,
+        sortOption: _sortOption,
+      );
       final initialPage = sorted.take(ApiConstants.pageSize).toList();
       setState(() {
         if (forceReloadBrowse) _browseItems = [];
@@ -400,7 +384,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
       );
       if (!mounted || token != _requestToken) return;
 
-      final merged = _deduplicateAndSort([..._browseItems, ...page]);
+      final merged = filterPokemon([..._browseItems, ...page]);
       final hasMore = page.length >= ApiConstants.pageSize;
       setState(() {
         _browseItems = merged;
@@ -423,39 +407,6 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
         _loadMoreErrorMessage = 'Gagal memuat halaman berikutnya.';
       });
     }
-  }
-
-  List<PokemonSummary> _deduplicateAndSort(List<PokemonSummary> items) {
-    final byId = <int, PokemonSummary>{};
-    for (final pokemon in items) {
-      byId[pokemon.id] = pokemon;
-    }
-    final result = byId.values.toList();
-    switch (_sortOption) {
-      case PokemonSortOption.numberAsc:
-        result.sort((a, b) => a.id.compareTo(b.id));
-      case PokemonSortOption.numberDesc:
-        result.sort((a, b) => b.id.compareTo(a.id));
-      case PokemonSortOption.nameAsc:
-        result.sort((a, b) {
-          final nameA = PokemonLabels.formatName(a.name).toLowerCase();
-          final nameB = PokemonLabels.formatName(b.name).toLowerCase();
-          final cmp = nameA.compareTo(nameB);
-          return cmp != 0 ? cmp : a.id.compareTo(b.id);
-        });
-    }
-    return result;
-  }
-
-  bool _matchesSearchQuery(PokemonSummary pokemon, String rawQuery) {
-    final q = rawQuery.trim().toLowerCase().replaceFirst('#', '');
-    if (q.isEmpty) return true;
-
-    final number = int.tryParse(q);
-    if (number != null) {
-      return pokemon.id.toString().startsWith(number.toString());
-    }
-    return pokemon.name.contains(q);
   }
 
   void _handlePokemonTap(PokemonSummary pokemon) {
