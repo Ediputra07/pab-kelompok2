@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_app/models/pokemon_filter.dart';
 import 'package:flutter_app/models/pokemon_summary.dart';
 import 'package:flutter_app/providers/collection_provider.dart';
 import 'package:flutter_app/screens/pokemon_list_screen.dart';
@@ -579,6 +580,18 @@ void main() {
       expect(find.text('Charmander'), findsOneWidget);
       expect(find.text('Charmeleon'), findsOneWidget);
       expect(find.text('Vulpix'), findsNothing);
+
+      // Tanda nomor tanpa angka harus memberi hasil kosong, juga saat difilter.
+      await tester.enterText(find.byType(SearchBar), '#');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.byType(PokemonCard), findsNothing);
+
+      await tester.enterText(find.byType(SearchBar), '#004');
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.text('Charmander'), findsOneWidget);
+      expect(find.text('Charmeleon'), findsNothing);
     });
 
     testWidgets('request lama yang lambat tidak menimpa hasil filter terbaru', (
