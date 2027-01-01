@@ -8,6 +8,8 @@ class BgmService {
   static const String _quizAsset = 'audio/loop_quiz.ogg';
 
   final AudioPlayer _player;
+  Future<void> _pending = Future<void>.value();
+  String? _requestedAsset;
   String? _currentAsset;
   bool _isPausedByLifecycle = false;
   int _activeCries = 0;
@@ -24,52 +26,61 @@ class BgmService {
     if (_activeCries == 0) await _updateVolume();
   }
 
-  Future<void> _updateVolume() async {
-    try {
-      await _player.setVolume(_volume);
-    } catch (_) {
-      // Suara Pokémon tetap bisa diputar jika volume musik gagal diubah.
-    }
+  // Panggilan dari tab dan siklus aplikasi bisa datang sebelum pemutar siap.
+  // Jalankan satu per satu agar perintah lama tidak menimpa pilihan terbaru.
+  Future<void> _enqueue(Future<void> Function() action) {
+    _pending = _pending.then((_) async {
+      try {
+        await action();
+      } on Exception {
+        // Kegagalan audio tidak boleh menghalangi perintah berikutnya.
+      }
+    });
+    return _pending;
   }
+
+  Future<void> _updateVolume() => _enqueue(() => _player.setVolume(_volume));
 
   Future<void> playMondex() => _playLoop(_mondexAsset);
 
   Future<void> playQuiz() => _playLoop(_quizAsset);
 
-  Future<void> _playLoop(String assetPath) async {
-    if (_currentAsset == assetPath && !_isPausedByLifecycle) return;
-    _currentAsset = assetPath;
-    _isPausedByLifecycle = false;
+  Future<void> _playLoop(String assetPath) => _enqueue(() async {
+    _requestedAsset = assetPath;
+    if (!_isPausedByLifecycle) await _playRequested();
+  });
 
-    try {
-      await _player.setReleaseMode(ReleaseMode.loop);
-      await _player.setVolume(_volume);
-      await _player.play(AssetSource(assetPath));
-    } catch (_) {
-      // Abaikan error platform channel saat pengujian (widget test) atau perangkat tanpa audio.
+  Future<void> _playRequested() async {
+    final asset = _requestedAsset;
+    if (asset == null) return;
+    if (_currentAsset == asset) {
+      if (_isPausedByLifecycle) await _player.resume();
+      return;
     }
+
+    await _player.setReleaseMode(ReleaseMode.loop);
+    await _player.setVolume(_volume);
+    await _player.play(AssetSource(asset));
+    _currentAsset = asset;
   }
 
-  Future<void> pause() async {
-    if (_currentAsset == null) return;
+  Future<void> pause() => _enqueue(() async {
+    if (_isPausedByLifecycle) return;
+    if (_currentAsset != null) await _player.pause();
     _isPausedByLifecycle = true;
-    try {
-      await _player.pause();
-    } catch (_) {}
-  }
+  });
 
-  Future<void> resume() async {
-    if (!_isPausedByLifecycle || _currentAsset == null) return;
+  Future<void> resume() => _enqueue(() async {
+    if (!_isPausedByLifecycle) return;
+    await _playRequested();
     _isPausedByLifecycle = false;
-    try {
-      await _player.resume();
-    } catch (_) {}
-  }
+  });
 
-  Future<void> dispose() async {
+  Future<void> dispose() => _enqueue(() async {
     try {
       await _player.stop();
+    } finally {
       await _player.dispose();
-    } catch (_) {}
-  }
+    }
+  });
 }
